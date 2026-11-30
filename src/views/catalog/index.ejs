@@ -152,9 +152,9 @@
 
     <!-- Product Grid -->
     <% if (products && products.length > 0) { %>
-      <div class="grid grid-4 product-grid">
+      <div class="grid grid-4 product-grid" data-stagger-grid>
         <% products.forEach(function(product) { %>
-          <article class="product-card">
+          <article class="product-card" data-stagger-item>
             <a href="/products/<%= product.slug %>" class="product-card-media">
               <img
                 src="<%= product.hero_image || '/images/heritage/vintage-pottery.webp' %>"

@@ -50,102 +50,174 @@
 
     <div class="grid grid-sidebar">
       <div class="main-column">
-        <div class="card form-card paper-panel">
-          <form action="<%= isEdit ? '/quotes/' + quote.id : '/quotes' %>" method="POST" class="form-standard" novalidate>
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <% if (isEdit) { %>
-              <input type="hidden" name="_method" value="PUT">
-            <% } %>
+        <div
+          class="card form-card paper-panel buong-scroll-wrap"
+          id="buong-scroll-wrap"
+          data-unroll-on-open
+        >
+          <!-- Top Turned Wood & Bronze Scroll Spindle -->
+          <div class="buong-spindle buong-spindle--top" aria-hidden="true">
+            <span class="buong-finial buong-finial--left"></span>
+            <span class="buong-spindle-core">
+              <span class="buong-silk-knot buong-silk-knot--left"></span>
+              <span class="buong-silk-knot buong-silk-knot--right"></span>
+            </span>
+            <span class="buong-finial buong-finial--right"></span>
+          </div>
 
-            <div class="form-group">
-              <label for="title" class="form-label">
-                Tiêu đề yêu cầu <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input
-                type="text"
-                id="title"
-                name="title"
-                class="form-control"
-                placeholder="Ví dụ: Đặt 500 ấm trà gốm mộc in họa tiết hoa sen kỷ niệm 70 năm"
-                value="<%= formData.title || '' %>"
-                required
-                minlength="3"
-                maxlength="200"
+          <div class="buong-scroll-viewport" id="buong-scroll-viewport">
+            <!-- Rolling Bottom Wood Spindle -->
+            <div class="buong-spindle buong-spindle--bottom" id="buong-spindle-bottom" aria-hidden="true">
+              <span class="buong-finial buong-finial--left"></span>
+              <span class="buong-spindle-core"></span>
+              <span class="buong-finial buong-finial--right"></span>
+            </div>
+
+            <div class="buong-scroll-canvas" id="buong-scroll-canvas">
+              <div class="buong-cord-rail buong-cord-rail--left" aria-hidden="true"></div>
+              <div class="buong-cord-rail buong-cord-rail--right" aria-hidden="true"></div>
+
+              <header class="buong-scroll-header buong-slat-plank buong-slat-plank--header buong-slat-row" data-slat-index="0">
+                <div class="buong-heading-block">
+                  <h2 class="buong-scroll-title">
+                    <span><%= isEdit ? 'CHỈNH SỬA YÊU CẦU CHẾ TÁC' : 'PHIẾU ĐẶT CHẾ TÁC ĐỘC BẢN' %></span>
+                  </h2>
+                </div>
+
+                <div class="buong-seal-slot" id="buong-seal-slot" aria-label="Vùng đóng dấu xác nhận">
+                  <div class="buong-woodblock-mallet" aria-hidden="true">
+                    <span class="buong-woodblock-handle"></span>
+                    <span class="buong-woodblock-base"></span>
+                  </div>
+                  <div class="buong-red-seal" aria-hidden="true">
+                    <svg class="buong-red-seal__svg" viewBox="0 0 120 120" width="96" height="96">
+                      <rect x="6" y="6" width="108" height="108" rx="6" fill="none" stroke="currentColor" stroke-width="5" />
+                      <rect x="14" y="14" width="92" height="92" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 2" />
+                      <path d="M22,42 H98 M22,78 H98" stroke="currentColor" stroke-width="1.5" />
+                      <text x="60" y="33" text-anchor="middle" class="buong-seal-svg-top">ĐẶT CHẾ TÁC</text>
+                      <text x="60" y="65" text-anchor="middle" class="buong-seal-svg-main" data-seal-svg-label><%= isEdit ? 'ĐÃ LƯU' : 'ĐÃ ĐÓNG DẤU' %></text>
+                      <text x="60" y="96" text-anchor="middle" class="buong-seal-svg-bot">LÀNG NGHỀ vCRAFT</text>
+                    </svg>
+                  </div>
+                </div>
+              </header>
+
+              <form
+                action="<%= isEdit ? '/quotes/' + quote.id : '/quotes' %>"
+                method="POST"
+                class="form-standard buong-scroll-form"
+                data-seal-form
+                data-seal-target="#buong-scroll-wrap"
+                data-seal-caption="<%= isEdit ? 'Đang lưu thay đổi yêu cầu...' : 'Đang tạo yêu cầu chế tác...' %>"
+                novalidate
               >
-              <span class="form-help">Tiêu đề vắn tắt, rõ ràng về chủng loại sản phẩm và mục đích sử dụng.</span>
-            </div>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <% if (isEdit) { %>
+                  <input type="hidden" name="_method" value="PUT">
+                <% } %>
 
-            <div class="grid grid-2">
-              <div class="form-group">
-                <label for="category" class="form-label">
-                  Ngành nghề / Phân loại <span class="required" aria-hidden="true">*</span>
-                </label>
-                <select id="category" name="category" class="form-control form-select" required>
-                  <option value="">-- Chọn danh mục thủ công --</option>
-                  <% categories.forEach(function(cat) { %>
-                    <option value="<%= cat %>" <%= formData.category === cat ? 'selected' : '' %>><%= cat %></option>
-                  <% }); %>
-                </select>
-                <span class="form-help">Hệ thống sẽ tự động ghép nối với các xưởng có thế mạnh này.</span>
-              </div>
+                <div class="buong-slat-plank buong-slat-row" data-slat-index="1">
+                  <div class="form-group">
+                    <label for="title" class="form-label">
+                      Tiêu đề yêu cầu <span class="required" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="title"
+                      name="title"
+                      class="form-control buong-slat-input"
+                      placeholder="Ví dụ: Đặt 500 ấm trà gốm mộc in họa tiết hoa sen kỷ niệm 70 năm"
+                      value="<%= formData.title || '' %>"
+                      required
+                      minlength="3"
+                      maxlength="200"
+                    >
+                    <span class="form-help">Tiêu đề vắn tắt, rõ ràng về chủng loại sản phẩm và mục đích sử dụng.</span>
+                  </div>
+                </div>
 
-              <div class="form-group">
-                <label for="quantity" class="form-label">
-                  Số lượng mong muốn <span class="required" aria-hidden="true">*</span>
-                </label>
-                <input
-                  type="number"
-                  id="quantity"
-                  name="quantity"
-                  class="form-control"
-                  placeholder="Ví dụ: 100"
-                  value="<%= formData.quantity || '' %>"
-                  min="1"
-                  step="1"
-                  required
-                >
-                <span class="form-help">Số lượng (chiếc, bộ, mét...). Nhập số nguyên dương.</span>
-              </div>
-            </div>
+                <div class="buong-slat-plank buong-slat-row" data-slat-index="2">
+                  <div class="grid grid-2">
+                    <div class="form-group">
+                      <label for="category" class="form-label">
+                        Ngành nghề / Phân loại <span class="required" aria-hidden="true">*</span>
+                      </label>
+                      <select id="category" name="category" class="form-control form-select buong-slat-input" required>
+                        <option value="">-- Chọn danh mục thủ công --</option>
+                        <% categories.forEach(function(cat) { %>
+                          <option value="<%= cat %>" <%= formData.category === cat ? 'selected' : '' %>><%= cat %></option>
+                        <% }); %>
+                      </select>
+                      <span class="form-help">Hệ thống sẽ tự động ghép nối với các xưởng có thế mạnh này.</span>
+                    </div>
 
-            <div class="form-group">
-              <label for="deadline" class="form-label">
-                Hạn chót các xưởng nộp báo giá <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input
-                type="date"
-                id="deadline"
-                name="deadline"
-                class="form-control"
-                value="<%= formData.deadline || '' %>"
-                min="<%= minDate %>"
-                required
-              >
-              <span class="form-help">Sau ngày này, hệ thống sẽ đóng phiên tiếp nhận chào giá mới.</span>
-            </div>
+                    <div class="form-group">
+                      <label for="quantity" class="form-label">
+                        Số lượng mong muốn <span class="required" aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        class="form-control buong-slat-input"
+                        placeholder="Ví dụ: 100"
+                        value="<%= formData.quantity || '' %>"
+                        min="1"
+                        step="1"
+                        required
+                      >
+                      <span class="form-help">Số lượng (chiếc, bộ, mét...). Nhập số nguyên dương.</span>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="form-group">
-              <label for="description" class="form-label">
-                Mô tả chi tiết kỹ thuật & yêu cầu chế tác <span class="required" aria-hidden="true">*</span>
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                class="form-control form-textarea"
-                rows="6"
-                placeholder="Mô tả chi tiết kích thước, chất liệu (men mộc, gốm nung củi, lụa tơ tằm dệt tay...), yêu cầu khắc/in logo, bao bì đóng gói hộp quà, tiêu chuẩn nghiệm thu..."
-                required
-              ><%= formData.description || '' %></textarea>
-              <span class="form-help">Mô tả càng chi tiết giúp các nghệ nhân tính toán đơn giá và tiến độ chính xác nhất.</span>
-            </div>
+                <div class="buong-slat-plank buong-slat-row" data-slat-index="3">
+                  <div class="form-group">
+                    <label for="deadline" class="form-label">
+                      Hạn chót các xưởng nộp báo giá <span class="required" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      id="deadline"
+                      name="deadline"
+                      class="form-control buong-slat-input"
+                      value="<%= formData.deadline || '' %>"
+                      min="<%= minDate %>"
+                      required
+                    >
+                    <span class="form-help">Sau ngày này, hệ thống sẽ đóng phiên tiếp nhận chào giá mới.</span>
+                  </div>
+                </div>
 
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-lg">
-                <%= isEdit ? 'Lưu thay đổi' : 'Tạo yêu cầu (Lưu bản nháp)' %> &rarr;
-              </button>
-              <a href="<%= isEdit ? '/quotes/' + quote.id : '/quotes' %>" class="btn btn-outline btn-lg">Hủy bỏ</a>
+                <div class="buong-slat-plank buong-slat-plank--tall buong-slat-row" data-slat-index="4">
+                  <div class="form-group">
+                    <label for="description" class="form-label">
+                      Mô tả chi tiết kỹ thuật & yêu cầu chế tác <span class="required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                      id="description"
+                      name="description"
+                      class="form-control form-textarea buong-slat-input buong-slat-textarea"
+                      rows="5"
+                      placeholder="Mô tả chi tiết kích thước, chất liệu (men mộc, gốm nung củi, lụa tơ tằm dệt tay...), yêu cầu khắc/in logo, bao bì đóng gói hộp quà, tiêu chuẩn nghiệm thu..."
+                      minlength="5"
+                      required
+                    ><%= formData.description || '' %></textarea>
+                    <span class="form-help">Mô tả càng chi tiết giúp các nghệ nhân tính toán đơn giá và tiến độ chính xác nhất.</span>
+                  </div>
+                </div>
+
+                <div class="buong-slat-plank buong-slat-plank--footer buong-slat-row" data-slat-index="5">
+                  <div class="form-actions buong-scroll-actions">
+                    <button type="submit" class="btn btn-primary btn-lg buong-submit-seal-btn">
+                      <%= isEdit ? 'Lưu thay đổi' : 'Tạo yêu cầu (Lưu bản nháp)' %> &rarr;
+                    </button>
+                    <a href="<%= isEdit ? '/quotes/' + quote.id : '/quotes' %>" class="btn btn-outline btn-lg">Hủy bỏ</a>
+                  </div>
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
         </div>
       </div>
 

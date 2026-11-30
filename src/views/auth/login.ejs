@@ -18,7 +18,9 @@
   </section>
 
   <div class="container auth-container">
-    <div class="auth-card paper-panel">
+    <div class="auth-stage">
+      <%- include('../partials/craft-mascot') %>
+      <div class="auth-card paper-panel">
 
       <% if (errors && errors.length > 0) { %>
         <div class="alert alert-error" role="alert">
@@ -95,6 +97,7 @@
         </div>
       </div>
       <% } %>
+      </div>
     </div>
   </div>
 </main>

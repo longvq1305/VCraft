@@ -94,6 +94,24 @@
     <!-- Map Canvas Element -->
     <div class="map-canvas-wrap">
       <div id="village-map" class="village-map-element" role="region" aria-label="Bản đồ tương tác OpenStreetMap"></div>
+      <aside class="map-spotlight-card paper-panel" id="map-spotlight-card" hidden aria-live="polite">
+        <button type="button" class="map-spotlight-close" id="map-spotlight-close" aria-label="Đóng thẻ xưởng">&times;</button>
+        <div class="map-spotlight-media">
+          <img src="/images/heritage/pottery-kiln.webp" alt="" id="map-spotlight-img" class="map-spotlight-img">
+          <span class="popup-status-badge status-open" id="map-spotlight-status"></span>
+        </div>
+        <div class="map-spotlight-body">
+          <span class="map-spotlight-artisan" id="map-spotlight-artisan"></span>
+          <h3 class="map-spotlight-title" id="map-spotlight-title"></h3>
+          <p class="map-spotlight-meta" id="map-spotlight-address"></p>
+          <p class="map-spotlight-meta" id="map-spotlight-hours"></p>
+          <p class="map-spotlight-story" id="map-spotlight-story"></p>
+          <div class="map-spotlight-actions">
+            <a href="/workshops" id="map-spotlight-link" class="btn btn-primary btn-sm">Xem hồ sơ xưởng &rarr;</a>
+            <a href="/catalog" id="map-spotlight-catalog" class="btn btn-outline btn-sm">Xem tác phẩm</a>
+          </div>
+        </div>
+      </aside>
       <div class="map-floating-legend">
         <div class="legend-item"><span class="legend-dot dot-open"></span> Đang mở cửa đón khách</div>
         <div class="legend-item"><span class="legend-dot dot-closed"></span> Tạm đóng cửa tham quan</div>

@@ -18,7 +18,9 @@
   </section>
 
   <div class="container auth-container">
-    <div class="auth-card register-card paper-panel">
+    <div class="auth-stage auth-stage--register">
+      <%- include('../partials/craft-mascot') %>
+      <div class="auth-card register-card paper-panel">
 
       <% if (errors && errors.length > 0) { %>
         <div class="alert alert-error" role="alert">
@@ -194,6 +196,7 @@
 
       <div class="auth-footer">
         <p>Đã có tài khoản vCraft? <a href="/auth/login" class="link-primary">Đăng nhập</a></p>
+      </div>
       </div>
     </div>
   </div>
