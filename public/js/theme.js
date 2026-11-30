@@ -92,6 +92,21 @@
   var initialTheme = readStoredTheme() || DEFAULT_THEME;
   document.documentElement.setAttribute('data-theme', initialTheme);
 
+  // Synchronous cross-page arrival flag before first paint to prevent flash
+  try {
+    var navPayload = window.sessionStorage.getItem('vcraft-navigating');
+    if (navPayload && !prefersReducedMotion()) {
+      var parsedNav = JSON.parse(navPayload);
+      if (parsedNav && parsedNav.ts && (Date.now() - parsedNav.ts) < 4000) {
+        document.documentElement.classList.add('is-page-arriving');
+        window.__vcraftArrivingLabel = parsedNav.label || '';
+      }
+      window.sessionStorage.removeItem('vcraft-navigating');
+    }
+  } catch (err) {
+    // Ignore storage access errors
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
       syncToggleButtons(getActiveTheme());

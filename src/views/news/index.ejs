@@ -29,9 +29,9 @@
   <section class="section news-grid-section">
     <div class="container">
       <% if (articles && articles.length > 0) { %>
-        <div class="news-grid">
+        <div class="news-grid" data-stagger-grid>
           <% articles.forEach(function(article, index) { %>
-            <article class="news-card paper-panel <%= index === 0 ? 'news-card-featured' : '' %>">
+            <article class="news-card paper-panel <%= index === 0 ? 'news-card-featured' : '' %>" data-stagger-item>
               <a href="/news/<%= article.slug %>" class="news-card-media image-frame">
                 <% if (article.cover_image) { %>
                   <img src="<%= article.cover_image %>" alt="<%= article.title %>" class="news-card-img" loading="lazy">

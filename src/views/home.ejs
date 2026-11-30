@@ -4,7 +4,7 @@
 
 <main class="site-main">
   <!-- 1. Hero Section -->
-  <section class="heritage-hero">
+  <section class="heritage-hero" id="hero-stage">
     <div class="heritage-hero__image">
       <img
         src="/images/heritage/incense-field.webp"
@@ -16,38 +16,83 @@
       >
     </div>
     <div class="heritage-hero__veil"></div>
-    <div class="container heritage-hero__inner">
-      <span class="slide-kicker">Di sản &amp; Tinh hoa Văn hóa Bản địa</span>
-      <h1 class="heritage-hero__title">
-        <span class="heritage-hero__script display-script">Làng nghề</span>
-        <span class="display-block">VIỆT NAM</span>
-      </h1>
-      <p class="heritage-hero__lead">
-        vCraft là nền tảng tuyển chọn tác phẩm thủ công mỹ nghệ độc bản, kết nối trực tiếp đến các làng nghề truyền thống. Minh bạch nguồn gốc từng công đoạn qua nhật ký chế tác và chứng nhận số.
-      </p>
-      <div class="heritage-hero__actions">
-        <a href="/catalog" class="btn btn-primary btn-lg">Khám phá Tác phẩm</a>
-        <a href="/workshops" class="btn btn-secondary btn-lg">Tìm Xưởng Thủ công</a>
-        <a href="/map" class="btn btn-outline btn-lg">Bản đồ Làng nghề</a>
+    <div class="container heritage-hero__grid">
+      <div class="heritage-hero__inner">
+        <span class="slide-kicker hero-reveal-step">Di sản &amp; Tinh hoa Văn hóa Bản địa</span>
+        <h1 class="heritage-hero__title hero-reveal-step">
+          <span class="heritage-hero__script display-script">Làng nghề</span>
+          <span class="display-block">VIỆT NAM</span>
+        </h1>
+        <p class="heritage-hero__lead hero-reveal-step">
+          vCraft là nền tảng tuyển chọn tác phẩm thủ công mỹ nghệ độc bản, kết nối trực tiếp đến các làng nghề truyền thống. Minh bạch nguồn gốc từng công đoạn qua nhật ký chế tác và chứng nhận số.
+        </p>
+        <div class="heritage-hero__actions hero-reveal-step">
+          <a href="/catalog" class="btn btn-primary btn-lg">Khám phá Tác phẩm</a>
+          <a href="/workshops" class="btn btn-secondary btn-lg">Tìm Xưởng Thủ công</a>
+          <a href="/map" class="btn btn-outline btn-lg">Bản đồ Làng nghề</a>
+        </div>
+        <div class="heritage-hero__meta hero-reveal-step">
+          <div class="heritage-stat">
+            <span class="stat-number" data-count-target="500" data-count-suffix="+">500+</span>
+            <span class="stat-label">Năm gìn giữ</span>
+          </div>
+          <div class="heritage-stat">
+            <span class="stat-number" data-count-target="100" data-count-suffix="%">100%</span>
+            <span class="stat-label">Nghệ nhân bản địa</span>
+          </div>
+          <div class="heritage-stat">
+            <span class="stat-number">Độc bản</span>
+            <span class="stat-label">Minh bạch chế tác</span>
+          </div>
+        </div>
       </div>
-      <div class="heritage-hero__meta">
-        <div class="heritage-stat">
-          <span class="stat-number">500+</span>
-          <span class="stat-label">Năm gìn giữ</span>
+
+      <!-- Floating 3D Parallax Craft Showcase (Inspired by layered artisan compositions) -->
+      <div class="heritage-hero__showcase" data-parallax-cluster aria-hidden="true">
+        <div class="heritage-showcase-orbit"></div>
+        <div class="heritage-showcase-core" data-parallax-depth="18">
+          <img
+            src="/images/heritage/vintage-pottery.webp"
+            alt=""
+            width="600"
+            height="720"
+            loading="eager"
+          >
+          <div class="showcase-core-caption">
+            <span class="showcase-core-kicker">Men rạn cổ • 1250°C</span>
+            <span class="showcase-core-title">Tinh hoa Gốm Bát Tràng</span>
+          </div>
         </div>
-        <div class="heritage-stat">
-          <span class="stat-number">100%</span>
-          <span class="stat-label">Nghệ nhân bản địa</span>
-        </div>
-        <div class="heritage-stat">
-          <span class="stat-number">Độc bản</span>
-          <span class="stat-label">Minh bạch chế tác</span>
+
+        <figure class="hero-float-tile hero-float-tile--top" data-parallax-depth="-24">
+          <img src="/images/heritage/loom-detail.webp" alt="" width="240" height="180" loading="eager">
+          <figcaption>Dệt Lụa Vạn Phúc</figcaption>
+        </figure>
+
+        <figure class="hero-float-tile hero-float-tile--left" data-parallax-depth="30">
+          <img src="/images/heritage/pottery-hands.webp" alt="" width="220" height="220" loading="eager">
+          <figcaption>Vuốt Tay Thủ Công</figcaption>
+        </figure>
+
+        <figure class="hero-float-tile hero-float-tile--bottom" data-parallax-depth="-30">
+          <img src="/images/heritage/rattan-master.webp" alt="" width="240" height="180" loading="eager">
+          <figcaption>Mây Tre Phú Vinh</figcaption>
+        </figure>
+
+        <div class="hero-seal-chip" data-parallax-depth="36">
+          <span class="seal-chip-dot"></span>
+          <span>Truy xuất Nhật ký QR</span>
         </div>
       </div>
     </div>
     <a href="#intro" class="heritage-hero__scroll" aria-label="Cuộn xuống tìm hiểu di sản">
       <span class="scroll-arrow" aria-hidden="true">&darr;</span>
     </a>
+    <div class="torn-paper-divider torn-paper-divider--bottom" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        <path d="M0,26 L48,18 L92,31 L148,14 L205,27 L258,12 L316,29 L374,16 L432,28 L490,11 L548,25 L605,15 L664,31 L722,12 L780,26 L838,17 L895,30 L954,14 L1012,27 L1070,11 L1128,25 L1186,16 L1244,31 L1302,15 L1360,28 L1410,18 L1440,24 L1440,44 L0,44 Z" />
+      </svg>
+    </div>
   </section>
 
   <!-- 2. Intro Section (Slide 2: Khái niệm Làng nghề & Làng nghề truyền thống) -->
@@ -86,184 +131,317 @@
     </div>
   </section>
 
-  <!-- 3. Five Pillars Section (Slide 3: Nghệ nhân, Cộng đồng, Kỹ thuật, Sản phẩm, Lịch sử) -->
-  <section class="section heritage-pillars">
+  <!-- 3. Five Pillars Section -> Interactive Fanned 3D Heritage Deck -->
+  <section class="section heritage-pillars" id="heritage-pillars">
     <div class="container">
-      <div class="section-header text-center">
+      <div class="section-header text-center" data-reveal="fade-up">
         <span class="slide-kicker">Cấu thành di sản</span>
         <h2 class="section-title">
           <span class="display-block">MỘT LÀNG NGHỀ</span>
           <span class="display-script">thường có</span>
         </h2>
-        <p class="section-subtitle">Năm trụ cột cốt lõi tạo nên bản sắc và sự trường tồn của mỗi vùng nghề Việt Nam</p>
+        <p class="section-subtitle">Chọn hoặc lướt qua từng lá bài di sản để khám phá năm trụ cột làm nên hồn cốt làng nghề Việt Nam</p>
       </div>
 
-      <div class="pillars-grid">
-        <!-- 01: Nghệ nhân -->
-        <article class="pillar-card">
-          <div class="pillar-card__image">
-            <img
-              src="/images/heritage/bamboo-craftsman.webp"
-              alt="Nghệ nhân mây tre đan cao tuổi miệt mài tạo tác thủ công"
-              width="400"
-              height="300"
-              loading="lazy"
-            >
-          </div>
-          <div class="pillar-card__label">
-            <span class="pillar-index">01</span>
-            <h3 class="pillar-name">Nghệ nhân</h3>
-            <p class="pillar-desc">Chủ thể sáng tạo nắm giữ bí quyết, đôi tay tài hoa và linh hồn của nghề qua năm tháng.</p>
-          </div>
-        </article>
+      <div class="pillars-deck-stage" id="pillars-deck" data-active-index="2">
+        <div class="pillars-grid pillars-grid--deck">
+          <!-- 01: Nghệ nhân -->
+          <article class="pillar-card" data-deck-card="0" tabindex="0">
+            <div class="pillar-card__crest" aria-hidden="true">
+              <span class="crest-emblem">✦</span>
+              <span class="crest-num">01</span>
+              <span class="crest-label">Nghệ nhân</span>
+            </div>
+            <div class="pillar-card__image">
+              <img
+                src="/images/heritage/bamboo-craftsman.webp"
+                alt="Nghệ nhân mây tre đan cao tuổi miệt mài tạo tác thủ công"
+                width="400"
+                height="300"
+                loading="lazy"
+              >
+            </div>
+            <div class="pillar-card__label">
+              <span class="pillar-index">01</span>
+              <h3 class="pillar-name">Nghệ nhân</h3>
+              <p class="pillar-desc">Chủ thể sáng tạo nắm giữ bí quyết, đôi tay tài hoa và linh hồn của nghề qua năm tháng.</p>
+            </div>
+          </article>
 
-        <!-- 02: Cộng đồng -->
-        <article class="pillar-card">
-          <div class="pillar-card__image">
-            <img
-              src="/images/heritage/incense-craft.webp"
-              alt="Người dân làng nghề gắn bó cùng làm việc trong sân làng phơi hương"
-              width="400"
-              height="300"
-              loading="lazy"
-            >
-          </div>
-          <div class="pillar-card__label">
-            <span class="pillar-index">02</span>
-            <h3 class="pillar-name">Cộng đồng</h3>
-            <p class="pillar-desc">Sự gắn kết của những gia đình, dòng họ cùng chung nhịp đập sản xuất và đời sống làng quê.</p>
-          </div>
-        </article>
+          <!-- 02: Cộng đồng -->
+          <article class="pillar-card" data-deck-card="1" tabindex="0">
+            <div class="pillar-card__crest" aria-hidden="true">
+              <span class="crest-emblem">✦</span>
+              <span class="crest-num">02</span>
+              <span class="crest-label">Cộng đồng</span>
+            </div>
+            <div class="pillar-card__image">
+              <img
+                src="/images/heritage/incense-craft.webp"
+                alt="Người dân làng nghề gắn bó cùng làm việc trong sân làng phơi hương"
+                width="400"
+                height="300"
+                loading="lazy"
+              >
+            </div>
+            <div class="pillar-card__label">
+              <span class="pillar-index">02</span>
+              <h3 class="pillar-name">Cộng đồng</h3>
+              <p class="pillar-desc">Sự gắn kết của những gia đình, dòng họ cùng chung nhịp đập sản xuất và đời sống làng quê.</p>
+            </div>
+          </article>
 
-        <!-- 03: Kỹ thuật -->
-        <article class="pillar-card">
-          <div class="pillar-card__image">
-            <img
-              src="/images/heritage/bamboo-weaving.webp"
-              alt="Kỹ thuật đan lát nan tre chuẩn xác và công phu"
-              width="400"
-              height="300"
-              loading="lazy"
-            >
-          </div>
-          <div class="pillar-card__label">
-            <span class="pillar-index">03</span>
-            <h3 class="pillar-name">Kỹ thuật</h3>
-            <p class="pillar-desc">Tri thức dân gian, công thức vật liệu và quy trình chế tác khắt khe tôi luyện qua nhiều thế hệ.</p>
-          </div>
-        </article>
+          <!-- 03: Kỹ thuật -->
+          <article class="pillar-card is-deck-active" data-deck-card="2" tabindex="0">
+            <div class="pillar-card__crest" aria-hidden="true">
+              <span class="crest-emblem">✦</span>
+              <span class="crest-num">03</span>
+              <span class="crest-label">Kỹ thuật</span>
+            </div>
+            <div class="pillar-card__image">
+              <img
+                src="/images/heritage/bamboo-weaving.webp"
+                alt="Kỹ thuật đan lát nan tre chuẩn xác và công phu"
+                width="400"
+                height="300"
+                loading="lazy"
+              >
+            </div>
+            <div class="pillar-card__label">
+              <span class="pillar-index">03</span>
+              <h3 class="pillar-name">Kỹ thuật</h3>
+              <p class="pillar-desc">Tri thức dân gian, công thức vật liệu và quy trình chế tác khắt khe tôi luyện qua nhiều thế hệ.</p>
+            </div>
+          </article>
 
-        <!-- 04: Sản phẩm -->
-        <article class="pillar-card">
-          <div class="pillar-card__image">
-            <img
-              src="/images/heritage/lacquerware.webp"
-              alt="Sản phẩm sơn mài và đồ thủ công mỹ nghệ tinh tế đậm đà bản sắc"
-              width="400"
-              height="300"
-              loading="lazy"
-            >
-          </div>
-          <div class="pillar-card__label">
-            <span class="pillar-index">04</span>
-            <h3 class="pillar-name">Sản phẩm</h3>
-            <p class="pillar-desc">Kết tinh giữa công năng đời sống và thẩm mỹ nghệ thuật độc bản mang dấu ấn bản địa.</p>
-          </div>
-        </article>
+          <!-- 04: Sản phẩm -->
+          <article class="pillar-card" data-deck-card="3" tabindex="0">
+            <div class="pillar-card__crest" aria-hidden="true">
+              <span class="crest-emblem">✦</span>
+              <span class="crest-num">04</span>
+              <span class="crest-label">Sản phẩm</span>
+            </div>
+            <div class="pillar-card__image">
+              <img
+                src="/images/heritage/lacquerware.webp"
+                alt="Sản phẩm sơn mài và đồ thủ công mỹ nghệ tinh tế đậm đà bản sắc"
+                width="400"
+                height="300"
+                loading="lazy"
+              >
+            </div>
+            <div class="pillar-card__label">
+              <span class="pillar-index">04</span>
+              <h3 class="pillar-name">Sản phẩm</h3>
+              <p class="pillar-desc">Kết tinh giữa công năng đời sống và thẩm mỹ nghệ thuật độc bản mang dấu ấn bản địa.</p>
+            </div>
+          </article>
 
-        <!-- 05: Lịch sử -->
-        <article class="pillar-card">
-          <div class="pillar-card__image">
-            <img
-              src="/images/heritage/rattan-display.webp"
-              alt="Không gian trưng bày các sản phẩm thủ công lưu giữ dấu ấn thời gian"
-              width="400"
-              height="300"
-              loading="lazy"
-            >
+          <!-- 05: Lịch sử -->
+          <article class="pillar-card" data-deck-card="4" tabindex="0">
+            <div class="pillar-card__crest" aria-hidden="true">
+              <span class="crest-emblem">✦</span>
+              <span class="crest-num">05</span>
+              <span class="crest-label">Lịch sử</span>
+            </div>
+            <div class="pillar-card__image">
+              <img
+                src="/images/heritage/rattan-display.webp"
+                alt="Không gian trưng bày các sản phẩm thủ công lưu giữ dấu ấn thời gian"
+                width="400"
+                height="300"
+                loading="lazy"
+              >
+            </div>
+            <div class="pillar-card__label">
+              <span class="pillar-index">05</span>
+              <h3 class="pillar-name">Lịch sử</h3>
+              <p class="pillar-desc">Bề dày trăm năm thăng trầm, gắn bó mật thiết với dòng chảy văn hóa non sông Đại Việt.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="pillars-deck-controls" role="group" aria-label="Điều khiển bộ bài 5 trụ cột làng nghề">
+          <button type="button" class="btn btn-outline btn-sm deck-arrow-btn" id="pillars-prev" aria-label="Trụ cột trước">&larr;</button>
+          <div class="pillars-deck-pills">
+            <button type="button" class="deck-pill" data-deck-jump="0">01 Nghệ nhân</button>
+            <button type="button" class="deck-pill" data-deck-jump="1">02 Cộng đồng</button>
+            <button type="button" class="deck-pill active" data-deck-jump="2">03 Kỹ thuật</button>
+            <button type="button" class="deck-pill" data-deck-jump="3">04 Sản phẩm</button>
+            <button type="button" class="deck-pill" data-deck-jump="4">05 Lịch sử</button>
           </div>
-          <div class="pillar-card__label">
-            <span class="pillar-index">05</span>
-            <h3 class="pillar-name">Lịch sử</h3>
-            <p class="pillar-desc">Bề dày trăm năm thăng trầm, gắn bó mật thiết với dòng chảy văn hóa non sông Đại Việt.</p>
-          </div>
-        </article>
+          <button type="button" class="btn btn-outline btn-sm deck-arrow-btn" id="pillars-next" aria-label="Trụ cột tiếp theo">&rarr;</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Formation Sequence Section (Slide 4: Quá trình hình thành) -->
-  <section class="section formation-section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="slide-kicker">Tiến trình lịch sử</span>
-          <h2 class="section-title">
-            <span class="display-script">Quá trình</span>
-            <span class="display-block">HÌNH THÀNH LÀNG NGHỀ</span>
-          </h2>
+  <!-- 3B. Atmospheric Full-Bleed Storytelling Panorama Band -->
+  <section class="heritage-panorama-band" id="panorama-story" aria-label="Không gian lò bầu truyền thống">
+    <div class="torn-paper-divider torn-paper-divider--top" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        <path d="M0,18 L52,30 L108,14 L165,28 L225,11 L284,26 L345,15 L408,31 L468,14 L526,28 L585,12 L646,27 L705,15 L765,30 L824,13 L885,26 L944,14 L1005,29 L1065,12 L1125,26 L1185,15 L1245,30 L1305,14 L1365,27 L1440,16 L1440,0 L0,0 Z" />
+      </svg>
+    </div>
+
+    <div class="heritage-panorama-band__backdrop" aria-hidden="true">
+      <img
+        src="/images/heritage/pottery-kiln.webp"
+        alt=""
+        width="1600"
+        height="1066"
+        loading="lazy"
+      >
+    </div>
+    <div class="heritage-panorama-band__veil" aria-hidden="true"></div>
+    <div class="heritage-panorama-band__glow" aria-hidden="true"></div>
+
+    <div class="container heritage-panorama-band__inner">
+      <div class="heritage-panorama-band__copy" data-reveal="fade-up">
+        <span class="slide-kicker slide-kicker--light">Hơi ấm Nghìn Năm Đất Việt</span>
+        <h2 class="heritage-panorama-band__title">
+          <span class="display-script">Từ đất trời &amp; đôi tay</span>
+          <span class="display-block">NGỌN LỬA LÒ BẦU KHÔNG TẮT</span>
+        </h2>
+        <p class="heritage-panorama-band__desc">
+          Giữa làn khói lam chiều ven sông Hồng, từng thớ đất sét phù sa, từng guồng tơ óng mượt được tôi luyện bằng sự kiên nhẫn qua nhiều thế hệ để trở thành tác phẩm vượt thời gian.
+        </p>
+        <div class="heritage-panorama-band__metrics">
+          <div class="pano-metric">
+            <span class="pano-metric__num">1300&deg;C</span>
+            <span class="pano-metric__label">Lửa lò bầu Bát Tràng</span>
+          </div>
+          <div class="pano-metric">
+            <span class="pano-metric__num">36 giờ</span>
+            <span class="pano-metric__label">Canh lửa liên tục ngày đêm</span>
+          </div>
+          <div class="pano-metric">
+            <span class="pano-metric__num">100%</span>
+            <span class="pano-metric__label">Nguyên bản chế tác thủ công</span>
+          </div>
         </div>
-        <p class="section-subtitle">Năm giai đoạn tôi luyện để một vùng quê trở thành cái nôi di sản thủ công</p>
+      </div>
+    </div>
+
+    <div class="torn-paper-divider torn-paper-divider--bottom" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        <path d="M0,26 L48,18 L92,31 L148,14 L205,27 L258,12 L316,29 L374,16 L432,28 L490,11 L548,25 L605,15 L664,31 L722,12 L780,26 L838,17 L895,30 L954,14 L1012,27 L1070,11 L1128,25 L1186,16 L1244,31 L1302,15 L1360,28 L1410,18 L1440,24 L1440,44 L0,44 Z" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 4. Formation Sequence Section -> Sticky Scroll-Stacking Heritage Chapters -->
+  <section class="section formation-section" id="formation-story">
+    <div class="container">
+      <div class="formation-sticky-head">
+        <div class="section-header" data-reveal="fade-up">
+          <div>
+            <span class="slide-kicker">Tiến trình lịch sử</span>
+            <h2 class="section-title">
+              <span class="display-script">Quá trình</span>
+              <span class="display-block">HÌNH THÀNH LÀNG NGHỀ</span>
+            </h2>
+          </div>
+          <p class="section-subtitle">Cuộn xuống để lật từng chương lịch sử — Năm giai đoạn tôi luyện nên một vùng quê di sản</p>
+        </div>
+
+        <nav class="formation-stack-nav" aria-label="Chuyển nhanh 5 chương hình thành làng nghề">
+          <button type="button" class="stack-nav-pill active" data-stack-jump="0">01 Khởi nguồn</button>
+          <button type="button" class="stack-nav-pill" data-stack-jump="1">02 Hoàn thiện</button>
+          <button type="button" class="stack-nav-pill" data-stack-jump="2">03 Kỹ thuật</button>
+          <button type="button" class="stack-nav-pill" data-stack-jump="3">04 Truyền nghề</button>
+          <button type="button" class="stack-nav-pill" data-stack-jump="4">05 Cộng đồng nghề</button>
+        </nav>
       </div>
 
-      <div class="formation-track">
-        <div class="formation-step">
-          <div class="formation-number">01</div>
-          <div class="formation-body">
-            <h3 class="formation-title">Khởi nguồn</h3>
+      <div class="formation-track formation-track--stack" data-stack-deck>
+        <article class="formation-step formation-step--pastel-1" data-stack-card="0">
+          <div class="formation-step__body">
+            <div class="formation-step__top">
+              <span class="formation-number">01</span>
+              <span class="formation-chapter-tag">Chương I &bull; Địa linh nhân kiệt</span>
+            </div>
+            <h3 class="formation-title">Khởi nguồn từ đất và nước</h3>
             <p class="formation-desc">
-              Một nghề xuất hiện từ nhu cầu của đời sống hoặc nguồn nguyên liệu sẵn có tại địa phương.
+              Một nghề xuất hiện từ nhu cầu của đời sống hoặc nguồn nguyên liệu sẵn có tại địa phương: đất sét phù sa sông Hồng, bãi dâu ven sông Đáy hay rặng tre xanh ngút ngàn.
             </p>
           </div>
-        </div>
+          <div class="formation-step__media">
+            <img src="/images/heritage/tho-ha-pottery.webp" alt="Tường chum sành làng Thổ Hà gắn với đất sông Cầu" width="640" height="440" loading="lazy">
+          </div>
+        </article>
 
-        <div class="formation-step">
-          <div class="formation-number">02</div>
-          <div class="formation-body">
-            <h3 class="formation-title">Hoàn thiện</h3>
+        <article class="formation-step formation-step--pastel-2" data-stack-card="1">
+          <div class="formation-step__body">
+            <div class="formation-step__top">
+              <span class="formation-number">02</span>
+              <span class="formation-chapter-tag">Chương II &bull; Đôi tay và Thời gian</span>
+            </div>
+            <h3 class="formation-title">Hoàn thiện kỹ nghệ thủ công</h3>
             <p class="formation-desc">
-              Người dân dần hoàn thiện phương pháp sản xuất và tạo ra những sản phẩm đặc trưng.
+              Qua hàng ngàn lần thử nghiệm, người dân dần hoàn thiện phương pháp nhào nặn, chẻ nan, ươm tơ và tạo ra những dáng hình đặc trưng không thể trộn lẫn.
             </p>
           </div>
-        </div>
+          <div class="formation-step__media">
+            <img src="/images/heritage/pottery-hands.webp" alt="Bàn tay nghệ nhân vuốt gốm tinh tế" width="640" height="440" loading="lazy">
+          </div>
+        </article>
 
-        <div class="formation-step">
-          <div class="formation-number">03</div>
-          <div class="formation-body">
-            <h3 class="formation-title">Hình thành kỹ thuật</h3>
+        <article class="formation-step formation-step--pastel-3" data-stack-card="2">
+          <div class="formation-step__body">
+            <div class="formation-step__top">
+              <span class="formation-number">03</span>
+              <span class="formation-chapter-tag">Chương III &bull; Chuẩn mực Làng</span>
+            </div>
+            <h3 class="formation-title">Hình thành bí quyết &amp; công thức</h3>
             <p class="formation-desc">
-              Kỹ thuật chế tác được đúc kết, tạo thành hệ thống tri thức nghề chuẩn mực và tinh xảo.
+              Kỹ thuật pha men tro, nhuộm chàm 8 nước, kiểm soát lửa lò bầu được đúc kết thành hệ thống tri thức nghề chuẩn mực và tinh xảo.
             </p>
           </div>
-        </div>
+          <div class="formation-step__media">
+            <img src="/images/heritage/loom-detail.webp" alt="Cấu trúc sợi tơ tằm trên khung dệt cổ" width="640" height="440" loading="lazy">
+          </div>
+        </article>
 
-        <div class="formation-step">
-          <div class="formation-number">04</div>
-          <div class="formation-body">
-            <h3 class="formation-title">Truyền nghề</h3>
+        <article class="formation-step formation-step--pastel-4" data-stack-card="3">
+          <div class="formation-step__body">
+            <div class="formation-step__top">
+              <span class="formation-number">04</span>
+              <span class="formation-chapter-tag">Chương IV &bull; Tiếp nối Thế hệ</span>
+            </div>
+            <h3 class="formation-title">Truyền nghề qua trăm năm</h3>
             <p class="formation-desc">
-              Kỹ thuật được truyền từ thế hệ này sang thế hệ khác, tạo thành tri thức nghề trường tồn.
+              Từ ông truyền cháu, cha truyền con trong nếp nhà cổ — từng động tác, từng câu ca nghề trở thành dòng chảy tri thức bền bỉ qua mọi biến thiên thời đại.
             </p>
           </div>
-        </div>
+          <div class="formation-step__media">
+            <img src="/images/heritage/rattan-master.webp" alt="Nghệ nhân cao tuổi truyền dạy kỹ thuật mây tre" width="640" height="440" loading="lazy">
+          </div>
+        </article>
 
-        <div class="formation-step">
-          <div class="formation-number">05</div>
-          <div class="formation-body">
-            <h3 class="formation-title">Cộng đồng nghề</h3>
+        <article class="formation-step formation-step--pastel-5" data-stack-card="4">
+          <div class="formation-step__body">
+            <div class="formation-step__top">
+              <span class="formation-number">05</span>
+              <span class="formation-chapter-tag">Chương V &bull; Hội tụ Di sản</span>
+            </div>
+            <h3 class="formation-title">Cộng đồng làng nghề hưng thịnh</h3>
             <p class="formation-desc">
-              Nhiều hộ gia đình cùng làm nghề &rarr; nghề trở thành hoạt động kinh tế đặc trưng của làng.
+              Cả xóm cùng đỏ lửa, cùng phơi tơ &rarr; nghề thủ công trở thành sinh kế bền vững và biểu tượng văn hóa sống động của vùng đất Việt.
             </p>
           </div>
-        </div>
+          <div class="formation-step__media">
+            <img src="/images/heritage/incense-field.webp" alt="Cộng đồng sân làng phơi hương đỏ rực rỡ" width="640" height="440" loading="lazy">
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
   <!-- 5. Craft Collage Section (Slides 5, 6, 8, 9: Gốm, Dệt tơ, Mây tre đan) -->
-  <section class="section craft-collage">
+  <section class="section craft-collage" id="craft-materials">
     <div class="container">
-      <div class="section-header text-center">
+      <div class="section-header text-center" data-reveal="fade-up">
         <span class="slide-kicker">Di sản chất liệu</span>
         <h2 class="section-title">
           <span class="display-block">NHỮNG NHÓM LÀNG NGHỀ</span>
@@ -274,9 +452,16 @@
         </p>
       </div>
 
-      <div class="craft-collage__grid">
+      <div class="craft-material-tabs" id="craft-material-tabs" role="group" aria-label="Chuyển đổi nhóm chất liệu làng nghề">
+        <button type="button" class="craft-tab-btn active" data-craft-tab="all" aria-pressed="true">Tất cả (03)</button>
+        <button type="button" class="craft-tab-btn" data-craft-tab="pottery" aria-pressed="false">01 Gốm sứ Đại Việt</button>
+        <button type="button" class="craft-tab-btn" data-craft-tab="weaving" aria-pressed="false">02 Dệt tơ lụa</button>
+        <button type="button" class="craft-tab-btn" data-craft-tab="rattan" aria-pressed="false">03 Mây tre đan</button>
+      </div>
+
+      <div class="craft-collage__grid" id="craft-collage-grid">
         <!-- Pottery -->
-        <article class="craft-story-card craft-story-card--pottery">
+        <article class="craft-story-card craft-story-card--pottery" data-craft-group="pottery">
           <div class="craft-story-card__image">
             <img
               src="/images/heritage/pottery-hands.webp"
@@ -298,7 +483,7 @@
         </article>
 
         <!-- Weaving -->
-        <article class="craft-story-card craft-story-card--weaving">
+        <article class="craft-story-card craft-story-card--weaving" data-craft-group="weaving">
           <div class="craft-story-card__image">
             <img
               src="/images/heritage/loom-artisan.webp"
@@ -320,7 +505,7 @@
         </article>
 
         <!-- Rattan -->
-        <article class="craft-story-card craft-story-card--rattan">
+        <article class="craft-story-card craft-story-card--rattan" data-craft-group="rattan">
           <div class="craft-story-card__image">
             <img
               src="/images/heritage/rattan-master.webp"
@@ -410,6 +595,173 @@
     </div>
   </section>
 
+  <!-- 6B. Interactive 3D Virtual Heritage Exhibition Corridor -->
+  <section class="section heritage-museum-section" id="heritage-museum">
+    <div class="torn-paper-divider torn-paper-divider--top" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        <path d="M0,18 L52,30 L108,14 L165,28 L225,11 L284,26 L345,15 L408,31 L468,14 L526,28 L585,12 L646,27 L705,15 L765,30 L824,13 L885,26 L944,14 L1005,29 L1065,12 L1125,26 L1185,15 L1245,30 L1305,14 L1365,27 L1440,16 L1440,0 L0,0 Z" />
+      </svg>
+    </div>
+
+    <div class="container heritage-museum__head">
+      <div class="museum-title-block">
+        <span class="slide-kicker">Bảo tàng Số Không gian 3D</span>
+        <h2 class="heritage-museum__title">
+          <span class="display-script">Dạo bước trong</span>
+          <span class="display-block">HÀNH LANG TRIỂN LÃM DI SẢN</span>
+        </h2>
+        <p class="heritage-museum__desc">
+          Kéo thanh trượt hoặc di chuyển chuột để dạo bước trong hành lang trưng bày 3D, nhấp vào từng khung tranh để chiêm ngưỡng kỹ nghệ chế tác cổ truyền.
+        </p>
+      </div>
+
+      <div class="museum-controls-bar" role="group" aria-label="Điều khiển triển lãm 3D">
+        <button type="button" class="btn btn-outline btn-sm" id="museum-prev" aria-label="Lùi lại">&larr; Lùi</button>
+        <label for="museum-depth-slider" class="sr-only">Vị trí di chuyển trong hành lang triển lãm</label>
+        <input type="range" id="museum-depth-slider" class="museum-depth-slider" min="0" max="100" value="6" step="1">
+        <button type="button" class="btn btn-outline btn-sm" id="museum-next" aria-label="Tiến tới">Tiến &rarr;</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="museum-autotour" aria-pressed="false">Tự dạo bước</button>
+      </div>
+    </div>
+
+    <div class="museum-3d-stage" id="museum-viewport" tabindex="0" aria-label="Khung cảnh hành lang triển lãm làng nghề 3D">
+      <div class="museum-ambient-ceiling" aria-hidden="true"></div>
+      <div class="museum-floor-grid" aria-hidden="true"></div>
+      <div class="museum-vanishing-crest" aria-hidden="true">
+        <span class="vanishing-ring"></span>
+        <span class="vanishing-label">Di sản Việt</span>
+      </div>
+
+      <div class="museum-3d-world" id="museum-world">
+        <button
+          type="button"
+          class="museum-frame museum-frame--left"
+          data-exhibit-index="0"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/vintage-pottery.webp" alt="Bình gốm men rạn cổ Thăng Long" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Gốm Men Rạn Thăng Long</strong>
+            <small>Làng Gốm Bát Tràng &bull; Thế kỷ XIV</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="museum-frame museum-frame--right"
+          data-exhibit-index="1"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/loom-artisan.webp" alt="Khung cửi dệt lụa cổ truyền Vạn Phúc" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Lụa Vân Mây Vạn Phúc</strong>
+            <small>Làng Lụa Hà Đông &bull; 1000 năm</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="museum-frame museum-frame--left"
+          data-exhibit-index="2"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/rattan-master.webp" alt="Kỹ nghệ đan mây tre Phú Vinh" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Mây Tre Đan Phú Vinh</strong>
+            <small>Chương Mỹ, Hà Nội &bull; 400 năm</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="museum-frame museum-frame--right"
+          data-exhibit-index="3"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/tho-ha-pottery.webp" alt="Tường chum sành cổ làng Thổ Hà" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Sành Không Men Thổ Hà</strong>
+            <small>Bến Sông Cầu &bull; Lò Nung Cổ</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="museum-frame museum-frame--left"
+          data-exhibit-index="4"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/hoi-mat-weaving.webp" alt="Chiếu cói hoa văn làng Hới" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Chiếu Cói Dệt Tay Làng Hới</strong>
+            <small>Thái Bình &bull; Thủ Công Tinh Xảo</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="museum-frame museum-frame--right"
+          data-exhibit-index="5"
+          data-cursor-label="Thưởng lãm"
+        >
+          <span class="museum-frame-cone" aria-hidden="true"></span>
+          <span class="museum-frame-mat">
+            <img src="/images/heritage/incense-field.webp" alt="Nghề làm hương trầm Quảng Phú Cầu" loading="lazy">
+          </span>
+          <span class="museum-frame-plate">
+            <strong>Làng Hương Quảng Phú Cầu</strong>
+            <small>Ứng Hòa, Hà Nội &bull; Sắc Đỏ Truyền Thống</small>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Museum Exhibit Spotlight Lightbox -->
+    <div class="museum-lightbox" id="museum-lightbox" role="dialog" aria-modal="true" aria-labelledby="museum-lightbox-title" hidden>
+      <div class="museum-lightbox-backdrop" id="museum-lightbox-backdrop"></div>
+      <div class="museum-lightbox-panel">
+        <button type="button" class="museum-lightbox-close" id="museum-lightbox-close" aria-label="Đóng khung trưng bày">&times;</button>
+        <div class="museum-lightbox-art">
+          <div class="museum-lightbox-frame">
+            <img src="/images/heritage/vintage-pottery.webp" alt="" id="museum-lightbox-img">
+          </div>
+        </div>
+        <div class="museum-lightbox-copy">
+          <span class="slide-kicker" id="museum-lightbox-origin"></span>
+          <h3 class="museum-lightbox-title" id="museum-lightbox-title"></h3>
+          <div class="editorial-rule"></div>
+          <p class="museum-lightbox-story" id="museum-lightbox-story"></p>
+          <p class="museum-lightbox-craft" id="museum-lightbox-craft"></p>
+          <div class="museum-lightbox-actions">
+            <a href="/catalog" id="museum-lightbox-cta" class="btn btn-primary">Khám phá trong Bộ sưu tập &rarr;</a>
+            <button type="button" id="museum-lightbox-next" class="btn btn-outline">Xem hiện vật kế tiếp &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="torn-paper-divider torn-paper-divider--bottom torn-paper-divider--alt" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none">
+        <path d="M0,26 L48,18 L92,31 L148,14 L205,27 L258,12 L316,29 L374,16 L432,28 L490,11 L548,25 L605,15 L664,31 L722,12 L780,26 L838,17 L895,30 L954,14 L1012,27 L1070,11 L1128,25 L1186,16 L1244,31 L1302,15 L1360,28 L1410,18 L1440,24 L1440,44 L0,44 Z" />
+      </svg>
+    </div>
+  </section>
+
   <!-- 7. Categories Bar -->
   <% if (categories && categories.length > 0) { %>
   <section class="section section-categories">
@@ -427,10 +779,26 @@
   </section>
   <% } %>
 
+  <!-- 7B. Dual Counter-Scrolling Heritage Village Marquee -->
+  <section class="heritage-marquee" id="heritage-marquee" aria-label="Bản sắc các làng nghề di sản Việt Nam">
+    <div class="heritage-marquee__row">
+      <div class="heritage-marquee__track">
+        <span class="heritage-marquee__item">Gốm Bát Tràng <i class="heritage-marquee__sep">&#10022;</i> Lụa Vạn Phúc <i class="heritage-marquee__sep">&#10022;</i> Mây Tre Phú Vinh <i class="heritage-marquee__sep">&#10022;</i> Tranh Đông Hồ <i class="heritage-marquee__sep">&#10022;</i> Gốm Chu Đậu <i class="heritage-marquee__sep">&#10022;</i> Hương Quảng Phú Cầu <i class="heritage-marquee__sep">&#10022;</i> Chiếu Làng Hới <i class="heritage-marquee__sep">&#10022;</i> Sơn Mài Hạ Thái <i class="heritage-marquee__sep">&#10022;</i></span>
+        <span class="heritage-marquee__item" aria-hidden="true">Gốm Bát Tràng <i class="heritage-marquee__sep">&#10022;</i> Lụa Vạn Phúc <i class="heritage-marquee__sep">&#10022;</i> Mây Tre Phú Vinh <i class="heritage-marquee__sep">&#10022;</i> Tranh Đông Hồ <i class="heritage-marquee__sep">&#10022;</i> Gốm Chu Đậu <i class="heritage-marquee__sep">&#10022;</i> Hương Quảng Phú Cầu <i class="heritage-marquee__sep">&#10022;</i> Chiếu Làng Hới <i class="heritage-marquee__sep">&#10022;</i> Sơn Mài Hạ Thái <i class="heritage-marquee__sep">&#10022;</i></span>
+      </div>
+    </div>
+    <div class="heritage-marquee__row heritage-marquee__row--reverse">
+      <div class="heritage-marquee__track">
+        <span class="heritage-marquee__item">Giấy Dó Kinh Bắc <i class="heritage-marquee__sep">&#9670;</i> Men Lam Cổ Truyền <i class="heritage-marquee__sep">&#9670;</i> Nhuộm Chàm 8 Nước <i class="heritage-marquee__sep">&#9670;</i> Chẻ Nan Thủ Công <i class="heritage-marquee__sep">&#9670;</i> Đúc Đồng Đại Bái <i class="heritage-marquee__sep">&#9670;</i> Lò Bầu 1300&deg;C <i class="heritage-marquee__sep">&#9670;</i> Nhật Ký Chế Tác QR <i class="heritage-marquee__sep">&#9670;</i></span>
+        <span class="heritage-marquee__item" aria-hidden="true">Giấy Dó Kinh Bắc <i class="heritage-marquee__sep">&#9670;</i> Men Lam Cổ Truyền <i class="heritage-marquee__sep">&#9670;</i> Nhuộm Chàm 8 Nước <i class="heritage-marquee__sep">&#9670;</i> Chẻ Nan Thủ Công <i class="heritage-marquee__sep">&#9670;</i> Đúc Đồng Đại Bái <i class="heritage-marquee__sep">&#9670;</i> Lò Bầu 1300&deg;C <i class="heritage-marquee__sep">&#9670;</i> Nhật Ký Chế Tác QR <i class="heritage-marquee__sep">&#9670;</i></span>
+      </div>
+    </div>
+  </section>
+
   <!-- 8. Featured Masterpieces -->
-  <section class="section section-products">
+  <section class="section section-products" id="featured-products">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header" data-reveal="fade-up">
         <div>
           <span class="slide-kicker">Tuyển chọn thủ công</span>
           <h2 class="section-title">
@@ -442,9 +810,9 @@
       </div>
 
       <% if (featuredProducts && featuredProducts.length > 0) { %>
-        <div class="grid grid-4 product-grid">
+        <div class="grid grid-4 product-grid" data-stagger-grid>
           <% featuredProducts.forEach(function(product) { %>
-            <article class="product-card">
+            <article class="product-card" data-stagger-item>
               <a href="/products/<%= product.slug %>" class="product-card-media">
                 <img
                   src="<%= product.hero_image || '/images/heritage/vintage-pottery.webp' %>"
@@ -484,9 +852,9 @@
   </section>
 
   <!-- 9. Featured Workshops -->
-  <section class="section section-workshops bg-alt">
+  <section class="section section-workshops bg-alt" id="workshops-preview">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header" data-reveal="fade-up">
         <div>
           <span class="slide-kicker">Làng nghề truyền thống</span>
           <h2 class="section-title">
@@ -501,9 +869,9 @@
       </div>
 
       <% if (featuredWorkshops && featuredWorkshops.length > 0) { %>
-        <div class="grid grid-2 workshop-grid">
+        <div class="grid grid-2 workshop-grid" data-stagger-grid>
           <% featuredWorkshops.forEach(function(ws) { %>
-            <article class="workshop-card">
+            <article class="workshop-card" data-stagger-item>
               <div class="workshop-card-media">
                 <img
                   src="<%= ws.cover_image || '/images/heritage/pottery-kiln.webp' %>"
@@ -606,9 +974,11 @@
   </section>
 
   <!-- 11. Bespoke Quote CTA Section -->
-  <section class="section section-quote-cta">
+  <section class="section section-quote-cta" id="quote-cta">
     <div class="container">
-      <div class="quote-cta-box">
+      <div class="quote-cta-box" id="quote-cta-box">
+        <div class="quote-cta-spotlight" aria-hidden="true"></div>
+        <div class="quote-cta-kiln-ring" aria-hidden="true"></div>
         <div class="quote-cta-text">
           <span class="slide-kicker">Chế tác độc bản</span>
           <h2 class="quote-cta-title">
@@ -628,9 +998,9 @@
 
   <!-- 12. News Section -->
   <% if (latestNews && latestNews.length > 0) { %>
-  <section class="section section-news">
+  <section class="section section-news" id="latest-news">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header" data-reveal="fade-up">
         <div>
           <span class="slide-kicker">Góc nhìn di sản</span>
           <h2 class="section-title">
@@ -641,9 +1011,9 @@
         <a href="/news" class="section-link">Xem tất cả bài viết &rarr;</a>
       </div>
 
-      <div class="grid grid-3 news-grid">
+      <div class="grid grid-3 news-grid" data-stagger-grid>
         <% latestNews.forEach(function(article) { %>
-          <article class="news-card">
+          <article class="news-card" data-stagger-item>
             <a href="/news/<%= article.slug %>" class="news-card-media">
               <img
                 src="<%= article.cover_image || '/images/heritage/incense-workshop.webp' %>"
@@ -668,6 +1038,22 @@
     </div>
   </section>
   <% } %>
+
+  <!-- Floating Desktop Chapter Compass -->
+  <nav class="chapter-compass" id="chapter-compass" aria-label="Điều hướng nhanh các chương di sản">
+    <ul class="chapter-compass__list">
+      <li><button type="button" class="chapter-compass__btn is-active" data-chapter-target="hero-stage"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Khởi đầu</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="intro"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Giới thiệu</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="heritage-pillars"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">5 Trụ cột</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="panorama-story"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Lửa Lò Bầu</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="formation-story"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Hình thành</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="craft-materials"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Chất liệu</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="heritage-museum"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Triển lãm 3D</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="featured-products"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Tuyển chọn</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="workshops-preview"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Xưởng nghề</span></button></li>
+      <li><button type="button" class="chapter-compass__btn" data-chapter-target="quote-cta"><span class="chapter-compass__dot"></span><span class="chapter-compass__label">Đặt riêng</span></button></li>
+    </ul>
+  </nav>
 </main>
 
 <%- include('partials/footer') %>

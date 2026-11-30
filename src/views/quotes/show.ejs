@@ -138,20 +138,66 @@
         <!-- ==================== STAGE: DRAFT ==================== -->
         <% if (quote.status === 'draft') { %>
           <% if (isOwner) { %>
-            <div class="card action-card draft-action-card mt-4 paper-panel">
-              <div class="action-header">
-                <h2 class="card-title text-terracotta">Phát lệnh Gửi Yêu cầu tới các Nghệ nhân</h2>
-                <p class="text-muted">
-                  Yêu cầu hiện tại đang ở trạng thái <strong>Bản nháp</strong> riêng tư. Sau khi bạn bấm "Gửi yêu cầu", hệ thống sẽ tự động ghép nối với các nghệ nhân đã được phê duyệt thuộc chuyên mục <strong><%= quote.category %></strong> để mở phiên tiếp nhận chào giá.
-                </p>
+            <div class="card action-card draft-action-card mt-4 paper-panel buong-scroll-wrap buong-scroll-wrap--compact is-unrolled" id="buong-dispatch-sheet">
+              <div class="buong-spindle buong-spindle--top" aria-hidden="true">
+                <span class="buong-finial buong-finial--left"></span>
+                <span class="buong-spindle-core"></span>
+                <span class="buong-finial buong-finial--right"></span>
               </div>
 
-              <form action="/quotes/<%= quote.id %>/send" method="POST" class="mt-3">
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <button type="submit" class="btn btn-primary btn-lg">
-                  Gửi yêu cầu tới các nghệ nhân phù hợp &rarr;
-                </button>
-              </form>
+              <div class="buong-scroll-viewport">
+                <div class="buong-spindle buong-spindle--bottom" aria-hidden="true">
+                  <span class="buong-finial buong-finial--left"></span>
+                  <span class="buong-spindle-core"></span>
+                  <span class="buong-finial buong-finial--right"></span>
+                </div>
+
+                <div class="buong-scroll-canvas buong-scroll-canvas--compact">
+                  <div class="buong-cord-rail buong-cord-rail--left" aria-hidden="true"></div>
+                  <div class="buong-cord-rail buong-cord-rail--right" aria-hidden="true"></div>
+
+                  <div class="action-header buong-dispatch-header buong-slat-plank buong-slat-plank--header">
+                    <div class="buong-heading-block">
+                      <h2 class="card-title text-terracotta">Phát lệnh Gửi Yêu cầu tới các Nghệ nhân</h2>
+                      <p class="text-muted">
+                        Yêu cầu hiện tại đang ở trạng thái <strong>Bản nháp</strong> riêng tư. Sau khi bạn bấm &ldquo;Gửi yêu cầu&rdquo;, hệ thống sẽ tự động ghép nối với các nghệ nhân đã được phê duyệt thuộc chuyên mục <strong><%= quote.category %></strong> để mở phiên tiếp nhận chào giá.
+                      </p>
+                    </div>
+                    <div class="buong-seal-slot buong-seal-slot--sm" aria-label="Vùng đóng dấu xác nhận">
+                      <div class="buong-woodblock-mallet" aria-hidden="true">
+                        <span class="buong-woodblock-handle"></span>
+                        <span class="buong-woodblock-base"></span>
+                      </div>
+                      <div class="buong-red-seal" aria-hidden="true">
+                        <svg class="buong-red-seal__svg" viewBox="0 0 120 120" width="84" height="84">
+                          <rect x="6" y="6" width="108" height="108" rx="6" fill="none" stroke="currentColor" stroke-width="5" />
+                          <rect x="14" y="14" width="92" height="92" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 2" />
+                          <path d="M22,42 H98 M22,78 H98" stroke="currentColor" stroke-width="1.5" />
+                          <text x="60" y="33" text-anchor="middle" class="buong-seal-svg-top">PHÁT LỆNH XƯỞNG</text>
+                          <text x="60" y="65" text-anchor="middle" class="buong-seal-svg-main" data-seal-svg-label>ĐÃ GỬI ĐI</text>
+                          <text x="60" y="96" text-anchor="middle" class="buong-seal-svg-bot">vCRAFT LÀNG NGHỀ</text>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <form
+                    action="/quotes/<%= quote.id %>/send"
+                    method="POST"
+                    class="buong-slat-plank buong-slat-plank--footer"
+                    data-seal-form
+                    data-seal-target="#buong-dispatch-sheet"
+                    data-seal-caption="Đang gửi yêu cầu tới các xưởng nghệ nhân..."
+                  >
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="form-actions buong-scroll-actions">
+                      <button type="submit" class="btn btn-primary btn-lg buong-submit-seal-btn">
+                        Gửi yêu cầu tới các nghệ nhân phù hợp &rarr;
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
             </div>
           <% } %>
         <% } %>

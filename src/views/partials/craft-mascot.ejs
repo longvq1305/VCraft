@@ -1,0 +1,113 @@
+<aside class="craft-companion-panel" id="craft-mascot" data-craft-mascot aria-hidden="true">
+  <div class="mascot-speech" id="mascot-speech">
+    Chào bạn ghé thăm xưởng gốm vCraft!
+  </div>
+
+  <div class="mascot-figure">
+    <svg class="mascot-svg" viewBox="0 0 260 270" width="260" height="270" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="mascotBodyGrad" cx="42%" cy="32%" r="68%">
+          <stop offset="0%" class="mascot-stop-highlight" />
+          <stop offset="58%" class="mascot-stop-mid" />
+          <stop offset="100%" class="mascot-stop-shadow" />
+        </radialGradient>
+        <radialGradient id="mascotBellyGrad" cx="50%" cy="35%" r="65%">
+          <stop offset="0%" class="mascot-belly-top" />
+          <stop offset="100%" class="mascot-belly-bot" />
+        </radialGradient>
+        <linearGradient id="plinthGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="mascot-plinth-a" />
+          <stop offset="100%" class="mascot-plinth-b" />
+        </linearGradient>
+      </defs>
+
+      <!-- Soft floor halo -->
+      <ellipse cx="130" cy="242" rx="82" ry="14" class="mascot-floor-shadow" />
+
+      <!-- Turned lotus ceramic plinth -->
+      <ellipse cx="130" cy="233" rx="68" ry="12" fill="url(#plinthGrad)" class="mascot-plinth-base" />
+      <rect x="66" y="216" width="128" height="17" rx="8" fill="url(#plinthGrad)" class="mascot-plinth-rim" />
+      <ellipse cx="130" cy="216" rx="64" ry="10" class="mascot-plinth-top" />
+
+      <!-- Ceramic Dragon Character Group -->
+      <g class="mascot-body-group">
+        <!-- Curled tail -->
+        <path d="M168 188 C206 188 218 156 202 140 C192 130 182 142 191 151 C197 157 188 172 164 174 Z" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+        <path d="M200 135 L209 124 L205 142 Z" class="mascot-accent-fin" />
+
+        <!-- Lower seated legs -->
+        <ellipse cx="96" cy="206" rx="18" ry="13" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+        <ellipse cx="164" cy="206" rx="18" ry="13" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+
+        <!-- Torso -->
+        <path d="M84 156 C82 192 98 214 130 214 C162 214 178 192 176 156 C175 134 156 122 130 122 C104 122 85 134 84 156 Z" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+        <!-- Ribs / Belly shield -->
+        <ellipse cx="130" cy="176" rx="30" ry="30" fill="url(#mascotBellyGrad)" />
+        <path d="M110 166 Q130 171 150 166 M108 179 Q130 184 152 179 M113 192 Q130 196 147 192" class="mascot-belly-rib" />
+
+        <!-- Back dorsal crests -->
+        <path d="M126 30 L132 18 L138 31 M102 48 L92 36 L109 42 M158 48 L168 36 L151 42" class="mascot-accent-fin" />
+
+        <!-- Head group (tracks pointer slightly) -->
+        <g class="mascot-head">
+          <!-- Ears / Antlers -->
+          <path d="M82 72 C64 60 58 76 74 86" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+          <path d="M178 72 C196 60 202 76 186 86" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+          <!-- Ceramic dragon antlers -->
+          <path d="M101 44 C94 24 78 20 75 28 C82 28 89 35 92 48" fill="url(#mascotBellyGrad)" class="mascot-outline" />
+          <path d="M159 44 C166 24 182 20 185 28 C178 28 171 35 168 48" fill="url(#mascotBellyGrad)" class="mascot-outline" />
+
+          <!-- Head silhouette -->
+          <path d="M74 96 C72 56 96 38 130 38 C164 38 188 56 186 96 C185 124 162 136 130 136 C98 136 75 124 74 96 Z" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+
+          <!-- Rosy ceramic blush cheeks -->
+          <ellipse cx="89" cy="108" rx="9" ry="5.5" class="mascot-blush" />
+          <ellipse cx="171" cy="108" rx="9" ry="5.5" class="mascot-blush" />
+
+          <!-- Porcelain eye sclera -->
+          <ellipse cx="105" cy="90" rx="14" ry="15" class="mascot-eye-sclera" />
+          <ellipse cx="155" cy="90" rx="14" ry="15" class="mascot-eye-sclera" />
+
+          <!-- Interactive tracking pupils -->
+          <g class="mascot-pupil-group" id="mascot-pupils">
+            <circle cx="106" cy="90" r="8" class="mascot-pupil" />
+            <circle cx="109" cy="86" r="2.8" class="mascot-eye-glint" />
+            <circle cx="102" cy="93" r="1.4" class="mascot-eye-glint" />
+
+            <circle cx="156" cy="90" r="8" class="mascot-pupil" />
+            <circle cx="159" cy="86" r="2.8" class="mascot-eye-glint" />
+            <circle cx="152" cy="93" r="1.4" class="mascot-eye-glint" />
+          </g>
+
+          <!-- Snout & Smile -->
+          <ellipse cx="130" cy="109" rx="22" ry="14" fill="url(#mascotBellyGrad)" class="mascot-outline-soft" />
+          <circle cx="122" cy="104" r="2.3" class="mascot-nostril" />
+          <circle cx="138" cy="104" r="2.3" class="mascot-nostril" />
+          <path d="M120 115 Q130 123 140 115" class="mascot-smile" stroke-linecap="round" />
+
+          <!-- Whiskers -->
+          <path d="M98 110 Q78 112 72 122 M162 110 Q182 112 188 122" class="mascot-whisker" stroke-linecap="round" />
+        </g>
+
+        <!-- Front paws (rest at chest, glide up over eyes on password focus!) -->
+        <g class="mascot-paws">
+          <g class="mascot-paw mascot-paw--left">
+            <ellipse cx="96" cy="156" rx="14" ry="18" transform="rotate(-14 96 156)" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+            <circle cx="92" cy="150" r="3" class="mascot-paw-pad" />
+            <circle cx="99" cy="153" r="3" class="mascot-paw-pad" />
+          </g>
+          <g class="mascot-paw mascot-paw--right">
+            <ellipse cx="164" cy="156" rx="14" ry="18" transform="rotate(14 164 156)" fill="url(#mascotBodyGrad)" class="mascot-outline" />
+            <circle cx="168" cy="150" r="3" class="mascot-paw-pad" />
+            <circle cx="161" cy="153" r="3" class="mascot-paw-pad" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="mascot-pedestal-caption">
+    <span class="badge badge-outline">Chú Rồng Gốm vCraft</span>
+    <span class="mascot-caption-sub" id="mascot-caption-sub">Đồng hành cùng bạn bảo tồn di sản Việt</span>
+  </div>
+</aside>

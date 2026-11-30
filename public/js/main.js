@@ -46,18 +46,35 @@
       }
     });
 
-    // Thumbnail switcher on product pages
+    // Thumbnail switcher on product pages with silky crossfade
     const mainProductImg = document.getElementById('main-product-image');
     const thumbButtons = document.querySelectorAll('.thumb-btn');
+    let thumbFadeTimer = null;
 
     if (mainProductImg && thumbButtons.length > 0) {
       thumbButtons.forEach(function(btn) {
         btn.addEventListener('click', function() {
           const targetSrc = this.getAttribute('data-img-src');
           if (targetSrc) {
-            mainProductImg.src = targetSrc;
             thumbButtons.forEach(function(b) { b.classList.remove('active'); });
             this.classList.add('active');
+
+            if (mainProductImg.getAttribute('src') !== targetSrc) {
+              if (thumbFadeTimer) {
+                window.clearTimeout(thumbFadeTimer);
+              }
+              mainProductImg.classList.add('is-switching');
+              thumbFadeTimer = window.setTimeout(function() {
+                mainProductImg.src = targetSrc;
+                mainProductImg.dispatchEvent(new CustomEvent('vcraft:product-image-changed', {
+                  bubbles: true,
+                  detail: { src: targetSrc }
+                }));
+                window.requestAnimationFrame(function() {
+                  mainProductImg.classList.remove('is-switching');
+                });
+              }, 130);
+            }
           }
         });
       });
@@ -109,7 +126,15 @@
         });
 
         if (artisanSection) {
-          artisanSection.hidden = (role !== 'artisan');
+          const isArtisan = (role === 'artisan');
+          artisanSection.hidden = !isArtisan;
+          if (isArtisan) {
+            artisanSection.classList.remove('is-entering');
+            void artisanSection.offsetWidth;
+            artisanSection.classList.add('is-entering');
+          } else {
+            artisanSection.classList.remove('is-entering');
+          }
         }
 
         if (submitBtn) {

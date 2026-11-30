@@ -50,11 +50,13 @@
   }).addTo(map);
   const markersMap = new Map();
 
-  // Custom marker pin factory
+  // Custom marker pin factory with optional open beacon pulse
   function createMarkerIcon(isOpen) {
     const pinColor = isOpen ? 'var(--map-pin-fill)' : 'var(--map-pin-muted-fill)';
     const dotColor = isOpen ? 'var(--map-pin-dot)' : 'var(--map-pin-muted-dot)';
+    const pulseRing = isOpen ? '<span class="map-pin-pulse" aria-hidden="true"></span>' : '';
     const svgIcon = `
+      ${pulseRing}
       <svg width="32" height="42" viewBox="0 0 32 42" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M16 0C7.16344 0 0 7.16344 0 16C0 26.5 16 42 16 42C16 42 32 26.5 32 16C32 7.16344 24.8366 0 16 0Z" fill="${pinColor}"/>
         <circle cx="16" cy="15" r="7" fill="var(--map-pin-ring)"/>
@@ -113,6 +115,62 @@
     `;
   }
 
+  // Floating map spotlight drawer helpers
+  const spotlightCard = document.getElementById('map-spotlight-card');
+  const spotlightClose = document.getElementById('map-spotlight-close');
+  const spotlightImg = document.getElementById('map-spotlight-img');
+  const spotlightStatus = document.getElementById('map-spotlight-status');
+  const spotlightArtisan = document.getElementById('map-spotlight-artisan');
+  const spotlightTitle = document.getElementById('map-spotlight-title');
+  const spotlightAddress = document.getElementById('map-spotlight-address');
+  const spotlightHours = document.getElementById('map-spotlight-hours');
+  const spotlightStory = document.getElementById('map-spotlight-story');
+  const spotlightLink = document.getElementById('map-spotlight-link');
+  const spotlightCatalog = document.getElementById('map-spotlight-catalog');
+  const workshopBySlug = new Map(workshops.map((w) => [w.slug, w]));
+
+  function safeCover(url) {
+    return typeof url === 'string' && /^(?:\/(?!\/)|https:\/\/)/i.test(url) && !/[\\\p{Cc}]/u.test(url)
+      ? url
+      : '/images/heritage/pottery-kiln.webp';
+  }
+
+  function showSpotlight(ws) {
+    if (!spotlightCard || !ws) return;
+    const cleanArtisan = String(ws.artisan_name || '').replace(/^Nghệ nhân\s+/i, '');
+    if (spotlightImg) {
+      spotlightImg.src = safeCover(ws.cover_image);
+      spotlightImg.alt = ws.workshop_name || '';
+    }
+    if (spotlightStatus) {
+      spotlightStatus.textContent = ws.is_open ? 'Đang mở cửa' : 'Tạm đóng cửa';
+      spotlightStatus.classList.toggle('status-open', Boolean(ws.is_open));
+      spotlightStatus.classList.toggle('status-closed', !ws.is_open);
+    }
+    if (spotlightArtisan) spotlightArtisan.textContent = `Nghệ nhân: ${cleanArtisan}`;
+    if (spotlightTitle) spotlightTitle.textContent = ws.workshop_name || '';
+    if (spotlightAddress) spotlightAddress.textContent = ws.address || '';
+    if (spotlightHours) spotlightHours.textContent = ws.visiting_hours ? `Giờ mở cửa: ${ws.visiting_hours}` : '';
+    if (spotlightStory) {
+      const story = String(ws.story || '');
+      spotlightStory.textContent = story.length > 110 ? `${story.slice(0, 110)}...` : story;
+    }
+    const encodedSlug = encodeURIComponent(ws.slug || '');
+    if (spotlightLink) spotlightLink.href = `/workshops/${encodedSlug}`;
+    if (spotlightCatalog) spotlightCatalog.href = `/catalog?workshop=${encodedSlug}`;
+
+    spotlightCard.hidden = false;
+    spotlightCard.classList.remove('is-visible');
+    requestAnimationFrame(() => spotlightCard.classList.add('is-visible'));
+  }
+
+  if (spotlightClose && spotlightCard) {
+    spotlightClose.addEventListener('click', () => {
+      spotlightCard.classList.remove('is-visible');
+      setTimeout(() => { spotlightCard.hidden = true; }, 260);
+    });
+  }
+
   // Add markers
   workshops.forEach((ws) => {
     if (ws.latitude && ws.longitude && !isNaN(ws.latitude) && !isNaN(ws.longitude)) {
@@ -126,6 +184,14 @@
       marker.bindPopup(buildPopupContent(ws), {
         maxWidth: 280,
         className: 'vcraft-leaflet-popup'
+      });
+
+      marker.on('click', () => {
+        showSpotlight(ws);
+        workshopItems.forEach((el) => {
+          const isMatch = el.dataset.slug === ws.slug;
+          el.classList.toggle('selected', isMatch);
+        });
       });
 
       markersMap.set(ws.slug, marker);
@@ -146,8 +212,12 @@
         map.flyTo([lat, lng], 15, { duration: 1.2 });
         const marker = markersMap.get(slug);
         if (marker) {
-          setTimeout(() => marker.openPopup(), 400);
+          setTimeout(() => marker.openPopup(), 420);
         }
+      }
+
+      if (workshopBySlug.has(slug)) {
+        showSpotlight(workshopBySlug.get(slug));
       }
 
       workshopItems.forEach((el) => el.classList.remove('selected'));

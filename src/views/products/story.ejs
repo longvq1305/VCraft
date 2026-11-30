@@ -91,9 +91,10 @@
       </div>
 
       <% if (product.steps && product.steps.length > 0) { %>
-        <div class="provenance-vertical-timeline">
+        <div class="provenance-vertical-timeline" id="provenance-timeline">
+          <div class="provenance-timeline-beam" aria-hidden="true"></div>
           <% product.steps.forEach(function(step, idx) { %>
-            <article class="timeline-node">
+            <article class="timeline-node" data-reveal="fade-up">
               <div class="node-marker">
                 <span class="node-num"><%= idx + 1 %></span>
               </div>

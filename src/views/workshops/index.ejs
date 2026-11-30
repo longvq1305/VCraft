@@ -90,9 +90,9 @@
 
     <!-- Workshop Grid -->
     <% if (workshops && workshops.length > 0) { %>
-      <div class="grid grid-2 workshop-grid">
+      <div class="grid grid-2 workshop-grid" data-stagger-grid>
         <% workshops.forEach(function(ws) { %>
-          <article class="workshop-card">
+          <article class="workshop-card" data-stagger-item>
             <a href="/workshops/<%= ws.slug %>" class="workshop-card-media">
               <img
                 src="<%= ws.cover_image || '/images/heritage/pottery-kiln.webp' %>"
