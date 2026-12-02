@@ -20,6 +20,7 @@ router.put(
   validateCsrf,
   artisanController.updateProfile
 );
+router.delete('/profile/gallery', requireApprovedArtisan, artisanController.deleteProfileGalleryImage);
 
 // Product management routes (approved artisans only)
 router.get('/products/new', requireApprovedArtisan, artisanController.newProductForm);
@@ -46,6 +47,14 @@ router.post(
   imageService.uploadStepImage,
   validateCsrf,
   artisanController.addStep
+);
+
+router.put(
+  '/products/:id(\\d+)/steps/:stepId(\\d+)',
+  requireApprovedArtisan,
+  imageService.uploadStepImage,
+  validateCsrf,
+  artisanController.updateStep
 );
 
 router.delete(

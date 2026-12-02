@@ -194,6 +194,32 @@
       }
     });
 
+    // Toggle inline provenance step edit row
+    document.addEventListener('click', function(e) {
+      const toggleBtn = e.target.closest ? e.target.closest('[data-toggle-step-edit]') : null;
+      if (toggleBtn) {
+        const stepId = toggleBtn.getAttribute('data-toggle-step-edit');
+        const editRow = document.getElementById('step-edit-row-' + stepId);
+        if (editRow) {
+          const willShow = editRow.hidden;
+          editRow.hidden = !willShow;
+          toggleBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+        }
+        return;
+      }
+
+      const cancelBtn = e.target.closest ? e.target.closest('[data-cancel-step-edit]') : null;
+      if (cancelBtn) {
+        const stepId = cancelBtn.getAttribute('data-cancel-step-edit');
+        const editRow = document.getElementById('step-edit-row-' + stepId);
+        if (editRow) {
+          editRow.hidden = true;
+          const opener = document.querySelector('[data-toggle-step-edit="' + stepId + '"]');
+          if (opener) opener.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+
     // Live image URL preview for form inputs with data-image-preview-target
     function isUnsafeScriptUrl(url) {
       const lower = (url || '').toLowerCase();

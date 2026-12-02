@@ -241,6 +241,13 @@
                       </td>
                       <td><%= step.description || '—' %></td>
                       <td class="text-right">
+                        <button
+                          type="button"
+                          class="btn btn-xs btn-outline"
+                          data-toggle-step-edit="<%= step.id %>"
+                          aria-expanded="false"
+                          aria-controls="step-edit-row-<%= step.id %>"
+                        >Sửa</button>
                         <form
                           action="/artisan/products/<%= product.id %>/steps/<%= step.id %>"
                           method="POST"
@@ -250,6 +257,68 @@
                           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                           <input type="hidden" name="_method" value="DELETE">
                           <button type="submit" class="btn btn-xs btn-danger">Xóa bước</button>
+                        </form>
+                      </td>
+                    </tr>
+                    <tr id="step-edit-row-<%= step.id %>" class="step-edit-row" hidden>
+                      <td colspan="6">
+                        <%
+                          const stepOccurredRaw = step.occurred_at ? String(step.occurred_at).trim().replace(' ', 'T') : '';
+                          const stepOccurredInput = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stepOccurredRaw) ? stepOccurredRaw.slice(0, 16) : '';
+                        %>
+                        <form
+                          action="/artisan/products/<%= product.id %>/steps/<%= step.id %>?_method=PUT"
+                          method="POST"
+                          enctype="multipart/form-data"
+                          class="vcraft-form p-3 bg-light"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <div class="grid grid-2">
+                            <div class="form-group">
+                              <label for="edit-step-title-<%= step.id %>" class="form-label required">Tên công đoạn</label>
+                              <input
+                                type="text"
+                                id="edit-step-title-<%= step.id %>"
+                                name="title"
+                                class="form-control"
+                                value="<%= step.title %>"
+                                required
+                              >
+                            </div>
+                            <div class="form-group">
+                              <label for="edit-step-occurred-<%= step.id %>" class="form-label">Thời gian thực hiện</label>
+                              <input
+                                type="datetime-local"
+                                id="edit-step-occurred-<%= step.id %>"
+                                name="occurred_at"
+                                class="form-control"
+                                value="<%= stepOccurredInput %>"
+                              >
+                            </div>
+                          </div>
+                          <div class="form-group">
+                            <label for="edit-step-desc-<%= step.id %>" class="form-label">Mô tả công đoạn &amp; Kỹ thuật</label>
+                            <textarea
+                              id="edit-step-desc-<%= step.id %>"
+                              name="description"
+                              rows="2"
+                              class="form-control"
+                            ><%= step.description || '' %></textarea>
+                          </div>
+                          <div class="form-group">
+                            <label for="edit-step-image-<%= step.id %>" class="form-label">Thay ảnh tư liệu (tùy chọn)</label>
+                            <input
+                              type="file"
+                              id="edit-step-image-<%= step.id %>"
+                              name="image"
+                              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                              class="form-control"
+                            >
+                          </div>
+                          <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-sm">Lưu công đoạn</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-cancel-step-edit="<%= step.id %>">Hủy</button>
+                          </div>
                         </form>
                       </td>
                     </tr>

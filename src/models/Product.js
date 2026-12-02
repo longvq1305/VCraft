@@ -1,17 +1,73 @@
-const { db } = require('../config/database');
-const { uniqueSlug } = require('../utils/slug');
+const BaseModel = require('./BaseModel');
 
 /**
- * @param {string} text
- * @returns {string} Slug sản phẩm chưa bị dùng.
+ * Dựng điều kiện lọc và mảng tham số dùng chung cho truy vấn sản phẩm đã xuất bản.
+ * @param {{ category?: string, workshopSlug?: string, q?: string }} [filters]
+ * @returns {{ whereSql: string, params: Array<*> }}
  */
-function generateSlug(text) {
-  return uniqueSlug(text, (s) => Boolean(db.prepare('SELECT 1 FROM products WHERE slug = ?').get(s)), 'tac-pham');
+function buildPublishedFilter({ category, workshopSlug, q } = {}) {
+  let whereSql = " WHERE p.status = 'published' AND u.status = 'approved' ";
+  const params = [];
+
+  if (category && category.trim()) {
+    whereSql += ' AND p.category = ? ';
+    params.push(category.trim());
+  }
+
+  if (workshopSlug && workshopSlug.trim()) {
+    whereSql += ' AND ap.slug = ? ';
+    params.push(workshopSlug.trim());
+  }
+
+  if (q && q.trim()) {
+    whereSql += ' AND (p.name LIKE ? OR p.description LIKE ? OR ap.workshop_name LIKE ?) ';
+    const queryParam = `%${q.trim()}%`;
+    params.push(queryParam, queryParam, queryParam);
+  }
+
+  return { whereSql, params };
 }
 
-const Product = {
+/**
+ * Model tác phẩm thủ công (`products`), ảnh chi tiết (`product_images`) và công đoạn chế tác (`production_steps`).
+ */
+class ProductModel extends BaseModel {
+  static tableName = 'products';
+
+  static slugColumn = 'slug';
+
+  static slugFallback = 'tac-pham';
+
+  /**
+   * Gắn danh sách ảnh chi tiết và nhật ký công đoạn vào đối tượng sản phẩm.
+   * @param {Object|undefined} product
+   * @returns {Object|null}
+   */
+  attachMediaAndSteps(product) {
+    if (!product) return null;
+
+    product.images = this.db.all(`
+      SELECT * FROM product_images
+      WHERE product_id = ?
+      ORDER BY sort_order ASC, id ASC
+    `, [product.id]);
+
+    product.steps = this.db.all(`
+      SELECT * FROM production_steps
+      WHERE product_id = ?
+      ORDER BY occurred_at ASC, sort_order ASC, id ASC
+    `, [product.id]);
+
+    return product;
+  }
+
+  /**
+   * Tìm tác phẩm theo `id`, kèm thông tin xưởng và danh sách ảnh/công đoạn.
+   * @param {number|string} id
+   * @returns {Object|null}
+   */
   findById(id) {
-    const product = db.prepare(`
+    const product = this.db.get(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -26,27 +82,19 @@ const Product = {
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
       WHERE p.id = ?
-    `).get(id);
+    `, [id]);
 
-    if (!product) return null;
+    return this.attachMediaAndSteps(product);
+  }
 
-    product.images = db.prepare(`
-      SELECT * FROM product_images
-      WHERE product_id = ?
-      ORDER BY sort_order ASC, id ASC
-    `).all(id);
-
-    product.steps = db.prepare(`
-      SELECT * FROM production_steps
-      WHERE product_id = ?
-      ORDER BY occurred_at ASC, sort_order ASC, id ASC
-    `).all(id);
-
-    return product;
-  },
-
+  /**
+   * Tìm tác phẩm theo `id` thuộc quyền sở hữu của `artisanId`.
+   * @param {number|string} id
+   * @param {number|string} artisanId
+   * @returns {Object|null}
+   */
   findByIdAndArtisanId(id, artisanId) {
-    const product = db.prepare(`
+    const product = this.db.get(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -56,27 +104,18 @@ const Product = {
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
       WHERE p.id = ? AND p.artisan_id = ?
-    `).get(id, artisanId);
+    `, [id, artisanId]);
 
-    if (!product) return null;
+    return this.attachMediaAndSteps(product);
+  }
 
-    product.images = db.prepare(`
-      SELECT * FROM product_images
-      WHERE product_id = ?
-      ORDER BY sort_order ASC, id ASC
-    `).all(id);
-
-    product.steps = db.prepare(`
-      SELECT * FROM production_steps
-      WHERE product_id = ?
-      ORDER BY occurred_at ASC, sort_order ASC, id ASC
-    `).all(id);
-
-    return product;
-  },
-
+  /**
+   * Tìm tác phẩm theo `slug`, kèm thông tin xưởng, ảnh và công đoạn chế tác.
+   * @param {string} slug
+   * @returns {Object|null}
+   */
   findBySlug(slug) {
-    const product = db.prepare(`
+    const product = this.db.get(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -92,27 +131,18 @@ const Product = {
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
       WHERE p.slug = ?
-    `).get(slug);
+    `, [slug]);
 
-    if (!product) return null;
+    return this.attachMediaAndSteps(product);
+  }
 
-    product.images = db.prepare(`
-      SELECT * FROM product_images
-      WHERE product_id = ?
-      ORDER BY sort_order ASC, id ASC
-    `).all(product.id);
-
-    product.steps = db.prepare(`
-      SELECT * FROM production_steps
-      WHERE product_id = ?
-      ORDER BY occurred_at ASC, sort_order ASC, id ASC
-    `).all(product.id);
-
-    return product;
-  },
-
+  /**
+   * Danh sách tác phẩm thuộc một nghệ nhân (kèm số lượng ảnh và công đoạn).
+   * @param {number|string} artisanId
+   * @returns {Object[]}
+   */
   findByArtisanId(artisanId) {
-    const products = db.prepare(`
+    return this.db.all(`
       SELECT
         p.*,
         (SELECT COUNT(*) FROM product_images pi WHERE pi.product_id = p.id) AS image_count,
@@ -120,13 +150,25 @@ const Product = {
       FROM products p
       WHERE p.artisan_id = ?
       ORDER BY p.updated_at DESC, p.id DESC
-    `).all(artisanId);
+    `, [artisanId]);
+  }
 
-    return products;
-  },
-
+  /**
+   * Danh sách tác phẩm đã xuất bản của xưởng đã duyệt theo bộ lọc và sắp xếp.
+   * @param {{ category?: string, workshopSlug?: string, q?: string, sort?: string, limit?: number, offset?: number }} [options]
+   * @returns {Object[]}
+   */
   findPublished({ category, workshopSlug, q, sort = 'newest', limit = 24, offset = 0 } = {}) {
-    let sql = `
+    const { whereSql, params } = buildPublishedFilter({ category, workshopSlug, q });
+
+    let orderSql = ' ORDER BY p.created_at DESC, p.id DESC ';
+    if (sort === 'price_asc') {
+      orderSql = ' ORDER BY p.price ASC, p.id DESC ';
+    } else if (sort === 'price_desc') {
+      orderSql = ' ORDER BY p.price DESC, p.id DESC ';
+    }
+
+    const sql = `
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -137,72 +179,39 @@ const Product = {
       FROM products p
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
-      WHERE p.status = 'published' AND u.status = 'approved'
+      ${whereSql}
+      ${orderSql}
+      LIMIT ? OFFSET ?
     `;
-    const params = [];
 
-    if (category && category.trim()) {
-      sql += ` AND p.category = ? `;
-      params.push(category.trim());
-    }
+    return this.db.all(sql, [...params, limit, offset]);
+  }
 
-    if (workshopSlug && workshopSlug.trim()) {
-      sql += ` AND ap.slug = ? `;
-      params.push(workshopSlug.trim());
-    }
-
-    if (q && q.trim()) {
-      sql += ` AND (p.name LIKE ? OR p.description LIKE ? OR ap.workshop_name LIKE ?) `;
-      const queryParam = `%${q.trim()}%`;
-      params.push(queryParam, queryParam, queryParam);
-    }
-
-    if (sort === 'price_asc') {
-      sql += ` ORDER BY p.price ASC, p.id DESC `;
-    } else if (sort === 'price_desc') {
-      sql += ` ORDER BY p.price DESC, p.id DESC `;
-    } else {
-      sql += ` ORDER BY p.created_at DESC, p.id DESC `;
-    }
-
-    sql += ` LIMIT ? OFFSET ? `;
-    params.push(limit, offset);
-
-    return db.prepare(sql).all(...params);
-  },
-
+  /**
+   * Đếm số tác phẩm đã xuất bản khớp bộ lọc.
+   * @param {{ category?: string, workshopSlug?: string, q?: string }} [options]
+   * @returns {number}
+   */
   countPublished({ category, workshopSlug, q } = {}) {
-    let sql = `
+    const { whereSql, params } = buildPublishedFilter({ category, workshopSlug, q });
+    const row = this.db.get(`
       SELECT COUNT(*) AS total
       FROM products p
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
-      WHERE p.status = 'published' AND u.status = 'approved'
-    `;
-    const params = [];
+      ${whereSql}
+    `, params);
 
-    if (category && category.trim()) {
-      sql += ` AND p.category = ? `;
-      params.push(category.trim());
-    }
-
-    if (workshopSlug && workshopSlug.trim()) {
-      sql += ` AND ap.slug = ? `;
-      params.push(workshopSlug.trim());
-    }
-
-    if (q && q.trim()) {
-      sql += ` AND (p.name LIKE ? OR p.description LIKE ? OR ap.workshop_name LIKE ?) `;
-      const queryParam = `%${q.trim()}%`;
-      params.push(queryParam, queryParam, queryParam);
-    }
-
-    const row = db.prepare(sql).get(...params);
     return row ? row.total : 0;
-  },
+  }
 
+  /**
+   * Danh sách tác phẩm nổi bật cho trang chủ.
+   * @param {number} [limit=8]
+   * @returns {Object[]}
+   */
   findFeatured(limit = 8) {
-    return db.prepare(`
+    return this.db.all(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -214,11 +223,17 @@ const Product = {
       WHERE p.status = 'published' AND u.status = 'approved'
       ORDER BY p.id DESC
       LIMIT ?
-    `).all(limit);
-  },
+    `, [limit]);
+  }
 
+  /**
+   * Danh sách tác phẩm đã xuất bản theo slug của xưởng.
+   * @param {string} workshopSlug
+   * @param {number} [limit=12]
+   * @returns {Object[]}
+   */
   findByWorkshopSlug(workshopSlug, limit = 12) {
-    return db.prepare(`
+    return this.db.all(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -230,11 +245,18 @@ const Product = {
       WHERE ap.slug = ? AND p.status = 'published' AND u.status = 'approved'
       ORDER BY p.created_at DESC
       LIMIT ?
-    `).all(workshopSlug, limit);
-  },
+    `, [workshopSlug, limit]);
+  }
 
+  /**
+   * Các tác phẩm cùng danh mục (trừ sản phẩm hiện tại).
+   * @param {number|string} productId
+   * @param {string} category
+   * @param {number} [limit=4]
+   * @returns {Object[]}
+   */
   getRelatedProducts(productId, category, limit = 4) {
-    return db.prepare(`
+    return this.db.all(`
       SELECT
         p.*,
         u.full_name AS artisan_name,
@@ -249,223 +271,270 @@ const Product = {
         AND p.id != ?
       ORDER BY p.id DESC
       LIMIT ?
-    `).all(category, productId, limit);
-  },
+    `, [category, productId, limit]);
+  }
 
+  /**
+   * Danh sách danh mục hiện có từ các sản phẩm đã xuất bản.
+   * @returns {string[]}
+   */
   findDistinctCategories() {
-    const rows = db.prepare(`
+    const rows = this.db.all(`
       SELECT DISTINCT p.category
       FROM products p
       JOIN users u ON p.artisan_id = u.id
       WHERE p.status = 'published' AND u.status = 'approved' AND p.category IS NOT NULL AND p.category != ''
       ORDER BY p.category ASC
-    `).all();
+    `);
 
     return rows.map((r) => r.category);
-  },
+  }
 
+  /**
+   * Tạo tác phẩm mới và ảnh gallery đi kèm trong một transaction.
+   * @param {number} artisanId
+   * @param {Object} data
+   * @param {string[]} [galleryImagePaths]
+   * @returns {Object|null}
+   */
   create(artisanId, data, galleryImagePaths = []) {
-    const slug = generateSlug(data.name);
-    const now = new Date().toISOString();
+    const slug = this.generateUniqueSlug(data.name);
+    const now = this.db.now();
     const status = data.status === 'published' ? 'published' : 'draft';
     const price = Math.max(0, Number(data.price) || 0);
     const inventory = Math.max(0, Number(data.inventory) || 0);
 
-    const insertTx = db.transaction(() => {
-      const stmt = db.prepare(`
-        INSERT INTO products (
-          artisan_id,
-          slug,
-          name,
-          category,
-          description,
-          price,
-          inventory,
-          hero_image,
-          status,
-          created_at,
-          updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-
-      const result = stmt.run(
-        artisanId,
+    const newId = this.transaction(() => {
+      const productId = super.create({
+        artisan_id: artisanId,
         slug,
-        data.name.trim(),
-        data.category.trim(),
-        data.description ? data.description.trim() : '',
+        name: data.name.trim(),
+        category: data.category.trim(),
+        description: data.description ? data.description.trim() : '',
         price,
         inventory,
-        data.hero_image || null,
+        hero_image: data.hero_image || null,
         status,
-        now,
-        now
-      );
-
-      const productId = result.lastInsertRowid;
+        created_at: now,
+        updated_at: now
+      });
 
       if (Array.isArray(galleryImagePaths) && galleryImagePaths.length > 0) {
-        const imageStmt = db.prepare(`
-          INSERT INTO product_images (product_id, image_path, alt_text, sort_order)
-          VALUES (?, ?, ?, ?)
-        `);
         galleryImagePaths.forEach((imgPath, idx) => {
-          imageStmt.run(productId, imgPath, data.name.trim(), idx + 1);
+          this.db.insert('product_images', {
+            product_id: productId,
+            image_path: imgPath,
+            alt_text: data.name.trim(),
+            sort_order: idx + 1
+          });
         });
       }
 
       return productId;
     });
 
-    const newId = insertTx();
     return this.findById(newId);
-  },
+  }
 
+  /**
+   * Cập nhật tác phẩm và nối thêm ảnh gallery mới (nếu có) trong một transaction.
+   * @param {number|string} id
+   * @param {number|string} artisanId
+   * @param {Object} data
+   * @param {string[]} [newGalleryImagePaths]
+   * @returns {Object|null}
+   */
   update(id, artisanId, data, newGalleryImagePaths = []) {
     const existing = this.findByIdAndArtisanId(id, artisanId);
     if (!existing) {
       throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
     }
 
-    const now = new Date().toISOString();
     const price = data.price !== undefined ? Math.max(0, Number(data.price) || 0) : existing.price;
     const inventory = data.inventory !== undefined ? Math.max(0, Number(data.inventory) || 0) : existing.inventory;
     const status = data.status !== undefined ? (data.status === 'published' ? 'published' : 'draft') : existing.status;
     const heroImage = data.hero_image !== undefined ? data.hero_image : existing.hero_image;
 
-    const updateTx = db.transaction(() => {
-      const stmt = db.prepare(`
-        UPDATE products
-        SET
-          name = ?,
-          category = ?,
-          description = ?,
-          price = ?,
-          inventory = ?,
-          hero_image = ?,
-          status = ?,
-          updated_at = ?
-        WHERE id = ? AND artisan_id = ?
-      `);
-
-      stmt.run(
-        data.name !== undefined ? data.name.trim() : existing.name,
-        data.category !== undefined ? data.category.trim() : existing.category,
-        data.description !== undefined ? data.description.trim() : existing.description,
-        price,
-        inventory,
-        heroImage,
-        status,
-        now,
-        id,
-        artisanId
+    this.transaction(() => {
+      this.db.update(
+        this.table,
+        {
+          name: data.name !== undefined ? data.name.trim() : existing.name,
+          category: data.category !== undefined ? data.category.trim() : existing.category,
+          description: data.description !== undefined ? data.description.trim() : existing.description,
+          price,
+          inventory,
+          hero_image: heroImage,
+          status,
+          updated_at: this.db.now()
+        },
+        { id, artisan_id: artisanId }
       );
 
       if (Array.isArray(newGalleryImagePaths) && newGalleryImagePaths.length > 0) {
-        const maxOrderRow = db.prepare(`
+        const maxOrderRow = this.db.get(`
           SELECT COALESCE(MAX(sort_order), 0) AS max_order
           FROM product_images
           WHERE product_id = ?
-        `).get(id);
+        `, [id]);
         let startOrder = (maxOrderRow ? maxOrderRow.max_order : 0) + 1;
 
-        const imageStmt = db.prepare(`
-          INSERT INTO product_images (product_id, image_path, alt_text, sort_order)
-          VALUES (?, ?, ?, ?)
-        `);
         newGalleryImagePaths.forEach((imgPath) => {
-          imageStmt.run(id, imgPath, data.name || existing.name, startOrder++);
+          this.db.insert('product_images', {
+            product_id: id,
+            image_path: imgPath,
+            alt_text: data.name || existing.name,
+            sort_order: startOrder++
+          });
         });
       }
     });
 
-    updateTx();
     return this.findById(id);
-  },
+  }
 
+  /**
+   * Xóa tác phẩm cùng các ảnh và công đoạn chế tác liên quan trong transaction.
+   * @param {number|string} id
+   * @param {number|string} artisanId
+   * @returns {Object} Bản ghi đã bị xóa.
+   */
   delete(id, artisanId) {
     const existing = this.findByIdAndArtisanId(id, artisanId);
     if (!existing) {
       throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa.');
     }
 
-    const deleteTx = db.transaction(() => {
-      db.prepare('DELETE FROM production_steps WHERE product_id = ?').run(id);
-      db.prepare('DELETE FROM product_images WHERE product_id = ?').run(id);
-      db.prepare('DELETE FROM products WHERE id = ? AND artisan_id = ?').run(id, artisanId);
+    this.transaction(() => {
+      this.db.delete('production_steps', { product_id: id });
+      this.db.delete('product_images', { product_id: id });
+      this.db.delete(this.table, { id, artisan_id: artisanId });
     });
 
-    deleteTx();
     return existing;
-  },
+  }
 
+  /**
+   * Thêm một công đoạn vào nhật ký chế tác của tác phẩm.
+   * @param {number|string} productId
+   * @param {number|string} artisanId
+   * @param {{ title: string, description?: string, occurred_at?: string, image_path?: string|null }} stepData
+   * @returns {Object}
+   */
   addStep(productId, artisanId, stepData) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
       throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền thêm nhật ký chế tác.');
     }
 
-    const maxOrderRow = db.prepare(`
+    const maxOrderRow = this.db.get(`
       SELECT COALESCE(MAX(sort_order), 0) AS max_order
       FROM production_steps
       WHERE product_id = ?
-    `).get(productId);
+    `, [productId]);
     const nextOrder = (maxOrderRow ? maxOrderRow.max_order : 0) + 1;
 
     const occurredAt = stepData.occurred_at || new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO production_steps (
-        product_id,
+    const stepId = this.db.insert('production_steps', {
+      product_id: productId,
+      title: stepData.title.trim(),
+      description: stepData.description ? stepData.description.trim() : '',
+      occurred_at: occurredAt,
+      image_path: stepData.image_path || null,
+      sort_order: nextOrder
+    });
+
+    return this.db.get('SELECT * FROM production_steps WHERE id = ?', [stepId]);
+  }
+
+  /**
+   * Cập nhật một công đoạn chế tác của tác phẩm thuộc quyền sở hữu nghệ nhân.
+   * @param {number|string} stepId
+   * @param {number|string} productId
+   * @param {number|string} artisanId
+   * @param {{ title?: string, description?: string, occurred_at?: string, image_path?: string|null }} stepData
+   * @returns {Object} Công đoạn sau khi cập nhật.
+   */
+  updateStep(stepId, productId, artisanId, stepData) {
+    const existing = this.findByIdAndArtisanId(productId, artisanId);
+    if (!existing) {
+      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa công đoạn này.');
+    }
+
+    const step = this.db.get(
+      'SELECT * FROM production_steps WHERE id = ? AND product_id = ?',
+      [stepId, productId]
+    );
+    if (!step) {
+      throw new Error('Không tìm thấy giai đoạn chế tác.');
+    }
+
+    const title = stepData.title !== undefined ? stepData.title.trim() : step.title;
+    const description = stepData.description !== undefined ? stepData.description.trim() : step.description;
+    const occurredAt = stepData.occurred_at !== undefined && stepData.occurred_at !== ''
+      ? stepData.occurred_at
+      : step.occurred_at;
+    const imagePath = stepData.image_path !== undefined ? stepData.image_path : step.image_path;
+
+    this.db.update(
+      'production_steps',
+      {
         title,
         description,
-        occurred_at,
-        image_path,
-        sort_order
-      ) VALUES (?, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      productId,
-      stepData.title.trim(),
-      stepData.description ? stepData.description.trim() : '',
-      occurredAt,
-      stepData.image_path || null,
-      nextOrder
+        occurred_at: occurredAt,
+        image_path: imagePath
+      },
+      { id: stepId, product_id: productId }
     );
 
-    return db.prepare('SELECT * FROM production_steps WHERE product_id = ? ORDER BY id DESC LIMIT 1').get(productId);
-  },
+    return this.db.get('SELECT * FROM production_steps WHERE id = ?', [stepId]);
+  }
 
+  /**
+   * Xóa một công đoạn chế tác khỏi tác phẩm.
+   * @param {number|string} stepId
+   * @param {number|string} productId
+   * @param {number|string} artisanId
+   * @returns {Object}
+   */
   deleteStep(stepId, productId, artisanId) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
       throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa công đoạn này.');
     }
 
-    const step = db.prepare('SELECT * FROM production_steps WHERE id = ? AND product_id = ?').get(stepId, productId);
+    const step = this.db.get('SELECT * FROM production_steps WHERE id = ? AND product_id = ?', [stepId, productId]);
     if (!step) {
       throw new Error('Không tìm thấy giai đoạn chế tác.');
     }
 
-    db.prepare('DELETE FROM production_steps WHERE id = ? AND product_id = ?').run(stepId, productId);
+    this.db.delete('production_steps', { id: stepId, product_id: productId });
     return step;
-  },
+  }
 
+  /**
+   * Xóa một ảnh chi tiết khỏi bộ sưu tập của tác phẩm.
+   * @param {number|string} imageId
+   * @param {number|string} productId
+   * @param {number|string} artisanId
+   * @returns {Object}
+   */
   deleteImage(imageId, productId, artisanId) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
       throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa ảnh.');
     }
 
-    const image = db.prepare('SELECT * FROM product_images WHERE id = ? AND product_id = ?').get(imageId, productId);
+    const image = this.db.get('SELECT * FROM product_images WHERE id = ? AND product_id = ?', [imageId, productId]);
     if (!image) {
       throw new Error('Không tìm thấy hình ảnh.');
     }
 
-    db.prepare('DELETE FROM product_images WHERE id = ? AND product_id = ?').run(imageId, productId);
+    this.db.delete('product_images', { id: imageId, product_id: productId });
     return image;
   }
-};
+}
 
-module.exports = Product;
+module.exports = new ProductModel();
+module.exports.ProductModel = ProductModel;
