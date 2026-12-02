@@ -1,14 +1,13 @@
-const { db } = require('../config/database');
-const { uniqueSlug } = require('../utils/slug');
+const BaseModel = require('./BaseModel');
+
+const DEFAULT_LATITUDE = 21.0285;
+const DEFAULT_LONGITUDE = 105.8542;
 
 /**
- * @param {string} text
- * @returns {string} Slug xưởng chưa bị dùng.
+ * Chuẩn hóa cột gallery_images từ chuỗi JSON hoặc mảng thành mảng đường dẫn ảnh.
+ * @param {string|string[]|null|undefined} galleryImages
+ * @returns {string[]}
  */
-function generateSlug(text) {
-  return uniqueSlug(text, (s) => Boolean(db.prepare('SELECT 1 FROM artisan_profiles WHERE slug = ?').get(s)), 'xuong-thu-cong');
-}
-
 function parseGallery(galleryImages) {
   if (!galleryImages) return [];
   if (Array.isArray(galleryImages)) return galleryImages;
@@ -20,9 +19,37 @@ function parseGallery(galleryImages) {
   }
 }
 
-const Artisan = {
+/**
+ * Chuẩn hóa tọa độ địa lý về số thực hoặc giá trị dự phòng khi bỏ trống.
+ * @param {*} value
+ * @param {number} fallback
+ * @returns {number}
+ */
+function parseCoordinate(value, fallback) {
+  if (value !== undefined && value !== null && value !== '') {
+    const num = Number(value);
+    if (!Number.isNaN(num)) return num;
+  }
+  return fallback;
+}
+
+/**
+ * Model hồ sơ xưởng thủ công của nghệ nhân (bảng `artisan_profiles`).
+ */
+class ArtisanModel extends BaseModel {
+  static tableName = 'artisan_profiles';
+
+  static slugColumn = 'slug';
+
+  static slugFallback = 'xuong-thu-cong';
+
+  /**
+   * Tìm hồ sơ xưởng theo `user_id` của nghệ nhân.
+   * @param {number|string} userId
+   * @returns {Object|null}
+   */
   findByUserId(userId) {
-    const row = db.prepare(`
+    const row = this.db.get(`
       SELECT
         ap.*,
         u.full_name AS artisan_name,
@@ -32,16 +59,21 @@ const Artisan = {
       FROM artisan_profiles ap
       JOIN users u ON ap.user_id = u.id
       WHERE ap.user_id = ?
-    `).get(userId);
+    `, [userId]);
 
     if (row) {
       row.gallery_images = parseGallery(row.gallery_images);
     }
     return row || null;
-  },
+  }
 
+  /**
+   * Tìm hồ sơ xưởng theo `slug` (không lọc trạng thái duyệt).
+   * @param {string} slug
+   * @returns {Object|null}
+   */
   findBySlug(slug) {
-    const row = db.prepare(`
+    const row = this.db.get(`
       SELECT
         ap.*,
         u.full_name AS artisan_name,
@@ -51,22 +83,32 @@ const Artisan = {
       FROM artisan_profiles ap
       JOIN users u ON ap.user_id = u.id
       WHERE ap.slug = ?
-    `).get(slug);
+    `, [slug]);
 
     if (row) {
       row.gallery_images = parseGallery(row.gallery_images);
     }
     return row || null;
-  },
+  }
 
+  /**
+   * Tìm hồ sơ xưởng đã được phê duyệt theo `slug`.
+   * @param {string} slug
+   * @returns {Object|null}
+   */
   findApprovedBySlug(slug) {
     const row = this.findBySlug(slug);
     if (!row || row.user_status !== 'approved') {
       return null;
     }
     return row;
-  },
+  }
 
+  /**
+   * Danh sách xưởng nghệ nhân đã được duyệt theo bộ lọc ngành nghề và từ khóa.
+   * @param {{ category?: string, q?: string, limit?: number, offset?: number }} [options]
+   * @returns {Object[]}
+   */
   findAllApproved({ category, q, limit = 50, offset = 0 } = {}) {
     let sql = `
       SELECT
@@ -84,29 +126,32 @@ const Artisan = {
     const params = [];
 
     if (category && category.trim()) {
-      sql += ` AND (ap.categories LIKE ? OR ap.categories LIKE ? OR ap.categories LIKE ?) `;
+      sql += ' AND (ap.categories LIKE ? OR ap.categories LIKE ? OR ap.categories LIKE ?) ';
       const cat = category.trim();
       params.push(`%${cat}%`, `%, ${cat}%`, `${cat},%`);
     }
 
     if (q && q.trim()) {
-      sql += ` AND (ap.workshop_name LIKE ? OR ap.story LIKE ? OR ap.address LIKE ? OR u.full_name LIKE ?) `;
+      sql += ' AND (ap.workshop_name LIKE ? OR ap.story LIKE ? OR ap.address LIKE ? OR u.full_name LIKE ?) ';
       const queryParam = `%${q.trim()}%`;
       params.push(queryParam, queryParam, queryParam, queryParam);
     }
 
-    sql += ` ORDER BY ap.is_open DESC, ap.workshop_name ASC LIMIT ? OFFSET ? `;
+    sql += ' ORDER BY ap.is_open DESC, ap.workshop_name ASC LIMIT ? OFFSET ? ';
     params.push(limit, offset);
 
-    const rows = db.prepare(sql).all(...params);
-    return rows.map((r) => {
-      r.gallery_images = parseGallery(r.gallery_images);
-      return r;
+    return this.db.all(sql, params).map((row) => {
+      row.gallery_images = parseGallery(row.gallery_images);
+      return row;
     });
-  },
+  }
 
+  /**
+   * Danh sách xưởng đã duyệt có tọa độ để hiển thị trên bản đồ làng nghề.
+   * @returns {Object[]}
+   */
   findForMap() {
-    const rows = db.prepare(`
+    return this.db.all(`
       SELECT
         ap.id,
         ap.user_id,
@@ -127,13 +172,16 @@ const Artisan = {
         AND ap.latitude IS NOT NULL
         AND ap.longitude IS NOT NULL
       ORDER BY ap.workshop_name ASC
-    `).all();
+    `);
+  }
 
-    return rows;
-  },
-
+  /**
+   * Danh sách xưởng nổi bật cho trang chủ.
+   * @param {number} [limit=6]
+   * @returns {Object[]}
+   */
   findFeatured(limit = 6) {
-    const rows = db.prepare(`
+    return this.db.all(`
       SELECT
         ap.*,
         u.full_name AS artisan_name,
@@ -147,89 +195,85 @@ const Artisan = {
       WHERE u.status = 'approved' AND u.role = 'artisan'
       ORDER BY ap.is_open DESC, ap.id ASC
       LIMIT ?
-    `).all(limit);
-
-    return rows.map((r) => {
-      r.gallery_images = parseGallery(r.gallery_images);
-      return r;
+    `, [limit]).map((row) => {
+      row.gallery_images = parseGallery(row.gallery_images);
+      return row;
     });
-  },
+  }
 
+  /**
+   * Tập các ngành nghề thủ công từ những xưởng đã được phê duyệt.
+   * @returns {string[]}
+   */
   getAllCategories() {
-    const rows = db.prepare(`
+    const rows = this.db.all(`
       SELECT ap.categories
       FROM artisan_profiles ap
       JOIN users u ON ap.user_id = u.id
       WHERE u.status = 'approved' AND ap.categories IS NOT NULL AND ap.categories != ''
-    `).all();
+    `);
 
     const categorySet = new Set();
     for (const row of rows) {
       const parts = row.categories.split(',').map((c) => c.trim()).filter(Boolean);
-      for (const p of parts) {
-        categorySet.add(p);
+      for (const part of parts) {
+        categorySet.add(part);
       }
     }
     return Array.from(categorySet).sort();
-  },
+  }
 
-  createProfile(userId, profileData) {
-    const slug = generateSlug(profileData.workshop_name || 'xuong-thu-cong');
-    const now = new Date().toISOString();
+  /**
+   * Tạo hồ sơ xưởng mới cho nghệ nhân.
+   * @param {number} userId
+   * @param {Object} profileData
+   * @returns {Object|null}
+   */
+  createProfile(userId, profileData = {}) {
+    const slug = this.generateUniqueSlug(profileData.workshop_name || 'xuong-thu-cong');
+    const now = this.db.now();
     const galleryJson = JSON.stringify(profileData.gallery_images || []);
+    const phone = profileData.phone && String(profileData.phone).trim()
+      ? String(profileData.phone).trim()
+      : null;
 
-    const stmt = db.prepare(`
-      INSERT INTO artisan_profiles (
-        user_id,
-        slug,
-        workshop_name,
-        story,
-        address,
-        latitude,
-        longitude,
-        is_open,
-        visiting_hours,
-        categories,
-        phone,
-        cover_image,
-        gallery_images,
-        certificate_image,
-        created_at,
-        updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      userId,
+    this.create({
+      user_id: userId,
       slug,
-      profileData.workshop_name || '',
-      profileData.story || 'Gìn giữ và phát huy tinh hoa làng nghề truyền thống.',
-      profileData.address || 'Việt Nam',
-      (profileData.latitude !== undefined && profileData.latitude !== null && profileData.latitude !== '') ? Number(profileData.latitude) : 21.0285,
-      (profileData.longitude !== undefined && profileData.longitude !== null && profileData.longitude !== '') ? Number(profileData.longitude) : 105.8542,
-      profileData.is_open ? 1 : 0,
-      profileData.visiting_hours || '',
-      profileData.categories || 'Thủ công mỹ nghệ',
-      profileData.cover_image || null,
-      galleryJson,
-      profileData.certificate_image || null,
-      now,
-      now
-    );
+      workshop_name: profileData.workshop_name || '',
+      story: profileData.story || 'Gìn giữ và phát huy tinh hoa làng nghề truyền thống.',
+      address: profileData.address || 'Việt Nam',
+      latitude: parseCoordinate(profileData.latitude, DEFAULT_LATITUDE),
+      longitude: parseCoordinate(profileData.longitude, DEFAULT_LONGITUDE),
+      is_open: profileData.is_open ? 1 : 0,
+      visiting_hours: profileData.visiting_hours || '',
+      categories: profileData.categories || 'Thủ công mỹ nghệ',
+      phone,
+      cover_image: profileData.cover_image || null,
+      gallery_images: galleryJson,
+      certificate_image: profileData.certificate_image || null,
+      created_at: now,
+      updated_at: now
+    });
 
     return this.findByUserId(userId);
-  },
+  }
 
-  updateProfile(userId, profileData) {
+  /**
+   * Cập nhật hồ sơ xưởng của nghệ nhân (tự tạo mới nếu chưa có hồ sơ).
+   * @param {number} userId
+   * @param {Object} profileData
+   * @returns {Object|null}
+   */
+  updateProfile(userId, profileData = {}) {
     const existing = this.findByUserId(userId);
     if (!existing) {
       return this.createProfile(userId, profileData);
     }
 
-    const now = new Date().toISOString();
     let slug = existing.slug;
     if (!slug && profileData.workshop_name) {
-      slug = generateSlug(profileData.workshop_name);
+      slug = this.generateUniqueSlug(profileData.workshop_name, { excludeId: existing.id });
     }
 
     const coverImage = profileData.cover_image !== undefined ? profileData.cover_image : existing.cover_image;
@@ -240,44 +284,33 @@ const Artisan = {
       galleryJson = JSON.stringify(profileData.gallery_images);
     }
 
-    const stmt = db.prepare(`
-      UPDATE artisan_profiles
-      SET
-        workshop_name = ?,
-        story = ?,
-        address = ?,
-        latitude = ?,
-        longitude = ?,
-        is_open = ?,
-        visiting_hours = ?,
-        categories = ?,
-        phone = ?,
-        cover_image = ?,
-        gallery_images = ?,
-        certificate_image = ?,
-        updated_at = ?
-      WHERE user_id = ?
-    `);
+    const fallbackLat = existing.latitude != null ? existing.latitude : DEFAULT_LATITUDE;
+    const fallbackLng = existing.longitude != null ? existing.longitude : DEFAULT_LONGITUDE;
 
-    stmt.run(
-      profileData.workshop_name !== undefined ? profileData.workshop_name : existing.workshop_name,
-      profileData.story !== undefined ? (profileData.story || 'Gìn giữ và phát huy tinh hoa làng nghề truyền thống.') : existing.story,
-      profileData.address !== undefined ? (profileData.address || 'Việt Nam') : existing.address,
-      (profileData.latitude !== undefined && profileData.latitude !== null && profileData.latitude !== '') ? Number(profileData.latitude) : (existing.latitude != null ? existing.latitude : 21.0285),
-      (profileData.longitude !== undefined && profileData.longitude !== null && profileData.longitude !== '') ? Number(profileData.longitude) : (existing.longitude != null ? existing.longitude : 105.8542),
-      profileData.is_open !== undefined ? (profileData.is_open ? 1 : 0) : existing.is_open,
-      profileData.visiting_hours !== undefined ? profileData.visiting_hours : existing.visiting_hours,
-      profileData.categories !== undefined ? (profileData.categories || 'Thủ công mỹ nghệ') : existing.categories,
-      profileData.phone !== undefined ? profileData.phone : existing.phone,
-      coverImage,
-      galleryJson,
-      certificateImage,
-      now,
-      userId
+    this.db.update(
+      this.table,
+      {
+        slug,
+        workshop_name: profileData.workshop_name !== undefined ? profileData.workshop_name : existing.workshop_name,
+        story: profileData.story !== undefined ? (profileData.story || 'Gìn giữ và phát huy tinh hoa làng nghề truyền thống.') : existing.story,
+        address: profileData.address !== undefined ? (profileData.address || 'Việt Nam') : existing.address,
+        latitude: parseCoordinate(profileData.latitude, fallbackLat),
+        longitude: parseCoordinate(profileData.longitude, fallbackLng),
+        is_open: profileData.is_open !== undefined ? (profileData.is_open ? 1 : 0) : existing.is_open,
+        visiting_hours: profileData.visiting_hours !== undefined ? profileData.visiting_hours : existing.visiting_hours,
+        categories: profileData.categories !== undefined ? (profileData.categories || 'Thủ công mỹ nghệ') : existing.categories,
+        phone: profileData.phone !== undefined ? profileData.phone : existing.phone,
+        cover_image: coverImage,
+        gallery_images: galleryJson,
+        certificate_image: certificateImage,
+        updated_at: this.db.now()
+      },
+      { user_id: userId }
     );
 
     return this.findByUserId(userId);
   }
-};
+}
 
-module.exports = Artisan;
+module.exports = new ArtisanModel();
+module.exports.ArtisanModel = ArtisanModel;
