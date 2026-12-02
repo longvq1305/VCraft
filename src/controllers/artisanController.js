@@ -97,6 +97,7 @@ const artisanController = {
       }
 
       // Handle gallery images upload
+      let overflowGalleryPaths = [];
       if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
         const newGalleryPaths = await imageService.processMultipleImages(
           req.files['gallery_images'].map((f) => f.buffer)
@@ -107,15 +108,52 @@ const artisanController = {
           : [];
 
         // Max 8 gallery images
-        profileData.gallery_images = [...currentGallery, ...newGalleryPaths].slice(0, 8);
+        const combinedGallery = [...currentGallery, ...newGalleryPaths];
+        profileData.gallery_images = combinedGallery.slice(0, 8);
+        overflowGalleryPaths = combinedGallery.slice(8).filter((p) => newGalleryPaths.includes(p));
       }
 
       Artisan.updateProfile(userId, profileData);
+
+      if (profileData.cover_image && existingProfile?.cover_image && existingProfile.cover_image !== profileData.cover_image) {
+        imageService.safeDeleteUpload(existingProfile.cover_image);
+      }
+      if (profileData.certificate_image && existingProfile?.certificate_image && existingProfile.certificate_image !== profileData.certificate_image) {
+        imageService.safeDeleteUpload(existingProfile.certificate_image);
+      }
+      overflowGalleryPaths.forEach((p) => imageService.safeDeleteUpload(p));
 
       setFlash(req, 'success', 'Hồ sơ xưởng thủ công đã được cập nhật thành công.');
       res.redirect('/artisan/profile');
     } catch (err) {
       next(err);
+    }
+  },
+
+  /** Xóa một ảnh khỏi bộ sưu tập ảnh xưởng và dọn file trên ổ đĩa. */
+  deleteProfileGalleryImage(req, res, next) {
+    try {
+      const userId = req.session.user.id;
+      const imagePath = typeof req.body?.image_path === 'string' ? req.body.image_path.trim() : '';
+      const existingProfile = Artisan.findByUserId(userId);
+      const currentGallery = existingProfile && Array.isArray(existingProfile.gallery_images)
+        ? existingProfile.gallery_images
+        : [];
+
+      const targetIndex = imagePath ? currentGallery.indexOf(imagePath) : -1;
+      if (targetIndex === -1) {
+        setFlash(req, 'error', 'Không tìm thấy ảnh cần xóa trong thư viện xưởng.');
+        return res.redirect('/artisan/profile');
+      }
+
+      const updatedGallery = currentGallery.filter((_, idx) => idx !== targetIndex);
+      Artisan.updateProfile(userId, { gallery_images: updatedGallery });
+      imageService.safeDeleteUpload(imagePath);
+
+      setFlash(req, 'success', 'Đã xóa ảnh khỏi thư viện xưởng.');
+      return res.redirect('/artisan/profile');
+    } catch (err) {
+      return next(err);
     }
   },
 
@@ -295,6 +333,10 @@ const artisanController = {
 
       Product.update(productId, userId, updateData, newGalleryPaths);
 
+      if (updateData.hero_image && product.hero_image && product.hero_image !== updateData.hero_image) {
+        imageService.safeDeleteUpload(product.hero_image);
+      }
+
       setFlash(req, 'success', 'Thông tin tác phẩm đã được cập nhật thành công.');
       res.redirect(`/artisan/products/${productId}/edit`);
     } catch (err) {
@@ -307,7 +349,12 @@ const artisanController = {
       const userId = req.session.user.id;
       const productId = parseInt(req.params.id, 10);
 
-      Product.delete(productId, userId);
+      const deleted = Product.delete(productId, userId);
+      if (deleted) {
+        imageService.safeDeleteUpload(deleted.hero_image);
+        (deleted.images || []).forEach((img) => imageService.safeDeleteUpload(img.image_path));
+        (deleted.steps || []).forEach((step) => imageService.safeDeleteUpload(step.image_path));
+      }
 
       setFlash(req, 'success', 'Tác phẩm đã được xóa thành công.');
       res.redirect('/artisan/dashboard');
@@ -354,13 +401,66 @@ const artisanController = {
     }
   },
 
+  /** Cập nhật công đoạn chế tác và thay ảnh tư liệu mới nếu có. */
+  async updateStep(req, res, next) {
+    try {
+      const userId = req.session.user.id;
+      const productId = parseInt(req.params.id, 10);
+      const stepId = parseInt(req.params.stepId, 10);
+
+      const product = Product.findByIdAndArtisanId(productId, userId);
+      if (!product) {
+        const err = new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa công đoạn chế tác.');
+        err.status = 404;
+        return next(err);
+      }
+
+      const existingStep = (product.steps || []).find((s) => s.id === stepId);
+      if (!existingStep) {
+        const err = new Error('Không tìm thấy công đoạn chế tác cần chỉnh sửa.');
+        err.status = 404;
+        return next(err);
+      }
+
+      const { title, description, occurred_at } = req.body;
+      if (!title || !title.trim()) {
+        setFlash(req, 'error', 'Tiêu đề công đoạn chế tác không được để trống.');
+        return res.redirect(`/artisan/products/${productId}/edit#timeline`);
+      }
+
+      let newImagePath;
+      if (req.file) {
+        newImagePath = await imageService.processAndSaveImage(req.file.buffer);
+      }
+
+      Product.updateStep(stepId, productId, userId, {
+        title: title.trim(),
+        description: description !== undefined ? description.trim() : existingStep.description,
+        occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
+        image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
+      });
+
+      if (newImagePath && existingStep.image_path && existingStep.image_path !== newImagePath) {
+        imageService.safeDeleteUpload(existingStep.image_path);
+      }
+
+      setFlash(req, 'success', 'Đã cập nhật công đoạn chế tác.');
+      return res.redirect(`/artisan/products/${productId}/edit#timeline`);
+    } catch (err) {
+      return next(err);
+    }
+  },
+
   deleteStep(req, res, next) {
     try {
       const userId = req.session.user.id;
       const productId = parseInt(req.params.id, 10);
       const stepId = parseInt(req.params.stepId, 10);
 
-      Product.deleteStep(stepId, productId, userId);
+      const deletedStep = Product.deleteStep(stepId, productId, userId);
+      if (deletedStep && deletedStep.image_path) {
+        imageService.safeDeleteUpload(deletedStep.image_path);
+      }
 
       setFlash(req, 'success', 'Đã xóa công đoạn chế tác.');
       res.redirect(`/artisan/products/${productId}/edit#timeline`);
@@ -375,7 +475,10 @@ const artisanController = {
       const productId = parseInt(req.params.id, 10);
       const imageId = parseInt(req.params.imageId, 10);
 
-      Product.deleteImage(imageId, productId, userId);
+      const deletedImage = Product.deleteImage(imageId, productId, userId);
+      if (deletedImage && deletedImage.image_path) {
+        imageService.safeDeleteUpload(deletedImage.image_path);
+      }
 
       setFlash(req, 'success', 'Đã xóa hình ảnh khỏi bộ sưu tập tác phẩm.');
       res.redirect(`/artisan/products/${productId}/edit#gallery`);

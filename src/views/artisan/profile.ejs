@@ -218,8 +218,16 @@
               <% if (profile && profile.gallery_images && profile.gallery_images.length > 0) { %>
                 <div class="gallery-preview-grid">
                   <% profile.gallery_images.forEach(function(imgUrl, idx) { %>
-                    <div class="gallery-preview-item">
+                    <div class="gallery-preview-item edit-gallery-card">
                       <img src="<%= imgUrl %>" alt="Ảnh thư viện <%= idx + 1 %>">
+                      <div class="edit-gallery-overlay">
+                        <button
+                          type="submit"
+                          form="delete-profile-gallery-<%= idx %>"
+                          class="btn btn-xs btn-danger"
+                          title="Xóa ảnh này khỏi thư viện xưởng"
+                        >Xóa</button>
+                      </div>
                     </div>
                   <% }); %>
                 </div>
@@ -242,6 +250,20 @@
             <a href="/artisan/dashboard" class="btn btn-outline btn-lg">Quay lại Bảng điều khiển</a>
           </div>
         </form>
+        <% if (profile && profile.gallery_images && profile.gallery_images.length > 0) { %>
+          <% profile.gallery_images.forEach(function(imgUrl, idx) { %>
+            <form
+              id="delete-profile-gallery-<%= idx %>"
+              action="/artisan/profile/gallery"
+              method="POST"
+              data-confirm="Bạn có chắc chắn muốn xóa ảnh này khỏi bộ sưu tập xưởng?"
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="_method" value="DELETE">
+              <input type="hidden" name="image_path" value="<%= imgUrl %>">
+            </form>
+          <% }); %>
+        <% } %>
       </div>
     </div>
   </div>

@@ -128,6 +128,13 @@ test('Artisan, Product, News kế thừa BaseModel và hoạt động qua Databa
     });
     assert.equal(step.title, 'Phủ sơn cánh gián');
 
+    const updatedStep = productModel.updateStep(step.id, created.id, artisanUserId, {
+      title: 'Phủ sơn then truyền thống',
+      description: 'Đánh bóng bằng lá chuối khô'
+    });
+    assert.equal(updatedStep.title, 'Phủ sơn then truyền thống');
+    assert.equal(updatedStep.description, 'Đánh bóng bằng lá chuối khô');
+
     productModel.deleteStep(step.id, created.id, artisanUserId);
     productModel.deleteImage(created.images[0].id, created.id, artisanUserId);
     const afterCleanup = productModel.findById(created.id);

@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const News = require('../models/News');
 const dashboardService = require('../services/dashboardService');
+const imageService = require('../services/imageService');
 const { ValidationError } = require('../errors/AppError');
 
 const adminController = {
@@ -243,13 +244,18 @@ const adminController = {
     }
 
     try {
-      News.update(id, {
+      const updated = News.update(id, {
         title,
         excerpt,
         body,
         coverImage,
         isPublished: isPublished === '1' || isPublished === 'on' || isPublished === true
       });
+
+      const nextCover = coverImage !== undefined ? (coverImage ? coverImage.trim() : null) : article.cover_image;
+      if (updated && article.cover_image && nextCover !== article.cover_image) {
+        imageService.safeDeleteUpload(article.cover_image);
+      }
 
       if (req.flash) {
         req.flash('success', 'Đã cập nhật bản tin thành công!');
@@ -269,7 +275,11 @@ const adminController = {
   /** Xóa bản tin và quay lại danh sách. */
   postNewsDelete(req, res) {
     const id = parseInt(req.params.id, 10);
-    News.delete(id);
+    const article = News.findById(id);
+    const deleted = News.delete(id);
+    if (deleted && article && article.cover_image) {
+      imageService.safeDeleteUpload(article.cover_image);
+    }
     if (req.flash) {
       req.flash('success', 'Đã xóa bản tin thành công.');
     }

@@ -449,6 +449,49 @@ class ProductModel extends BaseModel {
   }
 
   /**
+   * Cập nhật một công đoạn chế tác của tác phẩm thuộc quyền sở hữu nghệ nhân.
+   * @param {number|string} stepId
+   * @param {number|string} productId
+   * @param {number|string} artisanId
+   * @param {{ title?: string, description?: string, occurred_at?: string, image_path?: string|null }} stepData
+   * @returns {Object} Công đoạn sau khi cập nhật.
+   */
+  updateStep(stepId, productId, artisanId, stepData) {
+    const existing = this.findByIdAndArtisanId(productId, artisanId);
+    if (!existing) {
+      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa công đoạn này.');
+    }
+
+    const step = this.db.get(
+      'SELECT * FROM production_steps WHERE id = ? AND product_id = ?',
+      [stepId, productId]
+    );
+    if (!step) {
+      throw new Error('Không tìm thấy giai đoạn chế tác.');
+    }
+
+    const title = stepData.title !== undefined ? stepData.title.trim() : step.title;
+    const description = stepData.description !== undefined ? stepData.description.trim() : step.description;
+    const occurredAt = stepData.occurred_at !== undefined && stepData.occurred_at !== ''
+      ? stepData.occurred_at
+      : step.occurred_at;
+    const imagePath = stepData.image_path !== undefined ? stepData.image_path : step.image_path;
+
+    this.db.update(
+      'production_steps',
+      {
+        title,
+        description,
+        occurred_at: occurredAt,
+        image_path: imagePath
+      },
+      { id: stepId, product_id: productId }
+    );
+
+    return this.db.get('SELECT * FROM production_steps WHERE id = ?', [stepId]);
+  }
+
+  /**
    * Xóa một công đoạn chế tác khỏi tác phẩm.
    * @param {number|string} stepId
    * @param {number|string} productId
