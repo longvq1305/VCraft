@@ -203,6 +203,18 @@
         </div>
       </div>
     <% } %>
+
+    <%- include('../partials/pagination', {
+      pagination: typeof pagination !== 'undefined' ? pagination : null,
+      baseUrl: '/catalog',
+      query: {
+        category: selectedCategory,
+        workshop: selectedWorkshop,
+        q: searchQuery,
+        sort: selectedSort !== 'newest' ? selectedSort : ''
+      },
+      ariaLabel: 'Phân trang bộ sưu tập tác phẩm'
+    }) %>
   </div>
 </main>
 

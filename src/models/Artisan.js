@@ -34,6 +34,30 @@ function parseCoordinate(value, fallback) {
 }
 
 /**
+ * Dựng mệnh đề lọc dùng chung cho truy vấn danh sách và đếm xưởng đã duyệt.
+ * @param {{ category?: string, q?: string }} [filters]
+ * @returns {{ whereSql: string, params: Array<*> }}
+ */
+function buildApprovedFilter({ category, q } = {}) {
+  let whereSql = " WHERE u.status = 'approved' AND u.role = 'artisan' ";
+  const params = [];
+
+  if (category && category.trim()) {
+    whereSql += ' AND (ap.categories LIKE ? OR ap.categories LIKE ? OR ap.categories LIKE ?) ';
+    const cat = category.trim();
+    params.push(`%${cat}%`, `%, ${cat}%`, `${cat},%`);
+  }
+
+  if (q && q.trim()) {
+    whereSql += ' AND (ap.workshop_name LIKE ? OR ap.story LIKE ? OR ap.address LIKE ? OR u.full_name LIKE ?) ';
+    const queryParam = `%${q.trim()}%`;
+    params.push(queryParam, queryParam, queryParam, queryParam);
+  }
+
+  return { whereSql, params };
+}
+
+/**
  * Model hồ sơ xưởng thủ công của nghệ nhân (bảng `artisan_profiles`).
  */
 class ArtisanModel extends BaseModel {
@@ -110,7 +134,8 @@ class ArtisanModel extends BaseModel {
    * @returns {Object[]}
    */
   findAllApproved({ category, q, limit = 50, offset = 0 } = {}) {
-    let sql = `
+    const { whereSql, params } = buildApprovedFilter({ category, q });
+    const sql = `
       SELECT
         ap.*,
         u.full_name AS artisan_name,
@@ -121,29 +146,31 @@ class ArtisanModel extends BaseModel {
         ) AS product_count
       FROM artisan_profiles ap
       JOIN users u ON ap.user_id = u.id
-      WHERE u.status = 'approved' AND u.role = 'artisan'
+      ${whereSql}
+      ORDER BY ap.is_open DESC, ap.workshop_name ASC
+      LIMIT ? OFFSET ?
     `;
-    const params = [];
 
-    if (category && category.trim()) {
-      sql += ' AND (ap.categories LIKE ? OR ap.categories LIKE ? OR ap.categories LIKE ?) ';
-      const cat = category.trim();
-      params.push(`%${cat}%`, `%, ${cat}%`, `${cat},%`);
-    }
-
-    if (q && q.trim()) {
-      sql += ' AND (ap.workshop_name LIKE ? OR ap.story LIKE ? OR ap.address LIKE ? OR u.full_name LIKE ?) ';
-      const queryParam = `%${q.trim()}%`;
-      params.push(queryParam, queryParam, queryParam, queryParam);
-    }
-
-    sql += ' ORDER BY ap.is_open DESC, ap.workshop_name ASC LIMIT ? OFFSET ? ';
-    params.push(limit, offset);
-
-    return this.db.all(sql, params).map((row) => {
+    return this.db.all(sql, [...params, limit, offset]).map((row) => {
       row.gallery_images = parseGallery(row.gallery_images);
       return row;
     });
+  }
+
+  /**
+   * Đếm số xưởng nghệ nhân đã duyệt khớp bộ lọc.
+   * @param {{ category?: string, q?: string }} [options]
+   * @returns {number}
+   */
+  countApproved({ category, q } = {}) {
+    const { whereSql, params } = buildApprovedFilter({ category, q });
+    const row = this.db.get(`
+      SELECT COUNT(*) AS total
+      FROM artisan_profiles ap
+      JOIN users u ON ap.user_id = u.id
+      ${whereSql}
+    `, params);
+    return row ? row.total : 0;
   }
 
   /**

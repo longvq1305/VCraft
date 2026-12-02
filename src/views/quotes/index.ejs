@@ -155,6 +155,13 @@
         </div>
       </div>
     <% } %>
+
+    <%- include('../partials/pagination', {
+      pagination: typeof pagination !== 'undefined' ? pagination : null,
+      baseUrl: '/quotes',
+      query: {},
+      ariaLabel: 'Phân trang yêu cầu báo giá'
+    }) %>
   </div>
 </main>
 

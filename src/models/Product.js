@@ -139,10 +139,11 @@ class ProductModel extends BaseModel {
   /**
    * Danh sách tác phẩm thuộc một nghệ nhân (kèm số lượng ảnh và công đoạn).
    * @param {number|string} artisanId
+   * @param {{ limit?: number, offset?: number }} [options]
    * @returns {Object[]}
    */
-  findByArtisanId(artisanId) {
-    return this.db.all(`
+  findByArtisanId(artisanId, { limit, offset = 0 } = {}) {
+    let sql = `
       SELECT
         p.*,
         (SELECT COUNT(*) FROM product_images pi WHERE pi.product_id = p.id) AS image_count,
@@ -150,7 +151,37 @@ class ProductModel extends BaseModel {
       FROM products p
       WHERE p.artisan_id = ?
       ORDER BY p.updated_at DESC, p.id DESC
+    `;
+    const params = [artisanId];
+
+    if (limit !== undefined) {
+      sql += ' LIMIT ? OFFSET ?';
+      params.push(limit, offset);
+    }
+
+    return this.db.all(sql, params);
+  }
+
+  /**
+   * Thống kê tổng số tác phẩm, số đã xuất bản và bản nháp của một nghệ nhân.
+   * @param {number|string} artisanId
+   * @returns {{ totalProducts: number, publishedCount: number, draftCount: number }}
+   */
+  countArtisanStats(artisanId) {
+    const row = this.db.get(`
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published,
+        SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) AS draft
+      FROM products
+      WHERE artisan_id = ?
     `, [artisanId]);
+
+    return {
+      totalProducts: row?.total || 0,
+      publishedCount: row?.published || 0,
+      draftCount: row?.draft || 0
+    };
   }
 
   /**

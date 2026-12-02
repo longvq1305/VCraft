@@ -1,0 +1,75 @@
+<%
+  const pg = typeof pagination !== 'undefined' && pagination ? pagination : null;
+  if (pg && pg.totalPages > 1) {
+    const paramName = (typeof pageParam !== 'undefined' && pageParam) ? pageParam : 'page';
+    const targetBase = (typeof baseUrl !== 'undefined' && baseUrl) ? baseUrl : '';
+    const extraQuery = (typeof query !== 'undefined' && query && typeof query === 'object') ? query : {};
+    const hash = (typeof anchor !== 'undefined' && anchor) ? ('#' + anchor) : '';
+
+    function buildPageUrl(targetPage) {
+      const pairs = [];
+      Object.keys(extraQuery).forEach(function(key) {
+        if (key === paramName) return;
+        const val = extraQuery[key];
+        if (val !== undefined && val !== null && String(val) !== '') {
+          pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(val)));
+        }
+      });
+      if (targetPage > 1) {
+        pairs.push(encodeURIComponent(paramName) + '=' + encodeURIComponent(String(targetPage)));
+      }
+      return targetBase + (pairs.length ? '?' + pairs.join('&') : '') + hash;
+    }
+
+    const totalPages = pg.totalPages;
+    const currentPage = Math.min(Math.max(1, pg.page), totalPages);
+    const pageTokens = [];
+
+    for (let p = 1; p <= totalPages; p++) {
+      const isEdge = p === 1 || p === totalPages;
+      const isNearCurrent = Math.abs(p - currentPage) <= 1;
+      if (isEdge || isNearCurrent) {
+        pageTokens.push(p);
+      } else if (pageTokens[pageTokens.length - 1] !== '...') {
+        pageTokens.push('...');
+      }
+    }
+%>
+  <nav
+    class="pagination mt-3"
+    aria-label="<%= typeof ariaLabel !== 'undefined' && ariaLabel ? ariaLabel : 'Phân trang' %>"
+    data-pagination-param="<%= paramName %>"
+  >
+    <% if (pg.hasPrev) { %>
+      <a
+        href="<%= buildPageUrl(Math.min(currentPage - 1, totalPages)) %>"
+        class="btn btn-sm btn-outline"
+        rel="prev"
+        data-page="<%= Math.min(currentPage - 1, totalPages) %>"
+      >&larr; Trang trước</a>
+    <% } %>
+
+    <% pageTokens.forEach(function(token) { %>
+      <% if (token === '...') { %>
+        <span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
+      <% } else if (token === currentPage) { %>
+        <span class="btn btn-sm btn-primary" aria-current="page"><%= token %></span>
+      <% } else { %>
+        <a
+          href="<%= buildPageUrl(token) %>"
+          class="btn btn-sm btn-outline"
+          data-page="<%= token %>"
+        ><%= token %></a>
+      <% } %>
+    <% }); %>
+
+    <% if (pg.hasNext) { %>
+      <a
+        href="<%= buildPageUrl(currentPage + 1) %>"
+        class="btn btn-sm btn-outline"
+        rel="next"
+        data-page="<%= currentPage + 1 %>"
+      >Trang sau &rarr;</a>
+    <% } %>
+  </nav>
+<% } %>

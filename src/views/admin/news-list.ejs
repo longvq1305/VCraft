@@ -87,6 +87,13 @@
         <a href="/admin/news/new" class="btn btn-primary">+ Soạn bản tin ngay</a>
       </div>
     <% } %>
+
+    <%- include('../partials/pagination', {
+      pagination: typeof pagination !== 'undefined' ? pagination : null,
+      baseUrl: '/admin/news',
+      query: {},
+      ariaLabel: 'Phân trang quản lý bản tin'
+    }) %>
   </div>
 </main>
 

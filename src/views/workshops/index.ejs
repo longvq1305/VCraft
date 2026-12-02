@@ -164,6 +164,16 @@
         </div>
       </div>
     <% } %>
+
+    <%- include('../partials/pagination', {
+      pagination: typeof pagination !== 'undefined' ? pagination : null,
+      baseUrl: '/workshops',
+      query: {
+        category: selectedCategory,
+        q: searchQuery
+      },
+      ariaLabel: 'Phân trang danh sách xưởng thủ công'
+    }) %>
   </div>
 </main>
 

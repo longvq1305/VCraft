@@ -224,6 +224,13 @@
           <% } %>
         </div>
       <% } %>
+
+      <%- include('../partials/pagination', {
+        pagination: typeof pagination !== 'undefined' ? pagination : null,
+        baseUrl: '/artisan/dashboard',
+        query: {},
+        ariaLabel: 'Phân trang tác phẩm của xưởng'
+      }) %>
     </section>
   </div>
 </main>
