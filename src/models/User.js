@@ -203,6 +203,19 @@ class UserModel extends BaseModel {
   }
 
   /**
+   * Đếm số tài khoản nghệ nhân (có thể lọc theo trạng thái).
+   * @param {{ status?: string }} [options]
+   * @returns {number}
+   */
+  countArtisans({ status } = {}) {
+    const where = { role: 'artisan' };
+    if (status) {
+      where.status = status;
+    }
+    return this.countBy(where);
+  }
+
+  /**
    * Số tài khoản theo từng cặp (role, status).
    * @returns {Array<{ role: string, status: string, count: number }>}
    */

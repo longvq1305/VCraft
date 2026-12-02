@@ -1,5 +1,6 @@
 const Quote = require('../models/Quote');
 const Bid = require('../models/Bid');
+const BaseModel = require('../models/BaseModel');
 const User = require('../models/User');
 const {
   ValidationError,
@@ -452,24 +453,34 @@ class QuoteService {
   }
 
   /**
-   * Danh sách yêu cầu theo vai trò.
+   * Danh sách yêu cầu phân trang theo vai trò.
    * @param {{ id: number, role: string }} user
-   * @returns {Object[]}
+   * @param {{ page?: number|string, perPage?: number|string }} [options]
+   * @returns {{ items: Object[], pagination: import('../models/BaseModel').Pagination }}
    */
-  listQuotesForUser(user) {
+  listQuotesForUser(user, { page, perPage = 12 } = {}) {
     if (!user) {
       throw new ForbiddenError('Vui lòng đăng nhập');
     }
+    const p = BaseModel.normalizePage(page, perPage);
+    let items = [];
+    let total = 0;
+
     if (user.role === 'buyer') {
-      return this.quotes.findByBuyerId(user.id);
+      total = this.quotes.countByBuyerId(user.id);
+      items = this.quotes.findByBuyerId(user.id, { limit: p.perPage, offset: p.offset });
+    } else if (user.role === 'artisan') {
+      total = this.quotes.countByArtisanId(user.id);
+      items = this.quotes.findByArtisanId(user.id, { limit: p.perPage, offset: p.offset });
+    } else if (user.role === 'admin') {
+      total = this.quotes.countBy();
+      items = this.quotes.findAllWithStats({ limit: p.perPage, offset: p.offset });
     }
-    if (user.role === 'artisan') {
-      return this.quotes.findByArtisanId(user.id);
-    }
-    if (user.role === 'admin') {
-      return this.quotes.findAllWithStats();
-    }
-    return [];
+
+    return {
+      items,
+      pagination: BaseModel.buildPagination(p.page, p.perPage, total)
+    };
   }
 }
 

@@ -55,13 +55,13 @@
     </div>
 
     <!-- Pending Artisans Section -->
-    <section class="admin-section">
+    <section class="admin-section" id="pending-artisans">
       <div class="section-header-row">
         <div>
           <h2 class="section-title">Hồ sơ Nghệ nhân chờ xét duyệt</h2>
           <p class="section-subtitle">Các xưởng thủ công mới đăng ký cần xác thực trước khi được xuất hiện trên bản đồ và nhận báo giá.</p>
         </div>
-        <span class="badge badge-pending"><%= pendingArtisans ? pendingArtisans.length : 0 %> hồ sơ</span>
+        <span class="badge badge-pending"><%= typeof pendingPagination !== 'undefined' ? pendingPagination.total : (pendingArtisans ? pendingArtisans.length : 0) %> hồ sơ</span>
       </div>
 
       <% if (pendingArtisans && pendingArtisans.length > 0) { %>
@@ -121,16 +121,24 @@
           <p>Hiện không có hồ sơ nghệ nhân nào đang chờ xét duyệt.</p>
         </div>
       <% } %>
+      <%- include('../partials/pagination', {
+        pagination: typeof pendingPagination !== 'undefined' ? pendingPagination : null,
+        baseUrl: '/admin',
+        pageParam: 'pendingPage',
+        query: typeof adminQuery !== 'undefined' ? adminQuery : {},
+        anchor: 'pending-artisans',
+        ariaLabel: 'Phân trang nghệ nhân chờ duyệt'
+      }) %>
     </section>
 
     <!-- Active Artisans Section -->
-    <section class="admin-section">
+    <section class="admin-section" id="approved-artisans">
       <div class="section-header-row">
         <div>
           <h2 class="section-title">Danh sách Nghệ nhân & Xưởng đang hoạt động</h2>
           <p class="section-subtitle">Các xưởng đã được xác thực, công khai trên bản đồ và có quyền nhận yêu cầu báo giá.</p>
         </div>
-        <span class="badge badge-approved"><%= approvedArtisans ? approvedArtisans.length : 0 %> xưởng</span>
+        <span class="badge badge-approved"><%= typeof approvedPagination !== 'undefined' ? approvedPagination.total : (approvedArtisans ? approvedArtisans.length : 0) %> xưởng</span>
       </div>
 
       <% if (approvedArtisans && approvedArtisans.length > 0) { %>
@@ -187,15 +195,23 @@
           <p>Chưa có nghệ nhân nào được duyệt.</p>
         </div>
       <% } %>
+      <%- include('../partials/pagination', {
+        pagination: typeof approvedPagination !== 'undefined' ? approvedPagination : null,
+        baseUrl: '/admin',
+        pageParam: 'approvedPage',
+        query: typeof adminQuery !== 'undefined' ? adminQuery : {},
+        anchor: 'approved-artisans',
+        ariaLabel: 'Phân trang nghệ nhân đã duyệt'
+      }) %>
     </section>
 
-    <section class="admin-section">
+    <section class="admin-section" id="suspended-artisans">
       <div class="section-header-row">
         <div>
           <h2 class="section-title">Nghệ nhân bị tạm ngưng</h2>
           <p class="section-subtitle">Khôi phục tài khoản để nghệ nhân có thể hoạt động trở lại.</p>
         </div>
-        <span class="badge badge-suspended"><%= suspendedArtisans.length %> tài khoản</span>
+        <span class="badge badge-suspended"><%= typeof suspendedPagination !== 'undefined' ? suspendedPagination.total : suspendedArtisans.length %> tài khoản</span>
       </div>
       <% if (suspendedArtisans.length) { %>
         <div class="table-responsive">
@@ -224,11 +240,19 @@
       <% } else { %>
         <div class="empty-state-card"><p>Không có tài khoản nghệ nhân bị tạm ngưng.</p></div>
       <% } %>
+      <%- include('../partials/pagination', {
+        pagination: typeof suspendedPagination !== 'undefined' ? suspendedPagination : null,
+        baseUrl: '/admin',
+        pageParam: 'suspendedPage',
+        query: typeof adminQuery !== 'undefined' ? adminQuery : {},
+        anchor: 'suspended-artisans',
+        ariaLabel: 'Phân trang nghệ nhân tạm ngưng'
+      }) %>
     </section>
 
     <!-- Operational Snapshot (Quotes & Products) -->
     <div class="admin-snapshot-row">
-      <section class="admin-section snapshot-col">
+      <section class="admin-section snapshot-col" id="recent-quotes">
         <div class="section-header-row">
           <h2 class="section-title">Yêu cầu Báo giá Gần đây</h2>
           <a href="/quotes" class="btn btn-sm btn-ghost">Xem tất cả &rarr;</a>
@@ -265,9 +289,17 @@
         <% } else { %>
           <div class="empty-state-card"><p>Chưa có yêu cầu báo giá nào.</p></div>
         <% } %>
+        <%- include('../partials/pagination', {
+          pagination: typeof quotesPagination !== 'undefined' ? quotesPagination : null,
+          baseUrl: '/admin',
+          pageParam: 'quotesPage',
+          query: typeof adminQuery !== 'undefined' ? adminQuery : {},
+          anchor: 'recent-quotes',
+          ariaLabel: 'Phân trang báo giá gần đây'
+        }) %>
       </section>
 
-      <section class="admin-section snapshot-col">
+      <section class="admin-section snapshot-col" id="recent-products">
         <div class="section-header-row">
           <h2 class="section-title">Tác phẩm Mới Cập nhật</h2>
           <a href="/catalog" class="btn btn-sm btn-ghost">Xem danh mục &rarr;</a>
@@ -305,6 +337,14 @@
         <% } else { %>
           <div class="empty-state-card"><p>Chưa có tác phẩm nào.</p></div>
         <% } %>
+        <%- include('../partials/pagination', {
+          pagination: typeof productsPagination !== 'undefined' ? productsPagination : null,
+          baseUrl: '/admin',
+          pageParam: 'productsPage',
+          query: typeof adminQuery !== 'undefined' ? adminQuery : {},
+          anchor: 'recent-products',
+          ariaLabel: 'Phân trang tác phẩm mới cập nhật'
+        }) %>
       </section>
     </div>
   </div>

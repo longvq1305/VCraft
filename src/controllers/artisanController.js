@@ -1,5 +1,6 @@
 const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
+const BaseModel = require('../models/BaseModel');
 const imageService = require('../services/imageService');
 
 function setFlash(req, type, message) {
@@ -16,16 +17,16 @@ const artisanController = {
     try {
       const userId = req.session.user.id;
       const profile = Artisan.findByUserId(userId);
-      const products = Product.findByArtisanId(userId);
-
-      const totalProducts = products.length;
-      const publishedCount = products.filter((p) => p.status === 'published').length;
-      const draftCount = products.filter((p) => p.status === 'draft').length;
+      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, 10);
+      const { totalProducts, publishedCount, draftCount } = Product.countArtisanStats(userId);
+      const products = Product.findByArtisanId(userId, { limit: perPage, offset });
+      const pagination = BaseModel.buildPagination(page, perPage, totalProducts);
 
       res.render('artisan/dashboard', {
         title: 'Bảng điều khiển Nghệ nhân - vCraft',
         profile,
         products,
+        pagination,
         totalProducts,
         publishedCount,
         draftCount

@@ -1,21 +1,57 @@
 const User = require('../models/User');
 const News = require('../models/News');
+const BaseModel = require('../models/BaseModel');
 const dashboardService = require('../services/dashboardService');
 const imageService = require('../services/imageService');
 const { ValidationError } = require('../errors/AppError');
 
 const adminController = {
   /**
-   * GET /admin — thống kê, danh sách nghệ nhân theo trạng thái và hoạt động gần đây.
+   * GET /admin — thống kê, danh sách nghệ nhân theo trạng thái và hoạt động gần đây có phân trang.
    */
   getDashboard(req, res) {
     try {
       const stats = dashboardService.getStats();
-      const pendingArtisans = User.listArtisans({ status: 'pending', limit: 20 });
-      const approvedArtisans = User.listArtisans({ status: 'approved', limit: 20 });
-      const suspendedArtisans = User.listArtisans({ status: 'suspended', limit: 20 });
-      const recentProducts = dashboardService.getRecentProducts(10);
-      const recentQuotes = dashboardService.getRecentQuotes(10);
+
+      const pendingPageInfo = BaseModel.normalizePage(req.query.pendingPage, 10);
+      const approvedPageInfo = BaseModel.normalizePage(req.query.approvedPage, 10);
+      const suspendedPageInfo = BaseModel.normalizePage(req.query.suspendedPage, 10);
+      const quotesPageInfo = BaseModel.normalizePage(req.query.quotesPage, 10);
+      const productsPageInfo = BaseModel.normalizePage(req.query.productsPage, 10);
+
+      const pendingArtisans = User.listArtisans({
+        status: 'pending',
+        limit: pendingPageInfo.perPage,
+        offset: pendingPageInfo.offset
+      });
+      const approvedArtisans = User.listArtisans({
+        status: 'approved',
+        limit: approvedPageInfo.perPage,
+        offset: approvedPageInfo.offset
+      });
+      const suspendedArtisans = User.listArtisans({
+        status: 'suspended',
+        limit: suspendedPageInfo.perPage,
+        offset: suspendedPageInfo.offset
+      });
+      const recentProducts = dashboardService.getRecentProducts(productsPageInfo.perPage, productsPageInfo.offset);
+      const recentQuotes = dashboardService.getRecentQuotes(quotesPageInfo.perPage, quotesPageInfo.offset);
+
+      const pendingPagination = BaseModel.buildPagination(
+        pendingPageInfo.page, pendingPageInfo.perPage, User.countArtisans({ status: 'pending' })
+      );
+      const approvedPagination = BaseModel.buildPagination(
+        approvedPageInfo.page, approvedPageInfo.perPage, User.countArtisans({ status: 'approved' })
+      );
+      const suspendedPagination = BaseModel.buildPagination(
+        suspendedPageInfo.page, suspendedPageInfo.perPage, User.countArtisans({ status: 'suspended' })
+      );
+      const quotesPagination = BaseModel.buildPagination(
+        quotesPageInfo.page, quotesPageInfo.perPage, dashboardService.countQuotes()
+      );
+      const productsPagination = BaseModel.buildPagination(
+        productsPageInfo.page, productsPageInfo.perPage, dashboardService.countProducts()
+      );
 
       res.render('admin/dashboard', {
         title: 'Bàn Làm Việc Quản Trị Viên - vCraft',
@@ -24,7 +60,13 @@ const adminController = {
         approvedArtisans,
         suspendedArtisans,
         recentProducts,
-        recentQuotes
+        recentQuotes,
+        pendingPagination,
+        approvedPagination,
+        suspendedPagination,
+        quotesPagination,
+        productsPagination,
+        adminQuery: req.query
       });
     } catch (err) {
       console.error('Admin dashboard error:', err);
@@ -140,12 +182,17 @@ const adminController = {
     return res.redirect('/admin');
   },
 
-  /** Hiển thị danh sách bản tin cho quản trị viên. */
+  /** Hiển thị danh sách bản tin có phân trang cho quản trị viên. */
   getNewsList(req, res) {
-    const articles = News.findAllAdmin();
+    const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, 12);
+    const total = News.countAll();
+    const articles = News.findAllAdmin({ limit: perPage, offset });
+    const pagination = BaseModel.buildPagination(page, perPage, total);
+
     res.render('admin/news-list', {
       title: 'Quản Lý Bản Tin Làng Nghề - Quản Trị',
-      articles
+      articles,
+      pagination
     });
   },
 

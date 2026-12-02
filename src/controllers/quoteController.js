@@ -64,14 +64,17 @@ function renderQuoteForm(res, { quote, formData = {}, prefillSource = null, erro
 
 const quoteController = {
   /**
-   * GET /quotes — danh sách yêu cầu theo vai trò.
+   * GET /quotes — danh sách yêu cầu phân trang theo vai trò.
    */
   list(req, res, next) {
     try {
-      const quotes = quoteService.listQuotesForUser(req.user);
+      const { items: quotes, pagination } = quoteService.listQuotesForUser(req.user, {
+        page: req.query.page
+      });
       return res.render('quotes/index', {
         title: 'Yêu cầu Báo giá & Điều phối Đơn hàng',
-        quotes
+        quotes,
+        pagination
       });
     } catch (err) {
       return next(err);

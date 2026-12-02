@@ -64,29 +64,48 @@ class DashboardService {
   }
 
   /**
-   * Sản phẩm mới nhất kèm tên nghệ nhân/xưởng.
+   * Sản phẩm mới nhất kèm tên nghệ nhân/xưởng (hỗ trợ phân trang).
    * @param {number} [limit=10]
+   * @param {number} [offset=0]
    * @returns {Object[]}
    */
-  getRecentProducts(limit = 10) {
+  getRecentProducts(limit = 10, offset = 0) {
     return this.db.all(`
       SELECT p.id, p.name, p.slug, p.category, p.price, p.inventory, p.status, p.created_at,
              u.full_name AS artisan_name, ap.workshop_name
       FROM products p
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON u.id = ap.user_id
-      ORDER BY p.created_at DESC
-      LIMIT ?
-    `, [limit]);
+      ORDER BY p.created_at DESC, p.id DESC
+      LIMIT ? OFFSET ?
+    `, [limit, offset]);
   }
 
   /**
-   * Yêu cầu báo giá mới nhất.
+   * Đếm tổng số sản phẩm trên hệ thống.
+   * @returns {number}
+   */
+  countProducts() {
+    const row = this.db.get('SELECT COUNT(*) AS count FROM products');
+    return row ? row.count : 0;
+  }
+
+  /**
+   * Yêu cầu báo giá mới nhất (hỗ trợ phân trang).
    * @param {number} [limit=10]
+   * @param {number} [offset=0]
    * @returns {Object[]}
    */
-  getRecentQuotes(limit = 10) {
-    return this.quotes.findAllWithStats({ limit });
+  getRecentQuotes(limit = 10, offset = 0) {
+    return this.quotes.findAllWithStats({ limit, offset });
+  }
+
+  /**
+   * Đếm tổng số yêu cầu báo giá trên hệ thống.
+   * @returns {number}
+   */
+  countQuotes() {
+    return this.quotes.countBy();
   }
 }
 

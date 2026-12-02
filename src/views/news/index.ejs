@@ -75,6 +75,13 @@
           </div>
         </div>
       <% } %>
+
+      <%- include('../partials/pagination', {
+        pagination: typeof pagination !== 'undefined' ? pagination : null,
+        baseUrl: '/news',
+        query: {},
+        ariaLabel: 'Phân trang bản tin làng nghề'
+      }) %>
     </div>
   </section>
 </main>

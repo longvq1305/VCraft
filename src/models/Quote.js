@@ -79,11 +79,14 @@ class QuoteModel extends BaseModel {
   }
 
   /**
+   * Danh sách yêu cầu của một người mua (hỗ trợ phân trang).
    * @param {number} buyerId
+   * @param {{ limit?: number, offset?: number }} [options]
    * @returns {Object[]}
    */
-  findByBuyerId(buyerId) {
-    return this.db.all(`
+  findByBuyerId(buyerId, { limit, offset = 0 } = {}) {
+    const params = [buyerId];
+    let sql = `
       SELECT qr.*,
              (SELECT COUNT(*) FROM quote_targets qt WHERE qt.quote_id = qr.id) AS target_count,
              (SELECT COUNT(*) FROM bids b WHERE b.quote_id = qr.id) AS bid_count,
@@ -94,16 +97,32 @@ class QuoteModel extends BaseModel {
       LEFT JOIN artisan_profiles ap ON ap.user_id = b_acc.artisan_id
       WHERE qr.buyer_id = ?
       ORDER BY qr.created_at DESC
-    `, [buyerId]);
+    `;
+    if (limit !== undefined) {
+      sql += ' LIMIT ? OFFSET ?';
+      params.push(limit, offset);
+    }
+    return this.db.all(sql, params);
   }
 
   /**
-   * Yêu cầu mà nghệ nhân được mời (không gồm bản nháp).
+   * Đếm số yêu cầu báo giá của một người mua.
+   * @param {number} buyerId
+   * @returns {number}
+   */
+  countByBuyerId(buyerId) {
+    return this.countBy({ buyer_id: buyerId });
+  }
+
+  /**
+   * Yêu cầu mà nghệ nhân được mời (không gồm bản nháp, hỗ trợ phân trang).
    * @param {number} artisanId
+   * @param {{ limit?: number, offset?: number }} [options]
    * @returns {Object[]}
    */
-  findByArtisanId(artisanId) {
-    return this.db.all(`
+  findByArtisanId(artisanId, { limit, offset = 0 } = {}) {
+    const params = [artisanId, artisanId];
+    let sql = `
       SELECT qr.*,
              u.full_name AS buyer_name,
              b_art.id AS my_bid_id,
@@ -121,15 +140,35 @@ class QuoteModel extends BaseModel {
       LEFT JOIN bids b_art ON b_art.quote_id = qr.id AND b_art.artisan_id = ?
       WHERE qr.status != 'draft'
       ORDER BY qr.created_at DESC
-    `, [artisanId, artisanId]);
+    `;
+    if (limit !== undefined) {
+      sql += ' LIMIT ? OFFSET ?';
+      params.push(limit, offset);
+    }
+    return this.db.all(sql, params);
   }
 
   /**
-   * Toàn bộ yêu cầu (admin giám sát).
-   * @param {{ limit?: number }} [options]
+   * Đếm số yêu cầu mà nghệ nhân được mời (không gồm bản nháp).
+   * @param {number} artisanId
+   * @returns {number}
+   */
+  countByArtisanId(artisanId) {
+    const row = this.db.get(`
+      SELECT COUNT(*) AS count
+      FROM quote_requests qr
+      INNER JOIN quote_targets qt ON qt.quote_id = qr.id AND qt.artisan_id = ?
+      WHERE qr.status != 'draft'
+    `, [artisanId]);
+    return row ? row.count : 0;
+  }
+
+  /**
+   * Toàn bộ yêu cầu (admin giám sát, hỗ trợ phân trang).
+   * @param {{ limit?: number, offset?: number }} [options]
    * @returns {Object[]}
    */
-  findAllWithStats({ limit } = {}) {
+  findAllWithStats({ limit, offset = 0 } = {}) {
     const params = [];
     let sql = `
       SELECT qr.*,
@@ -145,8 +184,8 @@ class QuoteModel extends BaseModel {
       ORDER BY qr.created_at DESC
     `;
     if (limit !== undefined) {
-      sql += ' LIMIT ?';
-      params.push(limit);
+      sql += ' LIMIT ? OFFSET ?';
+      params.push(limit, offset);
     }
     return this.db.all(sql, params);
   }

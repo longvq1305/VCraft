@@ -1,6 +1,7 @@
 const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
 const News = require('../models/News');
+const BaseModel = require('../models/BaseModel');
 
 const publicController = {
   /**
@@ -25,18 +26,11 @@ const publicController = {
     }
   },
 
-  /** Hiển thị bộ sưu tập công khai với bộ lọc sản phẩm. */
+  /** Hiển thị bộ sưu tập công khai với bộ lọc sản phẩm và phân trang. */
   catalog(req, res, next) {
     try {
       const { category, workshop, q, sort } = req.query;
-
-      const products = Product.findPublished({
-        category: category || '',
-        workshopSlug: workshop || '',
-        q: q || '',
-        sort: sort || 'newest',
-        limit: 48
-      });
+      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
 
       const totalCount = Product.countPublished({
         category: category || '',
@@ -44,6 +38,16 @@ const publicController = {
         q: q || ''
       });
 
+      const products = Product.findPublished({
+        category: category || '',
+        workshopSlug: workshop || '',
+        q: q || '',
+        sort: sort || 'newest',
+        limit: perPage,
+        offset
+      });
+
+      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
       const categories = Product.findDistinctCategories();
       const workshops = Artisan.findAllApproved({ limit: 100 });
 
@@ -51,6 +55,7 @@ const publicController = {
         title: 'Bộ sưu tập Tác phẩm Thủ công - vCraft',
         products,
         totalCount,
+        pagination,
         categories,
         workshops,
         selectedCategory: category || '',
@@ -63,22 +68,32 @@ const publicController = {
     }
   },
 
-  /** Hiển thị danh sách xưởng công khai. */
+  /** Hiển thị danh sách xưởng công khai kèm phân trang. */
   workshops(req, res, next) {
     try {
       const { category, q } = req.query;
+      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
+
+      const totalCount = Artisan.countApproved({
+        category: category || '',
+        q: q || ''
+      });
 
       const workshops = Artisan.findAllApproved({
         category: category || '',
         q: q || '',
-        limit: 60
+        limit: perPage,
+        offset
       });
 
+      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
       const categories = Artisan.getAllCategories();
 
       res.render('workshops/index', {
         title: 'Xưởng Thủ công & Nghệ nhân Làng nghề - vCraft',
         workshops,
+        totalCount,
+        pagination,
         categories,
         selectedCategory: category || '',
         searchQuery: q || ''
