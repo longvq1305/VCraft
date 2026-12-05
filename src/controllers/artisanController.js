@@ -2,6 +2,7 @@ const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
 const BaseModel = require('../models/BaseModel');
 const imageService = require('../services/imageService');
+const { isValidVietnamesePhone, parseCoordinateInRange } = require('../utils/validators');
 
 function setFlash(req, type, message) {
   if (typeof req.flash === 'function') {
@@ -43,7 +44,9 @@ const artisanController = {
 
       res.render('artisan/profile', {
         title: 'Hồ sơ Xưởng thủ công - vCraft',
-        profile
+        profile,
+        values: null,
+        errors: []
       });
     } catch (err) {
       next(err);
@@ -65,18 +68,40 @@ const artisanController = {
         is_open
       } = req.body;
 
+      const existingProfile = Artisan.findByUserId(userId);
+      const errors = [];
+
       if (!workshop_name || !workshop_name.trim()) {
-        setFlash(req, 'error', 'Tên xưởng thủ công không được để trống.');
-        return res.redirect('/artisan/profile');
+        errors.push('Tên xưởng thủ công không được để trống.');
+      }
+      if (phone && phone.trim() && !isValidVietnamesePhone(phone)) {
+        errors.push('Số điện thoại liên hệ không đúng định dạng Việt Nam (ví dụ: 0912345678 hoặc +84912345678).');
       }
 
-      const existingProfile = Artisan.findByUserId(userId);
+      const latCheck = parseCoordinateInRange(latitude, -90, 90);
+      if (!latCheck.valid) {
+        errors.push('Vĩ độ (Latitude) phải là số trong khoảng [-90, 90].');
+      }
+      const lngCheck = parseCoordinateInRange(longitude, -180, 180);
+      if (!lngCheck.valid) {
+        errors.push('Kinh độ (Longitude) phải là số trong khoảng [-180, 180].');
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).render('artisan/profile', {
+          title: 'Hồ sơ Xưởng thủ công - vCraft',
+          profile: existingProfile,
+          values: req.body,
+          errors
+        });
+      }
+
       const profileData = {
         workshop_name: workshop_name.trim(),
         story: story ? story.trim() : '',
         address: address ? address.trim() : '',
-        latitude: latitude ? parseFloat(latitude) : null,
-        longitude: longitude ? parseFloat(longitude) : null,
+        latitude: latCheck.empty ? null : latCheck.value,
+        longitude: lngCheck.empty ? null : lngCheck.value,
         visiting_hours: visiting_hours ? visiting_hours.trim() : '',
         categories: categories ? categories.trim() : '',
         phone: phone ? phone.trim() : '',
@@ -163,7 +188,9 @@ const artisanController = {
       const categories = Product.findDistinctCategories();
       res.render('artisan/products/new', {
         title: 'Đăng tác phẩm mới - vCraft',
-        categories
+        categories,
+        values: {},
+        errors: []
       });
     } catch (err) {
       next(err);
@@ -174,45 +201,46 @@ const artisanController = {
     try {
       const userId = req.session.user.id;
       const { name, category, description, price, inventory, status } = req.body;
+      const errors = [];
 
-      // Validation
       if (!name || !name.trim()) {
-        setFlash(req, 'error', 'Tên tác phẩm không được để trống.');
-        return res.redirect('/artisan/products/new');
+        errors.push('Tên tác phẩm không được để trống.');
       }
-
       if (!category || !category.trim()) {
-        setFlash(req, 'error', 'Danh mục tác phẩm không được để trống.');
-        return res.redirect('/artisan/products/new');
+        errors.push('Danh mục tác phẩm không được để trống.');
       }
-
       if (!description || !description.trim()) {
-        setFlash(req, 'error', 'Mô tả tác phẩm không được để trống.');
-        return res.redirect('/artisan/products/new');
+        errors.push('Mô tả tác phẩm không được để trống.');
       }
 
-      const numPrice = Number(price);
-      if (isNaN(numPrice) || numPrice < 0) {
-        setFlash(req, 'error', 'Giá tác phẩm phải là số không âm.');
-        return res.redirect('/artisan/products/new');
+      const numPrice = price === undefined || price === null || String(price).trim() === '' ? NaN : Number(price);
+      if (!Number.isFinite(numPrice) || numPrice < 0) {
+        errors.push('Giá tác phẩm phải là số không âm.');
       }
 
-      const numInventory = Number(inventory);
-      if (isNaN(numInventory) || numInventory < 0) {
-        setFlash(req, 'error', 'Số lượng tồn kho phải là số nguyên không âm.');
-        return res.redirect('/artisan/products/new');
+      const numInventory = inventory === undefined || inventory === null || String(inventory).trim() === '' ? NaN : Number(inventory);
+      if (!Number.isInteger(numInventory) || numInventory < 0) {
+        errors.push('Số lượng tồn kho phải là số nguyên không âm.');
       }
 
-      // Hero image is required for new products
-      let heroImagePath = null;
-      if (req.files && req.files['hero_image'] && req.files['hero_image'][0]) {
-        heroImagePath = await imageService.processAndSaveImage(
-          req.files['hero_image'][0].buffer
-        );
-      } else {
-        setFlash(req, 'error', 'Vui lòng tải lên ảnh đại diện chính (hero image) cho tác phẩm.');
-        return res.redirect('/artisan/products/new');
+      const hasHeroFile = Boolean(req.files && req.files['hero_image'] && req.files['hero_image'][0]);
+      if (!hasHeroFile) {
+        errors.push('Vui lòng tải lên ảnh đại diện chính (hero image) cho tác phẩm.');
       }
+
+      if (errors.length > 0) {
+        const categories = Product.findDistinctCategories();
+        return res.status(400).render('artisan/products/new', {
+          title: 'Đăng tác phẩm mới - vCraft',
+          categories,
+          values: req.body,
+          errors
+        });
+      }
+
+      const heroImagePath = await imageService.processAndSaveImage(
+        req.files['hero_image'][0].buffer
+      );
 
       // Optional additional gallery images (up to 8)
       let galleryPaths = [];
@@ -260,7 +288,9 @@ const artisanController = {
       res.render('artisan/products/edit', {
         title: `Chỉnh sửa tác phẩm: ${product.name} - vCraft`,
         product,
-        categories
+        categories,
+        values: null,
+        errors: []
       });
     } catch (err) {
       next(err);
@@ -280,32 +310,37 @@ const artisanController = {
       }
 
       const { name, category, description, price, inventory, status } = req.body;
+      const errors = [];
 
       if (!name || !name.trim()) {
-        setFlash(req, 'error', 'Tên tác phẩm không được để trống.');
-        return res.redirect(`/artisan/products/${productId}/edit`);
+        errors.push('Tên tác phẩm không được để trống.');
       }
-
       if (!category || !category.trim()) {
-        setFlash(req, 'error', 'Danh mục tác phẩm không được để trống.');
-        return res.redirect(`/artisan/products/${productId}/edit`);
+        errors.push('Danh mục tác phẩm không được để trống.');
       }
-
       if (!description || !description.trim()) {
-        setFlash(req, 'error', 'Mô tả tác phẩm không được để trống.');
-        return res.redirect(`/artisan/products/${productId}/edit`);
+        errors.push('Mô tả tác phẩm không được để trống.');
       }
 
-      const numPrice = Number(price);
-      if (isNaN(numPrice) || numPrice < 0) {
-        setFlash(req, 'error', 'Giá tác phẩm phải là số không âm.');
-        return res.redirect(`/artisan/products/${productId}/edit`);
+      const numPrice = price === undefined || price === null || String(price).trim() === '' ? NaN : Number(price);
+      if (!Number.isFinite(numPrice) || numPrice < 0) {
+        errors.push('Giá tác phẩm phải là số không âm.');
       }
 
-      const numInventory = Number(inventory);
-      if (isNaN(numInventory) || numInventory < 0) {
-        setFlash(req, 'error', 'Số lượng tồn kho phải là số không âm.');
-        return res.redirect(`/artisan/products/${productId}/edit`);
+      const numInventory = inventory === undefined || inventory === null || String(inventory).trim() === '' ? NaN : Number(inventory);
+      if (!Number.isInteger(numInventory) || numInventory < 0) {
+        errors.push('Số lượng tồn kho phải là số nguyên không âm.');
+      }
+
+      if (errors.length > 0) {
+        const categories = Product.findDistinctCategories();
+        return res.status(400).render('artisan/products/edit', {
+          title: `Chỉnh sửa tác phẩm: ${product.name} - vCraft`,
+          product,
+          categories,
+          values: req.body,
+          errors
+        });
       }
 
       const updateData = {

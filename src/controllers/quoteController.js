@@ -29,6 +29,7 @@ function handleDetailError(req, res, next, err) {
     return res.status(status).render('quotes/show', {
       title: `Báo giá #${detail.quote.id} - ${detail.quote.title}`,
       ...detail,
+      minDate: todayInVietnam(),
       errorMessage: err.message
     });
   } catch (innerErr) {
@@ -204,6 +205,7 @@ const quoteController = {
       return res.render('quotes/show', {
         title: `Báo giá #${detail.quote.id} - ${detail.quote.title}`,
         ...detail,
+        minDate: todayInVietnam(),
         errorMessage: null
       });
     } catch (err) {

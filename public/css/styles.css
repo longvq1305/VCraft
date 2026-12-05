@@ -11739,3 +11739,32 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   26. Client-Side Validation Errors & Live Conversion Previews
+   ========================================================================== */
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--danger-color, #B91C1C);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+}
+
+.field-error {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--danger-color, #B91C1C);
+  line-height: 1.4;
+}
+
+.live-preview-note {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--text-secondary, #5C5248);
+  font-weight: 500;
+}
+
+.live-preview-note--total {
+  color: var(--oxblood, #8B261D);
+  font-weight: 700;
+}

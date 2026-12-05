@@ -110,11 +110,13 @@
               type="text"
               id="categories"
               name="categories"
+              list="craft-categories-list"
               class="form-control"
               value="<%= values.categories || '' %>"
               placeholder="Ví dụ: Gốm sứ, Mỹ nghệ"
               required
             >
+            <%- include('../partials/craft-categories-datalist') %>
           </div>
         </div>
 

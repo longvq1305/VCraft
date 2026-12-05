@@ -38,6 +38,16 @@
         <h2 class="card-title">1. Thông tin tác phẩm & Hình ảnh</h2>
       </div>
       <div class="card-body">
+        <% const pv = (typeof values !== 'undefined' && values) ? values : product; %>
+        <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+          <div class="alert alert-error" role="alert">
+            <ul class="error-list">
+              <% errors.forEach(function(err) { %>
+                <li><%= err %></li>
+              <% }); %>
+            </ul>
+          </div>
+        <% } %>
         <form
           action="/artisan/products/<%= product.id %>?_method=PUT"
           method="POST"
@@ -54,7 +64,7 @@
                 id="product-name"
                 name="name"
                 class="form-control"
-                value="<%= product.name %>"
+                value="<%= pv.name !== undefined ? pv.name : '' %>"
                 required
               >
             </div>
@@ -68,7 +78,7 @@
                   name="category"
                   list="category-options"
                   class="form-control"
-                  value="<%= product.category %>"
+                  value="<%= pv.category !== undefined ? pv.category : '' %>"
                   required
                 >
                 <datalist id="category-options">
@@ -83,8 +93,8 @@
               <div class="form-group">
                 <label for="product-status" class="form-label required">Trạng thái phát hành</label>
                 <select id="product-status" name="status" class="form-control form-select">
-                  <option value="published" <%= product.status === 'published' ? 'selected' : '' %>>Xuất bản công khai</option>
-                  <option value="draft" <%= product.status === 'draft' ? 'selected' : '' %>>Bản nháp (Ẩn)</option>
+                  <option value="published" <%= pv.status === 'published' ? 'selected' : '' %>>Xuất bản công khai</option>
+                  <option value="draft" <%= pv.status === 'draft' ? 'selected' : '' %>>Bản nháp (Ẩn)</option>
                 </select>
               </div>
             </div>
@@ -99,9 +109,11 @@
                   min="0"
                   step="1000"
                   class="form-control"
-                  value="<%= product.price %>"
+                  value="<%= pv.price !== undefined ? pv.price : '' %>"
+                  data-vnd-preview="product-price-preview"
                   required
                 >
+                <small id="product-price-preview" class="form-text live-preview-note" aria-live="polite"></small>
               </div>
 
               <div class="form-group">
@@ -113,7 +125,7 @@
                   min="0"
                   step="1"
                   class="form-control"
-                  value="<%= product.inventory %>"
+                  value="<%= pv.inventory !== undefined ? pv.inventory : '' %>"
                   required
                 >
               </div>
@@ -127,7 +139,7 @@
                 rows="5"
                 class="form-control"
                 required
-              ><%= product.description %></textarea>
+              ><%= pv.description !== undefined ? pv.description : '' %></textarea>
             </div>
           </fieldset>
 
