@@ -59,10 +59,14 @@
                 value="<%= searchQuery %>"
                 placeholder="Tên xưởng, tên nghệ nhân, làng nghề, địa chỉ..."
                 class="form-control"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="workshops-suggest-dropdown"
               >
               <% if (searchQuery) { %>
                 <a href="/workshops<%= selectedCategory ? '?category=' + encodeURIComponent(selectedCategory) : '' %>" class="clear-search-btn" aria-label="Xóa từ khóa tìm kiếm" title="Xóa tìm kiếm">&times;</a>
               <% } %>
+              <div id="workshops-suggest-dropdown" class="search-suggest-dropdown" role="listbox" hidden></div>
             </div>
           </div>
 
@@ -88,92 +92,94 @@
       </form>
     </section>
 
-    <!-- Workshop Grid -->
-    <% if (workshops && workshops.length > 0) { %>
-      <div class="grid grid-2 workshop-grid" data-stagger-grid>
-        <% workshops.forEach(function(ws) { %>
-          <article class="workshop-card" data-stagger-item>
-            <a href="/workshops/<%= ws.slug %>" class="workshop-card-media">
-              <img
-                src="<%= ws.cover_image || '/images/heritage/pottery-kiln.webp' %>"
-                alt="<%= ws.workshop_name %>"
-                class="workshop-card-img"
-                loading="lazy"
-              >
-              <div class="workshop-status-tag <%= ws.is_open ? 'status-open' : 'status-closed' %>">
-                <%= ws.is_open ? 'Đang mở cửa đón khách' : 'Tạm đóng cửa tham quan' %>
-              </div>
-            </a>
-            <div class="workshop-card-body">
-              <div class="workshop-artisan-sub">Nghệ nhân phụ trách: <strong><%= String(ws.artisan_name || '').replace(/^Nghệ nhân\s+/i, '') %></strong></div>
-              <h2 class="workshop-card-title">
-                <a href="/workshops/<%= ws.slug %>"><%= ws.workshop_name %></a>
-              </h2>
+    <div id="workshops-results-region" aria-live="polite">
+      <!-- Workshop Grid -->
+      <% if (workshops && workshops.length > 0) { %>
+        <div class="grid grid-2 workshop-grid" data-stagger-grid>
+          <% workshops.forEach(function(ws) { %>
+            <article class="workshop-card" data-stagger-item>
+              <a href="/workshops/<%= ws.slug %>" class="workshop-card-media">
+                <img
+                  src="<%= ws.cover_image || '/images/heritage/pottery-kiln.webp' %>"
+                  alt="<%= ws.workshop_name %>"
+                  class="workshop-card-img"
+                  loading="lazy"
+                >
+                <div class="workshop-status-tag <%= ws.is_open ? 'status-open' : 'status-closed' %>">
+                  <%= ws.is_open ? 'Đang mở cửa đón khách' : 'Tạm đóng cửa tham quan' %>
+                </div>
+              </a>
+              <div class="workshop-card-body">
+                <div class="workshop-artisan-sub">Nghệ nhân phụ trách: <strong><%= String(ws.artisan_name || '').replace(/^Nghệ nhân\s+/i, '') %></strong></div>
+                <h2 class="workshop-card-title">
+                  <a href="/workshops/<%= ws.slug %>"><%= ws.workshop_name %></a>
+                </h2>
 
-              <% if (ws.address) { %>
-                <p class="workshop-card-address">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-icon">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                  <%= ws.address %>
+                <% if (ws.address) { %>
+                  <p class="workshop-card-address">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-icon">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <%= ws.address %>
+                  </p>
+                <% } %>
+
+                <% if (ws.visiting_hours) { %>
+                  <p class="workshop-card-hours">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-icon">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Giờ đón khách: <%= ws.visiting_hours %>
+                  </p>
+                <% } %>
+
+                <p class="workshop-card-story">
+                  <%= ws.story ? (ws.story.slice(0, 160) + (ws.story.length > 160 ? '...' : '')) : 'Xưởng gìn giữ nghề thủ công truyền thống.' %>
                 </p>
-              <% } %>
 
-              <% if (ws.visiting_hours) { %>
-                <p class="workshop-card-hours">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-icon">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                  Giờ đón khách: <%= ws.visiting_hours %>
-                </p>
-              <% } %>
+                <div class="workshop-card-meta">
+                  <span class="meta-tag"><%= ws.categories || 'Thủ công mỹ nghệ' %></span>
+                  <span class="meta-count">
+                    <a href="/catalog?workshop=<%= ws.slug %>"><%= ws.product_count || 0 %> tác phẩm đã xuất bản</a>
+                  </span>
+                </div>
 
-              <p class="workshop-card-story">
-                <%= ws.story ? (ws.story.slice(0, 160) + (ws.story.length > 160 ? '...' : '')) : 'Xưởng gìn giữ nghề thủ công truyền thống.' %>
-              </p>
-
-              <div class="workshop-card-meta">
-                <span class="meta-tag"><%= ws.categories || 'Thủ công mỹ nghệ' %></span>
-                <span class="meta-count">
-                  <a href="/catalog?workshop=<%= ws.slug %>"><%= ws.product_count || 0 %> tác phẩm đã xuất bản</a>
-                </span>
+                <div class="workshop-card-footer">
+                  <a href="/workshops/<%= ws.slug %>" class="btn btn-primary btn-sm">Xem hồ sơ xưởng</a>
+                  <a href="/catalog?workshop=<%= ws.slug %>" class="btn btn-outline btn-sm">Xem tác phẩm</a>
+                </div>
               </div>
-
-              <div class="workshop-card-footer">
-                <a href="/workshops/<%= ws.slug %>" class="btn btn-primary btn-sm">Xem hồ sơ xưởng</a>
-                <a href="/catalog?workshop=<%= ws.slug %>" class="btn btn-outline btn-sm">Xem tác phẩm</a>
-              </div>
-            </div>
-          </article>
-        <% }); %>
-      </div>
-    <% } else { %>
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
+            </article>
+          <% }); %>
         </div>
-        <h3 class="empty-state-title">Không tìm thấy xưởng thủ công phù hợp</h3>
-        <p class="empty-state-desc">Hãy thử xóa bộ lọc hoặc tìm kiếm với từ khóa khác.</p>
-        <div class="empty-state-action">
-          <a href="/workshops" class="btn btn-primary">Xem tất cả các xưởng</a>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <h3 class="empty-state-title">Không tìm thấy xưởng thủ công phù hợp</h3>
+          <p class="empty-state-desc">Hãy thử xóa bộ lọc hoặc tìm kiếm với từ khóa khác.</p>
+          <div class="empty-state-action">
+            <a href="/workshops" class="btn btn-primary">Xem tất cả các xưởng</a>
+          </div>
         </div>
-      </div>
-    <% } %>
+      <% } %>
 
-    <%- include('../partials/pagination', {
-      pagination: typeof pagination !== 'undefined' ? pagination : null,
-      baseUrl: '/workshops',
-      query: {
-        category: selectedCategory,
-        q: searchQuery
-      },
-      ariaLabel: 'Phân trang danh sách xưởng thủ công'
-    }) %>
+      <%- include('../partials/pagination', {
+        pagination: typeof pagination !== 'undefined' ? pagination : null,
+        baseUrl: '/workshops',
+        query: {
+          category: selectedCategory,
+          q: searchQuery
+        },
+        ariaLabel: 'Phân trang danh sách xưởng thủ công'
+      }) %>
+    </div>
   </div>
 </main>
 
