@@ -2,8 +2,8 @@ const crypto = require('crypto');
 
 // Chỉ hoãn kiểm tra cho các route có Multer rồi validateCsrf.
 const multipartUploadPaths = {
-  POST: /^\/artisan\/products(?:\/\d+\/steps)?$/,
-  PUT: /^\/artisan\/(?:profile|products\/\d+(?:\/steps\/\d+)?)$/
+  POST: /^\/(?:api\/)?artisan\/products(?:\/\d+\/steps)?$/,
+  PUT: /^\/(?:api\/)?artisan\/(?:profile|products\/\d+(?:\/steps\/\d+)?)$/
 };
 
 /**
@@ -31,8 +31,12 @@ function verifyToken(token, sessionToken) {
  * @returns {import('express').Response|void}
  */
 function rejectCsrf(req, res) {
-  if (req.xhr || req.headers.accept?.includes('application/json')) {
-    return res.status(403).json({ error: 'Mã bảo mật CSRF không hợp lệ hoặc đã hết hạn.' });
+  if ((req.originalUrl && req.originalUrl.startsWith('/api')) || req.xhr || req.headers.accept?.includes('application/json')) {
+    return res.status(403).json({
+      ok: false,
+      error: 'Mã bảo mật CSRF không hợp lệ hoặc đã hết hạn.',
+      status: 403
+    });
   }
   return res.status(403).render('errors/403', {
     title: 'Lỗi bảo mật CSRF - 403',
