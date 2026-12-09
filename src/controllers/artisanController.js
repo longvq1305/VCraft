@@ -2,6 +2,9 @@ const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
 const BaseModel = require('../models/BaseModel');
 const imageService = require('../services/imageService');
+const modelService = require('../services/modelService');
+const scanService = require('../services/scanService');
+const ModelScanJob = require('../models/ModelScanJob');
 
 function setFlash(req, type, message) {
   if (typeof req.flash === 'function') {
@@ -260,7 +263,10 @@ const artisanController = {
       res.render('artisan/products/edit', {
         title: `Chỉnh sửa tác phẩm: ${product.name} - vCraft`,
         product,
-        categories
+        categories,
+        latestScan: scanService.toPublic(ModelScanJob.findLatestByProduct(product.id)),
+        scanAvailable: scanService.isAvailable(),
+        scanLimits: scanService.getLimits()
       });
     } catch (err) {
       next(err);
@@ -350,11 +356,19 @@ const artisanController = {
       const userId = req.session.user.id;
       const productId = parseInt(req.params.id, 10);
 
+      // Lưu danh sách trước khi xóa dây chuyền các hàng job; hủy job còn hoạt động trước khi xóa.
+      const scans = ModelScanJob.findStatusesByProduct(productId, userId);
+      for (const scan of scans) {
+        if (ModelScanJob.ACTIVE_STATUSES.includes(scan.status)) scanService.cancelJob(scan.id);
+      }
       const deleted = Product.delete(productId, userId);
+      // Chỉ xóa tệp sau khi CSDL đã xóa thành công.
       if (deleted) {
         imageService.safeDeleteUpload(deleted.hero_image);
         (deleted.images || []).forEach((img) => imageService.safeDeleteUpload(img.image_path));
         (deleted.steps || []).forEach((step) => imageService.safeDeleteUpload(step.image_path));
+        modelService.deleteModelFile(deleted.model_path);
+        for (const scan of scans) scanService.removeJobDir(scan.id);
       }
 
       setFlash(req, 'success', 'Tác phẩm đã được xóa thành công.');
@@ -483,6 +497,145 @@ const artisanController = {
 
       setFlash(req, 'success', 'Đã xóa hình ảnh khỏi bộ sưu tập tác phẩm.');
       res.redirect(`/artisan/products/${productId}/edit#gallery`);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async uploadModel(req, res, next) {
+    let newModelPath = null;
+    try {
+      const userId = req.session.user.id;
+      const productId = parseInt(req.params.id, 10);
+
+      const product = Product.findByIdAndArtisanId(productId, userId);
+      if (!product) {
+        const err = new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
+        err.status = 404;
+        return next(err);
+      }
+
+      const editUrl = `/artisan/products/${productId}/edit`;
+      if (!req.file) {
+        setFlash(req, 'error', 'Vui lòng chọn một tệp mô hình 3D (.glb) để tải lên.');
+        return res.redirect(editUrl);
+      }
+
+      let glb;
+      try {
+        glb = await modelService.normalizeGlb(req.file.buffer);
+      } catch (err) {
+        if (err.code !== 'INVALID_MODEL') throw err;
+        setFlash(req, 'error', err.message);
+        return res.redirect(editUrl);
+      }
+
+      newModelPath = await modelService.saveModel(glb);
+      const result = Product.setModel(productId, userId, {
+        modelPath: newModelPath,
+        sizeBytes: glb.length
+      });
+      if (!result) {
+        const err = new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
+        err.status = 404;
+        throw err;
+      }
+      newModelPath = null; // Đã gắn vào CSDL: tệp không còn là rác.
+      modelService.deleteModelFile(result.previousPath);
+
+      setFlash(req, 'success', 'Đã tải mô hình 3D lên thành công.');
+      res.redirect(editUrl);
+    } catch (err) {
+      // Lỗi CSDL hoặc lỗi khác sau khi ghi tệp: không để lại tệp mồ côi.
+      modelService.deleteModelFile(newModelPath);
+      next(err);
+    }
+  },
+
+  deleteModel(req, res, next) {
+    try {
+      const userId = req.session.user.id;
+      const productId = parseInt(req.params.id, 10);
+
+      const result = Product.clearModel(productId, userId);
+      if (!result) {
+        const err = new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
+        err.status = 404;
+        return next(err);
+      }
+      modelService.deleteModelFile(result.previousPath);
+
+      setFlash(
+        req,
+        result.previousPath ? 'success' : 'error',
+        result.previousPath ? 'Đã xóa mô hình 3D của tác phẩm.' : 'Tác phẩm chưa có mô hình 3D để xóa.'
+      );
+      res.redirect(`/artisan/products/${productId}/edit`);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async createPhotoScan(req, res, next) {
+    const productId = parseInt(req.params.id, 10);
+    const artisanId = req.session.user.id;
+    const editUrl = `/artisan/products/${productId}/edit#model-3d`;
+    try {
+      if (!Product.countBy({ id: productId, artisan_id: artisanId })) {
+        const err = new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
+        err.status = 404;
+        return next(err);
+      }
+      const { view_front, view_left, view_back, view_right } = req.files || {};
+      const job = await scanService.enqueuePhotos({
+        productId,
+        artisanId,
+        files: { front: view_front?.[0], left: view_left?.[0], back: view_back?.[0], right: view_right?.[0] },
+        heightCm: req.body?.height_cm
+      });
+      setFlash(req, 'success', `Đã nhận ${job.frame_count} ảnh. Mô hình 3D sẽ được AI dựng tự động trên máy chủ (thường 10–20 phút); bạn có thể rời trang và quay lại sau.`);
+    } catch (err) {
+      if (!['INVALID_SCAN', 'SCAN_CONFLICT', 'QUEUE_FULL'].includes(err.code)) return next(err);
+      setFlash(req, 'error', err.message);
+    }
+    return res.redirect(editUrl);
+  },
+
+  cancelScan(req, res, next) {
+    try {
+      const userId = req.session.user.id;
+      const productId = parseInt(req.params.id, 10);
+
+      const product = Product.findByIdAndArtisanId(productId, userId);
+      const job = product ? ModelScanJob.findById(parseInt(req.params.scanId, 10)) : null;
+      if (!product || !job || job.product_id !== productId) {
+        const err = new Error('Không tìm thấy lượt dựng 3D hoặc bạn không có quyền truy cập.');
+        err.status = 404;
+        return next(err);
+      }
+
+      if (scanService.cancelJob(job.id)) {
+        setFlash(req, 'success', 'Đã hủy lượt dựng 3D.');
+      } else {
+        setFlash(req, 'error', 'Lượt dựng 3D này đã kết thúc nên không thể hủy.');
+      }
+      res.redirect(`/artisan/products/${productId}/edit#model-3d`);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  latestScanJson(req, res, next) {
+    try {
+      const userId = req.session.user.id;
+      const productId = parseInt(req.params.id, 10);
+
+      res.set('Cache-Control', 'no-store');
+      const product = Product.findByIdAndArtisanId(productId, userId);
+      if (!product) {
+        return res.status(404).json({ error: 'Không tìm thấy tác phẩm hoặc bạn không có quyền truy cập.' });
+      }
+      return res.json({ scan: scanService.toPublic(ModelScanJob.findLatestByProduct(productId)) });
     } catch (err) {
       next(err);
     }

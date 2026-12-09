@@ -12,12 +12,13 @@ vCraft là nền tảng thương mại di sản và kết nối trực tiếp gi
 - **Cơ sở dữ liệu:** SQLite thông qua thư viện `better-sqlite3` (Bật `WAL mode` và `PRAGMA foreign_keys = ON`)
 - **Bản đồ số:** Leaflet.js + OpenStreetMap (Tọa độ thực các làng nghề tiêu biểu)
 - **Xử lý hình ảnh:** Multer (Memory Storage) + Sharp (Tối ưu hóa, khử EXIF, chuyển đổi định dạng WebP)
+- **Xử lý mô hình 3D:** glTF-Transform (`@gltf-transform/core`, `extensions`, `functions`, MIT) tự chuyển vật liệu Specular-Glossiness sang metallic-roughness khi tải GLB
 - **Mã định danh:** QRCode (Sinh mã QR trỏ tới trang hành trình nguồn gốc tác phẩm)
 - **Bảo mật:**
   - Hashing mật khẩu bằng `bcryptjs`
   - Quản lý phiên làm việc với `express-session` (cookie `httpOnly`, `sameSite: lax`)
   - Phòng chống tấn công CSRF với token ngẫu nhiên và kiểm tra `crypto.timingSafeEqual`
-  - Thiết lập tiêu đề bảo mật với `helmet` (CSP cấu hình mở cho CDN Leaflet, OSM Tiles, Unsplash)
+  - Thiết lập tiêu đề bảo mật với `helmet` (CSP cấu hình mở cho CDN Leaflet, OSM Tiles, Unsplash; `connectSrc` có thêm `blob:` để `<model-viewer>` nạp texture nhúng trong GLB; `mediaSrc` có `blob:` để phát video cục bộ khi lấy khung hình dựng 3D; không dùng domain ngoài cho 3D)
   - Giới hạn tần suất yêu cầu đăng nhập/đăng ký với `express-rate-limit`
 
 ### Cơ Chế Giao Diện Sáng/Tối & Hướng Dẫn Bảo Trì (Theme System & Maintenance)
@@ -41,16 +42,24 @@ vcraft/
 ├── .env.example                # Mẫu cấu hình biến môi trường
 ├── .gitignore                  # Bỏ qua node_modules, database và file tải lên
 ├── data/                       # Thư mục lưu trữ database SQLite
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── scans/                  # Thư mục làm việc các job dựng 3D (tự tạo, không đưa vào git)
 ├── public/                     # Tài nguyên tĩnh công khai
 │   ├── css/
 │   │   └── styles.css          # Toàn bộ hệ thống giao diện và biến màu di sản
 │   ├── js/
 │   │   ├── main.js             # Điều hướng di động, cảnh báo và thư viện ảnh
 │   │   ├── map.js              # Khởi tạo bản đồ Leaflet tương tác
-│   │   └── theme.js            # Tự nhận chế độ sáng/tối trình duyệt trước khi nạp CSS
+│   │   ├── theme.js            # Tự nhận chế độ sáng/tối trình duyệt trước khi nạp CSS
+│   │   ├── scan-photos.js      # Form tải ảnh theo 4 góc, lấy khung hình từ video ngay trên trình duyệt
+│   │   ├── scan-status.js      # Thăm dò tiến độ, hủy lượt dựng 3D, tự xoay bản xem trước
+│   │   └── product-model.js    # Nút xem 3D trên trang tác phẩm
+│   ├── vendor/
+│   │   └── model-viewer/       # `<model-viewer>` tự lưu (model-viewer.min.js + VERSION), chỉ nạp ở trang có mô hình 3D
 │   └── uploads/                # Thư mục lưu trữ ảnh đã nén WebP
-│       └── .gitkeep
+│       ├── .gitkeep
+│       └── models/             # Mô hình 3D .glb của tác phẩm (tự tạo khi tải lên, không đưa vào git)
+├── tools/ (ngoài repo, ../tools)  # ComfyUI portable và trọng số Pixal3D (xem mục 8)
 └── src/
     ├── config/
     │   └── database.js         # Khởi tạo SQLite schema, chỉ mục và nạp dữ liệu mẫu
@@ -66,7 +75,8 @@ vcraft/
     │   ├── Product.js          # Sản phẩm, ảnh gallery và các bước chế tác
     │   ├── Quote.js            # Yêu cầu báo giá và mục tiêu xưởng
     │   ├── Bid.js              # Báo giá từ nghệ nhân
-    │   └── News.js             # Bản tin văn hóa làng nghề
+    │   ├── News.js             # Bản tin văn hóa làng nghề
+    │   └── ModelScanJob.js     # Công việc dựng 3D (hàng đợi, trạng thái, tiến độ)
     ├── controllers/
     │   ├── authController.js   # Đăng nhập, đăng ký buyer/artisan, đăng xuất
     │   ├── adminController.js  # Bàn làm việc quản trị, duyệt nghệ nhân, quản lý tin
@@ -85,7 +95,12 @@ vcraft/
     │   └── quoteRoutes.js      # Gắn tại /quotes
     ├── services/
     │   ├── imageService.js     # Multer & Sharp upload, nén WebP, xóa ảnh rác
-    │   └── quoteService.js     # State machine giao dịch với SQLite Immediate Transaction
+    │   ├── modelService.js     # Multer riêng 30 MB, kiểm tra nội dung GLB, ghi/xóa tệp mô hình 3D
+    │   ├── quoteService.js     # State machine giao dịch với SQLite Immediate Transaction
+    │   ├── scanService.js      # Tải ảnh theo góc, kiểm tra, hàng đợi, worker, hủy
+    │   ├── scanGraph.js        # Đồ thị dựng 3D bằng Pixal3D đa góc
+    │   ├── scanPipeline.js     # Chuẩn hóa ảnh, chạy ComfyUI và theo dõi tiến độ
+    │   └── scanPostprocess.js  # Hoàn thiện GLB và đặt tỷ lệ theo chiều cao thật nếu có
     ├── utils/
     │   └── formatters.js       # Định dạng tiền tệ VND, ngày tháng và nhãn trạng thái
     └── views/                  # Giao diện EJS
@@ -148,6 +163,15 @@ vcraft/
 | `SESSION_SECRET` | `vcraft-session-secret...` | Chuỗi bí mật ký cookie phiên làm việc (tối thiểu 32 ký tự) |
 | `DB_FILE` | `data/vcraft.db` | Đường dẫn file cơ sở dữ liệu SQLite |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | (trống) | Chỉ production: tạo admin đầu tiên nếu CSDL chưa có admin (mật khẩu ≥ 12 ký tự) |
+| `VCRAFT_TOOLS_DIR` | `../tools` (cạnh repo) | Thư mục cha mặc định chứa ComfyUI portable |
+| `VCRAFT_COMFYUI_DIR` | `<VCRAFT_TOOLS_DIR>/ComfyUI_windows_portable` | Thư mục gốc của ComfyUI portable, chứa `ComfyUI/` và `python_embeded/` |
+| `VCRAFT_COMFYUI_PYTHON` | `<VCRAFT_COMFYUI_DIR>/python_embeded/python.exe` | Đường dẫn đến Python thay thế nếu không dùng Python đi kèm bản portable |
+| `VCRAFT_SCAN_DIR` | `data/scans` | Thư mục làm việc của các lượt dựng 3D |
+| `VCRAFT_SCAN_MAX_PHOTO_MB` | `25` | Dung lượng tối đa của mỗi ảnh chụp góc |
+| `VCRAFT_UPLOAD_TIMEOUT_MIN` | `30` | Thời hạn nhận hết yêu cầu tải lên (phút) |
+| `VCRAFT_SCAN_MAX_QUEUE` | `5` | Số job dựng 3D đang chờ tối đa toàn hệ thống |
+| `VCRAFT_SCAN_STEP_TIMEOUT_MIN` | `60` | Thời hạn của cả lượt dựng (phút); quá hạn sẽ dừng ComfyUI và báo thất bại |
+| `VCRAFT_SCAN_DETAIL` | `high` | `high`: nâng lưới lên voxel 1024 trước khi tạo màu (chi tiết, chữ trên tác phẩm rõ hơn). `standard`: dựng và tạo màu ở 512, nhanh hơn khoảng 2,5 lần |
 
 Production bật `trust proxy` và cookie `secure`: cần chạy sau reverse proxy HTTPS có gửi `X-Forwarded-Proto`.
 
@@ -250,6 +274,8 @@ Các tham số `:id`, `:stepId` và `:imageId` chỉ nhận chữ số.
 | PUT | `/artisan/profile` | Cập nhật hồ sơ xưởng (multipart) |
 | POST | `/artisan/products` | Đăng tác phẩm (multipart) |
 | PUT, DELETE | `/artisan/products/:id` | Sửa tác phẩm (multipart), xóa tác phẩm |
+| PUT | `/artisan/products/:id/model` | Tải (hoặc thay) mô hình 3D `.glb` của tác phẩm (multipart, trường `model_file`) |
+| DELETE | `/artisan/products/:id/model` | Xóa mô hình 3D của tác phẩm |
 | POST | `/artisan/products/:id/steps` | Thêm công đoạn (multipart) |
 | DELETE | `/artisan/products/:id/steps/:stepId` | Xóa công đoạn |
 | DELETE | `/artisan/products/:id/images/:imageId` | Xóa ảnh tác phẩm |
@@ -299,6 +325,64 @@ Người mua chỉ xem và hủy đơn của mình; nghệ nhân xem đơn trên
   - Nén và chuyển đổi sang định dạng hiện đại `.webp` với chất lượng xấp xỉ `82%`.
 - Xóa tệp tải lên nếu quá trình thẩm định dữ liệu hoặc ghi cơ sở dữ liệu gặp lỗi, tránh để lại tệp rác trên đĩa.
 - Views hỗ trợ hiển thị linh hoạt cả ảnh mẫu từ URL tuyệt đối (Unsplash CDN) và ảnh tải lên cục bộ (`/uploads/...`).
+
+### Mô hình 3D (GLB)
+
+Nghệ nhân đã được duyệt có thể tải một tệp `.glb` tại trang sửa tác phẩm hoặc để máy chủ tự dựng từ **1–4 ảnh theo góc**. Trang tác phẩm hiển thị kết quả bằng `<model-viewer>` (xoay, phóng to, xem AR).
+
+- **Lưu trữ:** `public/uploads/models/<uuid>.glb`; CSDL lưu `products.model_path` (`/uploads/models/<uuid>.glb`) và `products.model_size_bytes` (schema v4, cả hai cột cho phép `NULL`). Mỗi tác phẩm tối đa một mô hình; tải tệp mới sẽ xóa tệp cũ, xóa mô hình hoặc xóa tác phẩm sẽ xóa tệp trên đĩa (sau khi CSDL cập nhật thành công). Nếu ghi CSDL lỗi, tệp mới bị xóa.
+- **Giới hạn:** 1 tệp mỗi lần, tối đa 30 MB (Multer riêng, không dùng chung giới hạn 10 MB của ảnh), trường `model_file`, đuôi `.glb`. Không nén hay tối ưu mô hình trên server; khuyến nghị xuất dưới 20 MB.
+- **Kiểm tra nội dung GLB** (không tin `mimetype` hay đuôi tệp): tối thiểu 20 byte; 4 byte đầu là `glTF`; phiên bản container bằng 2; độ dài khai báo ở header bằng độ dài tệp; chunk đầu là `JSON` và đọc được; `asset.version` là `"2.0"`; `buffers[].uri`/`images[].uri` nếu có phải là `data:` (tệp phải tự chứa, không trỏ ra ngoài); `extensionsRequired` chỉ gồm phần mở rộng không cần bộ giải mã ngoài (`KHR_mesh_quantization`, `KHR_texture_transform`, `KHR_materials_unlit`, `EXT_texture_webp`, một số `KHR_materials_*`...). Danh sách cho phép nằm ở hằng `ALLOWED_REQUIRED_EXTENSIONS` trong `src/services/modelService.js`. Lỗi nào cũng hiện thông báo tiếng Việt ở trang sửa, không ghi tệp và không đổi CSDL. Thông báo chỉ khuyên "xuất lại không nén (tắt Draco, Meshopt, KTX2/Basis)" khi phần mở rộng bị chặn là `KHR_draco_mesh_compression`, `EXT_meshopt_compression` hoặc `KHR_texture_basisu` (bộ giải mã tải từ CDN sẽ bị CSP chặn); với phần mở rộng khác, thông báo nói rõ trình xem 3D không hỗ trợ nó.
+- **Tự chuyển Specular-Glossiness → metallic-roughness:** nhiều ứng dụng quét (vd. KIRI Engine) xuất vật liệu `KHR_materials_pbrSpecularGlossiness`, mà `<model-viewer>` 4.x (three.js) không còn hỗ trợ. `normalizeGlb` trong `modelService.js` kiểm tra cấu trúc, và nếu `extensionsUsed`/`extensionsRequired` có phần mở rộng này thì đọc bằng glTF-Transform (`NodeIO` đăng ký `ALL_EXTENSIONS`), chạy `metalRough()` (thêm `KHR_materials_ior` và `KHR_materials_specular`, đổi texture bằng Sharp qua `ndarray-pixels`), ghi lại GLB rồi kiểm tra lại toàn bộ (danh sách cho phép, tối đa 30 MB). Tệp được lưu và `model_size_bytes` là bản sau chuyển đổi, không giữ tệp gốc. GLB kèm phần mở rộng bị chặn khác (vd. Draco) bị từ chối trước khi chuyển đổi; lỗi chuyển đổi cho thông báo tiếng Việt yêu cầu xuất lại bằng vật liệu PBR metallic-roughness. Các gói `@gltf-transform/*` có bản CommonJS (`require` trực tiếp, nạp trễ khi gặp tệp cần chuyển đổi). `ndarray-pixels` yêu cầu `sharp` ^0.35, nên `sharp` của dự án nâng từ 0.33 lên 0.35 để chỉ có một bản libvips trong tiến trình (hai bản cùng nạp làm Sharp lỗi `colourspace: parameter space not set`).
+- **Phục vụ tĩnh:** `express.static` trả `Content-Type: model/gltf-binary` cho `.glb` (bảng MIME của module `mime` 1.6.0 đã có sẵn, không cần `setHeaders`); `X-Content-Type-Options: nosniff` của helmet vẫn bật.
+- **Thư viện hiển thị:** `<model-viewer>` 4.4.0 của Google (gói npm `@google/model-viewer`) lưu tại `public/vendor/model-viewer/model-viewer.min.js`, phiên bản ghi trong `public/vendor/model-viewer/VERSION`; không dùng CDN và không thuộc `package.json`.
+- **Ứng dụng quét miễn phí gợi ý cho nghệ nhân** (điều kiện miễn phí có thể thay đổi, kiểm tra lại trước khi hướng dẫn): KIRI Engine bản Basic (iOS, Android, web; xuất được GLB); RealityScan Mobile (Android xuất thẳng GLB; iOS chỉ xuất USDZ/OBJ, muốn GLB phải qua công cụ chuyển đổi như Sketchfab). Gốm men bóng hoặc sứ trắng trơn khó quét; nên chụp trong ánh sáng tán xạ, trên nền có hoa văn, không phun bột lên đồ cổ.
+
+### Dựng 3D từ ảnh bằng Pixal3D
+
+Trên trang sửa tác phẩm, mục **Mô hình 3D** nhận 1–4 ảnh để [Pixal3D](https://github.com/TencentARC/Pixal3D) (MIT) dựng lưới và vật liệu PBR trên GPU máy chủ. Kết quả GLB được gắn tự động vào tác phẩm, không cần khóa API. Phương pháp ghép ảnh trước đây mất khoảng 20 phút trên CPU: khi xoay vật bằng tay trong video, hệ thống có xu hướng định vị theo nền đứng yên thay vì theo vật; gốm men bóng cũng có ít đặc trưng ổn định để ghép.
+
+#### Cài bộ dựng trên Windows
+
+1. Máy chủ cần GPU NVIDIA với ít nhất **16 GB VRAM**. Bộ dựng đã chạy trên Quadro RTX 5000 16 GB (Turing).
+2. Tải [ComfyUI 0.47 portable](https://github.com/comfyanonymous/ComfyUI/releases), tệp `ComfyUI_windows_portable_nvidia.7z`. Giải nén để có `../tools/ComfyUI_windows_portable/` cạnh repo, hoặc đặt `VCRAFT_COMFYUI_DIR` trỏ đến thư mục đã giải nén. Bộ dựng dùng các node có sẵn, không cần cài node bổ sung. Nếu dùng môi trường Python khác, chỉ định tệp thực thi bằng `VCRAFT_COMFYUI_PYTHON`.
+3. Tải đủ năm tệp trọng số và đặt vào đúng thư mục dưới `ComfyUI/models/`:
+
+   | Nguồn | Đường dẫn tương đối với `ComfyUI/models/` |
+   |---|---|
+   | [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) | `diffusion_models/pixal3d_multiview_int8_convrot.safetensors` |
+   | [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) | `vae/trellis_2_shape_vae_bf16.safetensors` |
+   | [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) | `vae/trellis_2_texture_vae_bf16.safetensors` |
+   | [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) | `clip_vision/dino_v3_L_naf_fp32.safetensors` |
+   | [Comfy-Org/BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet) | `background_removal/birefnet.safetensors` |
+
+Mỗi lượt dựng khởi động một tiến trình ComfyUI riêng trên máy chủ và tắt khi hoàn tất, lỗi hoặc bị hủy; không cần mở ComfyUI trước. Tiến trình ComfyUI sót lại (Node bị kill cứng giữa lượt dựng) được dọn ở lượt dựng kế tiếp. Nếu thiếu bộ cài hoặc bất kỳ trọng số nào, form tải ảnh tự khóa. Thời gian đo trên Quadro RTX 5000 Max-Q 16 GB với 4 ảnh: khoảng **18 phút** ở `VCRAFT_SCAN_DETAIL=high`, khoảng **7 phút** ở `standard`. GPU Turing không có bf16 nên Pixal3D tính bằng fp32; GPU có bf16 (RTX 30 trở lên) dự kiến nhanh hơn, chưa đo. Trình duyệt hoặc ứng dụng khác dùng GPU cùng lúc làm chậm rõ rệt. ComfyUI chạy với `--cache-none --disable-pinned-memory` vì bộ nhớ ghim chiếm hết dung lượng commit của Windows khi nạp trọng số; máy chủ nên có ≥ 32 GB RAM.
+
+#### Chụp và tải ảnh
+
+Đặt tác phẩm trên nền trơn, ánh sáng tán xạ, không cầm tay. Chụp ngang tầm vật, để vật nằm trọn trong khung và giữ cùng khoảng cách và độ zoom.
+
+| Góc | Cách chụp |
+|---|---|
+| Mặt trước (bắt buộc) | Chọn mặt đẹp nhất và chụp thẳng. |
+| Bên trái | Xoay vật 1/4 vòng để mặt trước hướng sang trái khung hình. |
+| Mặt sau | Xoay vật nửa vòng so với ban đầu. |
+| Bên phải | Xoay vật 3/4 vòng để mặt trước hướng sang phải khung hình. |
+
+Mỗi góc nhận một tệp JPG/JPEG, PNG hoặc WebP, tối đa `VCRAFT_SCAN_MAX_PHOTO_MB` (mặc định 25 MB). Tệp được ghi thẳng ra đĩa và kiểm tra chữ ký. Có thể nhập chiều cao thật từ 1 đến 200 cm (chấp nhận dấu phẩy thập phân). Kết quả GLB phải ≤ 30 MB.
+
+- **Hàng đợi:** chạy tuần tự, chỉ một lượt tải/đang chờ/đang xử lý cho mỗi tác phẩm và tối đa `VCRAFT_SCAN_MAX_QUEUE` lượt chờ toàn hệ thống (mặc định 5). Khởi động lại sẽ đưa lượt đang xử lý về hàng đợi nếu còn ảnh mặt trước. Thành công hoặc hủy: xóa thư mục lượt dựng. Thất bại: chỉ giữ `pipeline.log` để chẩn đoán đến khi xóa tác phẩm.
+- **Reverse proxy:** cho phép tối đa 4 × `VCRAFT_SCAN_MAX_PHOTO_MB` cộng phần multipart. `VCRAFT_UPLOAD_TIMEOUT_MIN` (mặc định 30 phút) là thời hạn nhận hết yêu cầu tải lên, không phải thời hạn dựng.
+- **Dữ liệu:** ảnh nằm tại `data/scans/<jobId>/views/`. Bảng `model_scan_jobs` giữ nguyên schema v6; lượt dựng mới có `source_kind = 'photos'` và `frame_count` bằng số góc đã tải.
+- **Route** (nghệ nhân đã duyệt, tác phẩm không thuộc về mình trả 404):
+
+  | Method | Đường dẫn | Nội dung | Kết quả |
+  |---|---|---|---|
+  | `POST` (multipart) | `/artisan/products/:id/scans/photos` | `view_front` (bắt buộc), `view_left`, `view_back`, `view_right`, `height_cm` (tùy chọn), `_csrf` | 302 về `/artisan/products/:id/edit#model-3d` kèm thông báo thành công hoặc lỗi kiểm tra |
+  | `POST` | `/artisan/products/:id/scans/:scanId/cancel` | `_csrf` | 302 về trang sửa |
+  | `GET` | `/artisan/products/:id/scans/latest.json` | — | `{ "scan": null }` hoặc `{ "scan": { id, sourceKind, status, stage, progress, queuePosition, frameCount, heightCm, errorMessage, createdAt, startedAt, completedAt } }`; `Cache-Control: no-store`. `queuePosition` bắt đầu từ 0 và là `null` khi không ở trạng thái `queued`. |
+
+- **Kiểm thử:** `node --test tests/photo-scan.test.js` chạy HTTP và hàng đợi với runner giả; không cần GPU hay cài ComfyUI.
 
 ---
 

@@ -17,7 +17,16 @@
     <!-- Product Top Section: Media & Primary Info -->
     <div class="product-showcase-grid">
       <!-- Media Gallery Column -->
-      <% const heroImageSrc = product.hero_image || '/images/heritage/vintage-pottery.webp'; %>
+      <%
+        const heroImageSrc = product.hero_image || '/images/heritage/vintage-pottery.webp';
+        const hasGalleryImages = Boolean(product.images && product.images.length > 0);
+        const hasModel3D = Boolean(product.model_path);
+        let modelSizeLabel = '';
+        if (hasModel3D && product.model_size_bytes != null && Number(product.model_size_bytes) > 0) {
+          const sizeMb = Math.max(0.1, Number(product.model_size_bytes) / (1024 * 1024));
+          modelSizeLabel = sizeMb.toFixed(1).replace('.', ',') + ' MB';
+        }
+      %>
       <div class="product-gallery-column">
         <div class="main-image-wrap image-frame" id="main-image-wrap">
           <img
@@ -28,13 +37,48 @@
           >
           <div class="product-loupe" id="product-loupe" aria-hidden="true"></div>
           <span class="product-zoom-hint" aria-hidden="true">Di chuột soi vân men &amp; thớ sợi</span>
+          <% if (hasModel3D) { %>
+            <button
+              type="button"
+              id="view-3d-overlay-btn"
+              class="product-model-overlay-btn"
+              aria-label="Xoay 360 độ – Xem mô hình 3D<%= modelSizeLabel ? ' (' + modelSizeLabel + ')' : '' %>"
+            >
+              <span class="product-model-overlay-btn__icon" aria-hidden="true">&#10227;</span>
+              <span>Xoay 360&deg; &middot; Xem 3D</span>
+            </button>
+          <% } %>
+          <% if (hasModel3D) { %>
+            <div id="product-model-wrap" class="product-model-wrap" hidden>
+              <model-viewer
+                id="product-model-viewer"
+                class="product-model-viewer"
+                poster="<%= heroImageSrc %>"
+                alt="<%= product.name %>"
+                camera-controls
+                touch-action="pan-y"
+                ar
+                ar-modes="webxr scene-viewer quick-look"
+                shadow-intensity="1"
+              ></model-viewer>
+              <button
+                type="button"
+                id="exit-3d-btn"
+                class="btn btn-sm btn-secondary product-model-back-btn"
+                aria-label="Quay lại xem ảnh tác phẩm"
+              >
+                &larr; Xem ảnh
+              </button>
+              <p id="product-model-error" class="product-model-error" role="alert" hidden></p>
+            </div>
+          <% } %>
           <% if (product.status === 'draft') { %>
             <span class="draft-badge-watermark">BẢN NHÁP (Chưa xuất bản)</span>
           <% } %>
         </div>
 
-        <% if (product.images && product.images.length > 0) { %>
-          <div class="thumbs-strip" role="group" aria-label="Hình ảnh chi tiết tác phẩm">
+        <% if (hasGalleryImages || hasModel3D) { %>
+          <div class="thumbs-strip" role="group" aria-label="Hình ảnh chi tiết và mô hình 3D tác phẩm">
             <!-- Hero image thumb -->
             <button
               type="button"
@@ -44,16 +88,31 @@
             >
               <img src="<%= heroImageSrc %>" alt="<%= product.name %> - Ảnh chính" class="thumb-img">
             </button>
-            <% product.images.forEach(function(img, idx) { %>
+            <% if (hasGalleryImages) { %>
+              <% product.images.forEach(function(img, idx) { %>
+                <button
+                  type="button"
+                  class="thumb-btn"
+                  data-img-src="<%= img.image_path %>"
+                  aria-label="Xem ảnh chi tiết <%= idx + 1 %>"
+                >
+                  <img src="<%= img.image_path %>" alt="<%= img.alt_text || product.name %>" class="thumb-img">
+                </button>
+              <% }); %>
+            <% } %>
+            <% if (hasModel3D) { %>
               <button
                 type="button"
-                class="thumb-btn"
-                data-img-src="<%= img.image_path %>"
-                aria-label="Xem ảnh chi tiết <%= idx + 1 %>"
+                class="thumb-btn thumb-btn--model3d"
+                id="view-3d-btn"
+                data-model-src="<%= product.model_path %>"
+                aria-label="Xem 3D – xoay 360 độ<%= modelSizeLabel ? ' (' + modelSizeLabel + ')' : '' %>"
+                aria-pressed="false"
               >
-                <img src="<%= img.image_path %>" alt="<%= img.alt_text || product.name %>" class="thumb-img">
+                <span class="thumb-3d-badge" aria-hidden="true">3D</span>
+                <span class="thumb-3d-label">Xem 3D<% if (modelSizeLabel) { %> <span class="thumb-3d-size">(<%= modelSizeLabel %>)</span><% } %></span>
               </button>
-            <% }); %>
+            <% } %>
           </div>
         <% } %>
       </div>
@@ -308,5 +367,9 @@
   </div>
 </main>
 
+<% if (hasModel3D) { %>
+  <script type="module" src="/vendor/model-viewer/model-viewer.min.js"></script>
+  <script src="/js/product-model.js" defer></script>
+<% } %>
 
 <%- include('../partials/footer') %>

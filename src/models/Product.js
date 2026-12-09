@@ -565,6 +565,48 @@ class ProductModel extends BaseModel {
     this.db.delete('product_images', { id: imageId, product_id: productId });
     return image;
   }
+
+  /**
+   * Gắn (hoặc thay) mô hình 3D của tác phẩm; chỉ khi tác phẩm thuộc nghệ nhân.
+   * @param {number} productId
+   * @param {number} artisanId
+   * @param {{ modelPath: string, sizeBytes: number }} model
+   * @returns {{ previousPath: string|null }|null} Đường dẫn mô hình cũ (để xóa tệp), hoặc null nếu không tìm thấy tác phẩm của nghệ nhân.
+   */
+  setModel(productId, artisanId, { modelPath, sizeBytes }) {
+    return this.replaceModel(productId, artisanId, modelPath, sizeBytes);
+  }
+
+  /**
+   * Gỡ mô hình 3D khỏi tác phẩm; chỉ khi tác phẩm thuộc nghệ nhân.
+   * @param {number} productId
+   * @param {number} artisanId
+   * @returns {{ previousPath: string|null }|null} Đường dẫn mô hình cũ, hoặc null nếu không tìm thấy tác phẩm của nghệ nhân.
+   */
+  clearModel(productId, artisanId) {
+    return this.replaceModel(productId, artisanId, null, null);
+  }
+
+  /**
+   * Ghi cột mô hình 3D trong một transaction và trả về đường dẫn cũ.
+   * @param {number} productId
+   * @param {number} artisanId
+   * @param {string|null} modelPath
+   * @param {number|null} sizeBytes
+   * @returns {{ previousPath: string|null }|null}
+   */
+  replaceModel(productId, artisanId, modelPath, sizeBytes) {
+    return this.transaction(() => {
+      const existing = this.db.get('SELECT model_path FROM products WHERE id = ? AND artisan_id = ?', [productId, artisanId]);
+      if (!existing) return null;
+      this.db.update(
+        this.table,
+        { model_path: modelPath, model_size_bytes: sizeBytes, updated_at: this.db.now() },
+        { id: productId, artisan_id: artisanId }
+      );
+      return { previousPath: existing.model_path || null };
+    });
+  }
 }
 
 module.exports = new ProductModel();

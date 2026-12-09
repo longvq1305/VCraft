@@ -199,10 +199,422 @@
       </div>
     </div>
 
+    <!-- 3D Model Management Section (Separate from product update form) -->
+    <%
+      let editModelSizeLabel = '';
+      if (product.model_path && product.model_size_bytes != null && Number(product.model_size_bytes) > 0) {
+        const editSizeMb = Math.max(0.1, Number(product.model_size_bytes) / (1024 * 1024));
+        editModelSizeLabel = editSizeMb.toFixed(1).replace('.', ',') + ' MB';
+      }
+      const safeCsrfToken = typeof csrfToken !== 'undefined' && csrfToken ? csrfToken : '';
+      const resolvedScanAvailable = typeof scanAvailable !== 'undefined'
+        ? Boolean(scanAvailable)
+        : (typeof locals !== 'undefined' && locals && typeof locals.scanAvailable !== 'undefined' ? Boolean(locals.scanAvailable) : false);
+      const resolvedLatestScan = typeof latestScan !== 'undefined' && latestScan
+        ? latestScan
+        : (typeof locals !== 'undefined' && locals && locals.latestScan ? locals.latestScan : null);
+      const rawScanLimits = typeof scanLimits !== 'undefined' && scanLimits
+        ? scanLimits
+        : (typeof locals !== 'undefined' && locals && locals.scanLimits ? locals.scanLimits : {});
+      const resolvedScanLimits = {
+        maxPhotoMb: Number(rawScanLimits.maxPhotoMb) > 0 ? Number(rawScanLimits.maxPhotoMb) : 25
+      };
+      const scanStatus = resolvedLatestScan && resolvedLatestScan.status ? String(resolvedLatestScan.status) : '';
+      const scanSourceKind = resolvedLatestScan && resolvedLatestScan.sourceKind === 'photos' ? 'photos' : 'video';
+      const isScanActive = scanStatus === 'queued' || scanStatus === 'processing';
+      const isUploadDisabled = !resolvedScanAvailable || isScanActive;
+      const scanStageLabels = {
+        prepare: 'Chuẩn bị ảnh',
+        start: 'Khởi động AI',
+        segment: 'Tách nền & phân tích ảnh',
+        structure: 'Dựng khối',
+        shape: 'Tạo hình chi tiết',
+        mesh: 'Tối ưu lưới',
+        texture: 'Tạo màu & dán texture',
+        postprocess: 'Hoàn thiện'
+      };
+      const scanStatusBadgeMap = {
+        queued: 'badge-pending',
+        processing: 'badge-production',
+        succeeded: 'badge-success',
+        failed: 'badge-rejected',
+        cancelled: 'badge-draft'
+      };
+      let scanStatusLabel = '';
+      if (resolvedLatestScan) {
+        if (scanStatus === 'queued') {
+          const qPos = resolvedLatestScan.queuePosition;
+          if (qPos !== null && qPos !== undefined && qPos !== '' && Number.isFinite(Number(qPos))) {
+            scanStatusLabel = 'Đang chờ — thứ ' + (Number(qPos) + 1) + ' trong hàng đợi';
+          } else {
+            scanStatusLabel = 'Đang chờ';
+          }
+        } else if (scanStatus === 'processing') {
+          scanStatusLabel = 'Đang xử lý';
+        } else if (scanStatus === 'succeeded') {
+          scanStatusLabel = 'Hoàn tất';
+        } else if (scanStatus === 'failed') {
+          scanStatusLabel = 'Thất bại';
+        } else if (scanStatus === 'cancelled') {
+          scanStatusLabel = 'Đã hủy';
+        } else {
+          scanStatusLabel = scanStatus;
+        }
+      }
+      const scanStageKey = resolvedLatestScan && resolvedLatestScan.stage ? String(resolvedLatestScan.stage) : '';
+      const scanStageLabel = Object.hasOwn(scanStageLabels, scanStageKey) ? scanStageLabels[scanStageKey] : scanStageKey;
+      const rawScanProgress = resolvedLatestScan && resolvedLatestScan.progress != null ? Number(resolvedLatestScan.progress) : 0;
+      const scanProgress = Number.isFinite(rawScanProgress) ? Math.max(0, Math.min(100, Math.round(rawScanProgress))) : 0;
+      const scanBadgeClass = scanStatusBadgeMap[scanStatus] || 'badge-default';
+      const scanSourceText = scanSourceKind === 'photos' ? 'ảnh chụp' : 'video';
+      const scanViews = [
+        { key: 'front', label: 'Mặt trước', description: 'Chụp thẳng mặt đẹp nhất của tác phẩm.' },
+        { key: 'left', label: 'Bên trái', description: 'Xoay vật ¼ vòng để mặt trước quay sang trái khung hình.' },
+        { key: 'back', label: 'Mặt sau', description: 'Xoay vật ½ vòng để chụp mặt sau.' },
+        { key: 'right', label: 'Bên phải', description: 'Xoay vật ¾ vòng để mặt trước quay sang phải khung hình.' }
+      ];
+      const formatScanTime = function(value) {
+        if (!value) return '';
+        if (typeof formatDate === 'function') {
+          return formatDate(value, true);
+        }
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString('vi-VN');
+      };
+    %>
+    <section class="card form-card mb-4 paper-panel model-3d-studio-card" id="model-3d" aria-labelledby="model-3d-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="model-3d-heading">2. Mô hình 3D</h2>
+        <p class="card-subtitle">
+          Gửi 1–4 ảnh chụp để AI dựng mô hình 3D, hoặc tải trực tiếp tệp <strong>.glb</strong> để người mua xoay 360° và xem AR.
+        </p>
+      </div>
+      <div class="card-body">
+        <div class="model-3d-studio">
+          <!-- LEFT COLUMN: Create 3D Model -->
+          <div class="model-3d-studio__create">
+            <h3 class="model-3d-studio__col-title">Tạo mô hình 3D</h3>
+
+            <div class="model-3d-tabs" id="model-3d-tabs" data-product-id="<%= product.id %>">
+              <div class="model-3d-tablist" role="tablist" aria-label="Phương thức tạo mô hình 3D">
+                <button
+                  type="button"
+                  role="tab"
+                  id="model-3d-tab-photos"
+                  class="model-3d-tab is-active"
+                  aria-selected="true"
+                  aria-controls="model-3d-panel-photos"
+                  data-tab-target="photos"
+                >
+                  <span>Từ ảnh chụp</span>
+                  <span class="model-3d-tab__badge">Khuyên dùng</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="model-3d-tab-glb"
+                  class="model-3d-tab"
+                  aria-selected="false"
+                  aria-controls="model-3d-panel-glb"
+                  data-tab-target="glb"
+                >
+                  Tải tệp .glb
+                </button>
+              </div>
+
+              <!-- TAB PANEL A: Photos (Default / Recommended) -->
+              <div
+                id="model-3d-panel-photos"
+                class="model-3d-tabpanel"
+                role="tabpanel"
+                aria-labelledby="model-3d-tab-photos"
+                tabindex="0"
+              >
+                <h4 class="model-3d-tabpanel__heading">Từ ảnh chụp (khuyên dùng)</h4>
+                <p class="model-3d-tabpanel__lead">
+                  AI thường dựng xong trong 10–20 phút. Chỉ cần ảnh mặt trước, nhưng AI sẽ đoán các mặt khuất. Chụp đủ 4 góc để mô hình chính xác hơn.
+                </p>
+
+                <div class="scan-guide">
+                  <p class="scan-guide__title"><strong>Hướng dẫn chụp ảnh:</strong></p>
+                  <ul class="scan-guide__list">
+                    <li>Đặt tác phẩm trên nền trơn, đủ sáng; không cầm tác phẩm trên tay.</li>
+                    <li>Chụp ngang tầm vật, lấy trọn tác phẩm trong khung và giữ cùng khoảng cách, độ zoom ở cả 4 góc.</li>
+                    <li>Dùng ảnh JPG, PNG hoặc WebP, tối đa <strong><%= resolvedScanLimits.maxPhotoMb %> MB mỗi ảnh</strong>.</li>
+                  </ul>
+                </div>
+
+                <% if (!resolvedScanAvailable) { %>
+                  <div class="alert alert-warning scan-unavailable-alert" role="status">
+                    <span class="alert-icon" aria-hidden="true">!</span>
+                    <span class="alert-text">Máy chủ chưa cài bộ dựng 3D (ComfyUI + Pixal3D).</span>
+                  </div>
+                <% } else if (isScanActive) { %>
+                  <p class="scan-active-note">Đang có lượt dựng 3D hoạt động. Theo dõi tiến độ hoặc hủy ở phần Bản xem trước 3D.</p>
+                <% } %>
+
+                <form
+                  id="scan-photos-form"
+                  action="/artisan/products/<%= product.id %>/scans/photos"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="vcraft-form scan-photos-form"
+                  data-max-photo-mb="<%= resolvedScanLimits.maxPhotoMb %>"
+                >
+                  <input type="hidden" name="_csrf" value="<%= safeCsrfToken %>">
+                  <fieldset class="scan-photos-fieldset" <%= isUploadDisabled ? 'disabled' : '' %>>
+                    <div id="scan-photos-error" class="form-error scan-client-error" role="alert" hidden></div>
+                    <div class="scan-photos-views form-group">
+                      <% for (const view of scanViews) { %>
+                        <div class="scan-photo-view" data-scan-view="<%= view.key %>">
+                          <label for="view_<%= view.key %>" class="form-label<%= view.key === 'front' ? ' required' : '' %>"><%= view.label %></label>
+                          <p class="scan-photo-view__description" id="view_<%= view.key %>_description"><%= view.key === 'front' ? 'Bắt buộc. ' : '' %><%= view.description %></p>
+                          <div class="scan-photos-dropzone">
+                            <input
+                              type="file"
+                              id="view_<%= view.key %>"
+                              name="view_<%= view.key %>"
+                              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                              class="scan-photos-input"
+                              aria-describedby="view_<%= view.key %>_description"
+                              aria-errormessage="scan-photos-error"
+                              <%= view.key === 'front' ? 'required' : '' %>
+                            >
+                            <span class="scan-photo-view__prompt" data-scan-photo-prompt aria-hidden="true">Bấm để chọn ảnh</span>
+                            <img class="scan-photo-view__preview" data-scan-photo-preview alt="Ảnh xem trước: <%= view.label %>" hidden>
+                          </div>
+                          <p class="scan-photo-view__filename" data-scan-photo-filename aria-live="polite"></p>
+                          <button type="button" class="btn btn-xs btn-outline" data-scan-photo-remove aria-label="Xóa ảnh: <%= view.label %>" hidden>Xóa ảnh</button>
+                        </div>
+                      <% } %>
+                    </div>
+
+                    <div class="scan-frame-picker form-group" id="scan-frame-picker" hidden>
+                      <button type="button" class="btn btn-sm btn-outline" data-scan-frame-open aria-expanded="false" aria-controls="scan-frame-panel">Lấy ảnh từ video</button>
+                      <input type="file" data-scan-frame-file accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" hidden>
+                      <p class="form-text">Chọn video MP4, MOV hoặc WebM đã quay vòng quanh tác phẩm. Video chỉ được xử lý trên thiết bị của bạn; máy chủ chỉ nhận ảnh đã chọn.</p>
+                      <div class="scan-frame-picker__panel" id="scan-frame-panel" hidden>
+                        <div class="scan-frame-picker__actions">
+                          <button type="button" class="btn btn-sm btn-outline" data-scan-frame-close>Đóng video</button>
+                        </div>
+                        <div class="form-error scan-client-error" data-scan-frame-error role="alert" hidden></div>
+                        <video class="scan-frame-picker__video" data-scan-frame-video aria-label="Video để chọn khung hình" controls playsinline preload="auto" hidden></video>
+                        <div class="scan-frame-picker__actions" role="group" aria-label="Tua từng khung hình">
+                          <button type="button" class="btn btn-sm btn-outline" data-scan-frame-step="-1" aria-label="Lùi 1 khung hình" disabled>‹ 1 khung</button>
+                          <button type="button" class="btn btn-sm btn-outline" data-scan-frame-step="1" aria-label="Tiến 1 khung hình" disabled>1 khung ›</button>
+                        </div>
+                        <p class="scan-frame-picker__label" id="scan-frame-view-label">Dùng khung này cho:</p>
+                        <div class="scan-frame-picker__actions" role="group" aria-labelledby="scan-frame-view-label">
+                          <% for (const view of scanViews) { %>
+                            <button type="button" class="btn btn-sm btn-outline" data-scan-frame-view="<%= view.key %>" disabled><%= view.label %></button>
+                          <% } %>
+                        </div>
+                        <p class="form-text scan-frame-picker__feedback" data-scan-frame-feedback role="status"></p>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="scan_photos_height_cm" class="form-label">Chiều cao thật (cm, tùy chọn)</label>
+                      <input
+                        type="number"
+                        id="scan_photos_height_cm"
+                        name="height_cm"
+                        min="1"
+                        max="200"
+                        step="0.1"
+                        class="form-control"
+                        placeholder="Ví dụ: 25"
+                      >
+                      <small class="form-text">
+                        Để trống nếu không cần căn tỷ lệ; nhập 1–200 cm để mô hình đúng kích thước thật khi xem AR.
+                      </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="scan-photos-submit">
+                      Dựng mô hình 3D từ ảnh chụp
+                    </button>
+                  </fieldset>
+                </form>
+              </div>
+
+              <!-- TAB PANEL B: Direct GLB Upload -->
+              <div
+                id="model-3d-panel-glb"
+                class="model-3d-tabpanel"
+                role="tabpanel"
+                aria-labelledby="model-3d-tab-glb"
+                tabindex="0"
+              >
+                <h4 class="model-3d-tabpanel__heading">Tải tệp mô hình 3D (.glb) sẵn có</h4>
+                <p class="model-3d-tabpanel__lead">
+                  Tải lên tệp mô hình 3D định dạng <strong>.glb</strong> (tối đa 30 MB, không nén Draco/Meshopt/KTX2) để gắn trực tiếp cho tác phẩm.
+                </p>
+                <form
+                  id="model-glb-form"
+                  action="/artisan/products/<%= product.id %>/model?_method=PUT"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="vcraft-form mt-3"
+                >
+                  <input type="hidden" name="_csrf" value="<%= safeCsrfToken %>">
+                  <div class="form-group">
+                    <label for="model_file" class="form-label required">
+                      <%= product.model_path ? 'Thay thế tệp mô hình 3D (.glb)' : 'Chọn tệp mô hình 3D (.glb)' %>
+                    </label>
+                    <input
+                      type="file"
+                      id="model_file"
+                      name="model_file"
+                      accept=".glb,model/gltf-binary"
+                      class="form-control"
+                      required
+                    >
+                    <small class="form-text">
+                      Giới hạn tối đa <strong>30 MB</strong>. Chỉ chấp nhận tệp <strong>.glb</strong> tự chứa, không nén Draco, Meshopt hoặc KTX2.
+                    </small>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <%= product.model_path ? 'Cập nhật mô hình 3D' : 'Tải lên mô hình 3D' %>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Sticky 3D Preview & Live Scan Status -->
+          <aside class="model-3d-studio__preview" aria-label="Bản xem trước mô hình 3D">
+            <h3 class="model-3d-studio__col-title">Bản xem trước 3D</h3>
+
+            <% if (product.model_path) { %>
+              <div class="model-3d-preview-panel">
+                <div class="model-3d-stage">
+                  <model-viewer
+                    id="edit-model-viewer"
+                    src="<%= product.model_path %>"
+                    poster="<%= product.hero_image || '/images/heritage/vintage-pottery.webp' %>"
+                    alt="Xem trước mô hình 3D <%= product.name %>"
+                    class="model-3d-preview-viewer"
+                    camera-controls
+                    touch-action="pan-y"
+                    shadow-intensity="1"
+                  ></model-viewer>
+                </div>
+                <div class="model-3d-preview-info">
+                  <div class="model-3d-preview-meta-row">
+                    <span class="badge badge-success">Đã gắn mô hình 3D</span>
+                    <% if (editModelSizeLabel) { %>
+                      <span class="model-3d-size">Dung lượng: <strong><%= editModelSizeLabel %></strong></span>
+                    <% } %>
+                  </div>
+                  <div class="model-3d-preview-actions">
+                    <a href="/products/<%= product.slug %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
+                      Xem trên trang tác phẩm
+                    </a>
+                    <form
+                      action="/artisan/products/<%= product.id %>/model"
+                      method="POST"
+                      class="d-inline"
+                      data-confirm="Bạn có chắc chắn muốn xóa mô hình 3D khỏi tác phẩm này?"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= safeCsrfToken %>">
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn btn-sm btn-danger">Xóa mô hình 3D</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="model-3d-placeholder" role="region" aria-label="Chưa có mô hình 3D">
+                <svg class="model-3d-placeholder__icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+                  <path d="M3 7l9 5 9-5"></path>
+                  <path d="M12 12v10"></path>
+                </svg>
+                <p class="model-3d-placeholder__title">Mô hình 3D sẽ hiện ở đây sau khi dựng xong</p>
+                <p class="model-3d-placeholder__desc">
+                  Tải bộ ảnh chụp ở phần Tạo mô hình 3D để máy chủ tự động dựng bản xem trước xoay 360°.
+                </p>
+              </div>
+            <% } %>
+
+            <div
+              id="scan-status"
+              class="scan-status-card"
+              data-status-url="/artisan/products/<%= product.id %>/scans/latest.json"
+              data-status="<%= scanStatus %>"
+              data-source-kind="<%= scanSourceKind %>"
+              <%= resolvedLatestScan ? '' : 'hidden' %>
+            >
+              <% if (resolvedLatestScan) { %>
+                <div class="scan-status__top">
+                  <div class="scan-status__live" data-scan-live aria-live="polite">
+                    <span class="badge <%= scanBadgeClass %>" data-scan-status-badge><%= scanStatusLabel %></span>
+                    <% if (scanStageLabel) { %>
+                      <span class="scan-status__stage" data-scan-stage data-stage-label="<%= scanStageLabel %>">Giai đoạn: <strong><%= scanStageLabel %></strong></span>
+                    <% } else { %>
+                      <span class="scan-status__stage" data-scan-stage hidden></span>
+                    <% } %>
+                  </div>
+                  <% if (isScanActive) { %>
+                    <form
+                      action="/artisan/products/<%= product.id %>/scans/<%= resolvedLatestScan.id %>/cancel"
+                      method="POST"
+                      class="scan-cancel-form"
+                      data-confirm="Bạn có chắc chắn muốn hủy lượt dựng 3D này?"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= safeCsrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
+                    </form>
+                  <% } %>
+                </div>
+
+                <div class="scan-status__progress-row">
+                  <progress
+                    id="scan-progress"
+                    class="scan-status__progress"
+                    max="100"
+                    value="<%= scanProgress %>"
+                    aria-label="Tiến độ dựng 3D"
+                  ><%= scanProgress %>%</progress>
+                  <span class="scan-status__percent" data-scan-progress-text><%= scanProgress %>%</span>
+                </div>
+
+                <div class="scan-status__meta" data-scan-meta>
+                  <span class="scan-status__meta-item" data-scan-source>Nguồn: <strong><%= scanSourceText %></strong></span>
+                  <% if (resolvedLatestScan.frameCount != null && resolvedLatestScan.sourceKind === 'photos') { %>
+                    <span class="scan-status__meta-item" data-scan-frames>Số ảnh: <strong><%= resolvedLatestScan.frameCount %></strong></span>
+                  <% } %>
+                  <% if (resolvedLatestScan.heightCm != null) { %>
+                    <span class="scan-status__meta-item" data-scan-height>Chiều cao khai báo: <strong><%= resolvedLatestScan.heightCm %> cm</strong></span>
+                  <% } %>
+                  <% if (resolvedLatestScan.createdAt) { %>
+                    <span class="scan-status__meta-item" data-scan-created>Gửi lúc: <time datetime="<%= resolvedLatestScan.createdAt %>"><%= formatScanTime(resolvedLatestScan.createdAt) %></time></span>
+                  <% } %>
+                  <% if (resolvedLatestScan.startedAt) { %>
+                    <span class="scan-status__meta-item" data-scan-started>Bắt đầu: <time datetime="<%= resolvedLatestScan.startedAt %>"><%= formatScanTime(resolvedLatestScan.startedAt) %></time></span>
+                  <% } %>
+                  <% if (resolvedLatestScan.completedAt) { %>
+                    <span class="scan-status__meta-item" data-scan-completed>Kết thúc: <time datetime="<%= resolvedLatestScan.completedAt %>"><%= formatScanTime(resolvedLatestScan.completedAt) %></time></span>
+                  <% } %>
+                </div>
+
+                <% if (resolvedLatestScan.errorMessage) { %>
+                  <div class="alert alert-danger scan-status__error" role="alert" data-scan-error>
+                    <span class="alert-icon" aria-hidden="true">!</span>
+                    <span class="alert-text"><%= resolvedLatestScan.errorMessage %></span>
+                  </div>
+                <% } %>
+              <% } %>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- Production Timeline / Provenance Steps Section -->
     <section class="card form-card mb-4 paper-panel" id="timeline">
       <div class="card-header">
-        <h2 class="card-title">2. Nhật ký Chế tác Minh bạch (Provenance Steps)</h2>
+        <h2 class="card-title">3. Nhật ký Chế tác Minh bạch (Provenance Steps)</h2>
         <p class="card-subtitle">
           Ghi nhận từng công đoạn chế tác tác phẩm từ xưởng. Dữ liệu này tự động xuất hiện trên trang Căn cước tác phẩm và mã QR.
         </p>
@@ -406,7 +818,7 @@
         <div>
           <h3 class="danger-title">Xóa tác phẩm này</h3>
           <p class="danger-desc">
-            Hành động này sẽ xóa vĩnh viễn tác phẩm, toàn bộ ảnh chi tiết và các bước trong nhật ký chế tác. Không thể hoàn tác.
+            Hành động này sẽ xóa vĩnh viễn tác phẩm, toàn bộ ảnh chi tiết, mô hình 3D, các lượt dựng 3D và các bước trong nhật ký chế tác. Không thể hoàn tác.
           </p>
         </div>
         <form
@@ -422,5 +834,12 @@
     </div>
   </div>
 </main>
+
+<script src="/js/scan-photos.js" defer></script>
+<script src="/js/scan-status.js" defer></script>
+
+<% if (product.model_path) { %>
+  <script type="module" src="/vendor/model-viewer/model-viewer.min.js"></script>
+<% } %>
 
 <%- include('../../partials/footer') %>
