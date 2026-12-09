@@ -25,7 +25,8 @@ function createHelmet() {
           'https://*.basemaps.cartocdn.com',
           'https://unpkg.com'
         ],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", 'blob:'],
+        mediaSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],

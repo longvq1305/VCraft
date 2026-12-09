@@ -4,6 +4,8 @@ const artisanController = require('../controllers/artisanController');
 const { requireAuth, requireRole, requireApprovedArtisan } = require('../middleware/auth');
 const { validateCsrf } = require('../middleware/csrf');
 const imageService = require('../services/imageService');
+const modelService = require('../services/modelService');
+const scanService = require('../services/scanService');
 
 // Require authentication for all artisan routes
 router.use(requireAuth);
@@ -68,6 +70,27 @@ router.delete(
   requireApprovedArtisan,
   artisanController.deleteImage
 );
+
+router.put(
+  '/products/:id(\\d+)/model',
+  requireApprovedArtisan,
+  modelService.uploadProductModel,
+  validateCsrf,
+  artisanController.uploadModel
+);
+
+router.delete('/products/:id(\\d+)/model', requireApprovedArtisan, artisanController.deleteModel);
+
+// Dựng 3D từ ảnh: tải multipart (CSRF kiểm sau Multer), hủy, và trạng thái job mới nhất.
+router.post(
+  '/products/:id(\\d+)/scans/photos',
+  requireApprovedArtisan,
+  scanService.uploadScanPhotos,
+  validateCsrf,
+  artisanController.createPhotoScan
+);
+router.post('/products/:id(\\d+)/scans/:scanId(\\d+)/cancel', requireApprovedArtisan, artisanController.cancelScan);
+router.get('/products/:id(\\d+)/scans/latest.json', requireApprovedArtisan, artisanController.latestScanJson);
 
 router.delete('/products/:id(\\d+)', requireApprovedArtisan, artisanController.deleteProduct);
 

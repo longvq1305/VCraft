@@ -49,35 +49,72 @@
     // Thumbnail switcher on product pages with silky crossfade
     const mainProductImg = document.getElementById('main-product-image');
     const thumbButtons = document.querySelectorAll('.thumb-btn');
+    const modelWrap = document.getElementById('product-model-wrap');
+    const view3dBtn = document.getElementById('view-3d-btn');
     let thumbFadeTimer = null;
+    let pendingThumbSrc = null;
+
+    /**
+     * Đổi ảnh chính ngay (bỏ hiệu ứng đang chờ) và báo cho kính lúp đồng bộ.
+     * @param {string} src
+     */
+    function applyProductImage(src) {
+      if (thumbFadeTimer) {
+        window.clearTimeout(thumbFadeTimer);
+        thumbFadeTimer = null;
+      }
+      pendingThumbSrc = null;
+      if (mainProductImg.getAttribute('src') !== src) {
+        mainProductImg.src = src;
+        mainProductImg.dispatchEvent(new CustomEvent('vcraft:product-image-changed', {
+          bubbles: true,
+          detail: { src: src }
+        }));
+      }
+      window.requestAnimationFrame(function() {
+        mainProductImg.classList.remove('is-switching');
+      });
+    }
 
     if (mainProductImg && thumbButtons.length > 0) {
       thumbButtons.forEach(function(btn) {
         btn.addEventListener('click', function() {
           const targetSrc = this.getAttribute('data-img-src');
           if (targetSrc) {
+            mainProductImg.hidden = false;
+            if (modelWrap) {
+              modelWrap.hidden = true;
+            }
+            if (view3dBtn) {
+              view3dBtn.setAttribute('aria-pressed', 'false');
+            }
             thumbButtons.forEach(function(b) { b.classList.remove('active'); });
             this.classList.add('active');
 
-            if (mainProductImg.getAttribute('src') !== targetSrc) {
-              if (thumbFadeTimer) {
-                window.clearTimeout(thumbFadeTimer);
-              }
-              mainProductImg.classList.add('is-switching');
-              thumbFadeTimer = window.setTimeout(function() {
-                mainProductImg.src = targetSrc;
-                mainProductImg.dispatchEvent(new CustomEvent('vcraft:product-image-changed', {
-                  bubbles: true,
-                  detail: { src: targetSrc }
-                }));
-                window.requestAnimationFrame(function() {
-                  mainProductImg.classList.remove('is-switching');
-                });
-              }, 130);
+            if (mainProductImg.getAttribute('src') === targetSrc) {
+              applyProductImage(targetSrc);
+              return;
             }
+            if (thumbFadeTimer) {
+              window.clearTimeout(thumbFadeTimer);
+            }
+            pendingThumbSrc = targetSrc;
+            mainProductImg.classList.add('is-switching');
+            thumbFadeTimer = window.setTimeout(function() {
+              applyProductImage(targetSrc);
+            }, 130);
           }
         });
       });
+
+      // Chuyển sang 3D giữa lúc ảnh đang crossfade: áp ảnh đích ngay để nút ảnh active khớp khi quay lại.
+      if (view3dBtn) {
+        view3dBtn.addEventListener('click', function() {
+          if (pendingThumbSrc) {
+            applyProductImage(pendingThumbSrc);
+          }
+        });
+      }
     }
 
     // Demo account autofill
