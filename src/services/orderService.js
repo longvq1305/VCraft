@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const { ValidationError, ForbiddenError, NotFoundError, ConflictError } = require('../errors/AppError');
+const { isValidVietnamesePhone } = require('../utils/validators');
 
 /** Mã chống gửi trùng sinh bằng crypto.randomUUID() khi hiển thị form đặt mua. */
 const REQUEST_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -47,9 +48,10 @@ class OrderService {
     if (Number.isNaN(id)) throw new ValidationError('Sản phẩm không hợp lệ.');
     if (Number.isNaN(units)) throw new ValidationError('Số lượng phải là số nguyên dương.');
     if (!name || !address) throw new ValidationError('Vui lòng nhập tên người nhận và địa chỉ giao hàng.');
-    if (!/^(0|\+84)\d{9,10}$/.test(phoneNumber)) {
+    if (!isValidVietnamesePhone(phoneNumber)) {
       throw new ValidationError('Vui lòng nhập số điện thoại Việt Nam hợp lệ.');
     }
+    const normalizedPhone = phoneNumber.replace(/[\s.-]/g, '');
     if (!REQUEST_TOKEN_PATTERN.test(token)) {
       throw new ValidationError('Phiên đặt mua không hợp lệ. Vui lòng tải lại trang sản phẩm và thử lại.');
     }
@@ -87,7 +89,7 @@ class OrderService {
         unit_price: product.price,
         total_amount: product.price * units,
         recipient_name: name,
-        phone: phoneNumber,
+        phone: normalizedPhone,
         shipping_address: address,
         note: text(note) || null,
         request_token: token

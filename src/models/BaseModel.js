@@ -94,13 +94,32 @@ class BaseModel {
    */
   static buildPagination(page, perPage, total) {
     const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const current = Math.min(totalPages, Math.max(1, Number.parseInt(page, 10) || 1));
     return {
-      page,
+      page: current,
       perPage,
       total,
       totalPages,
-      hasPrev: page > 1,
-      hasNext: page < totalPages
+      hasPrev: current > 1,
+      hasNext: current < totalPages
+    };
+  }
+
+  /**
+   * Chuẩn hóa và giới hạn trang vào khoảng [1, totalPages] dựa trên tổng số bản ghi.
+   * @param {*} page
+   * @param {*} perPage
+   * @param {number} total
+   * @returns {{ page: number, perPage: number, offset: number, pagination: Pagination }}
+   */
+  static resolvePagination(page, perPage = DEFAULT_PER_PAGE, total = 0) {
+    const normalized = BaseModel.normalizePage(page, perPage);
+    const pagination = BaseModel.buildPagination(normalized.page, normalized.perPage, total);
+    return {
+      page: pagination.page,
+      perPage: pagination.perPage,
+      offset: (pagination.page - 1) * pagination.perPage,
+      pagination
     };
   }
 
@@ -166,10 +185,10 @@ class BaseModel {
    * @returns {{ items: Object[], pagination: Pagination }}
    */
   paginate({ where = {}, orderBy, page, perPage } = {}) {
-    const p = BaseModel.normalizePage(page, perPage);
     const total = this.countBy(where);
-    const items = this.findAllBy(where, { orderBy, limit: p.perPage, offset: p.offset });
-    return { items, pagination: BaseModel.buildPagination(p.page, p.perPage, total) };
+    const { perPage: size, offset, pagination } = BaseModel.resolvePagination(page, perPage, total);
+    const items = this.findAllBy(where, { orderBy, limit: size, offset });
+    return { items, pagination };
   }
 
   /**
@@ -179,10 +198,10 @@ class BaseModel {
    * @returns {{ items: Object[], pagination: Pagination }}
    */
   paginateQuery({ selectSql, countSql, params = [], page, perPage }) {
-    const p = BaseModel.normalizePage(page, perPage);
     const total = this.db.get(countSql, params).count;
-    const items = this.db.all(`${selectSql} LIMIT ? OFFSET ?`, [...params, p.perPage, p.offset]);
-    return { items, pagination: BaseModel.buildPagination(p.page, p.perPage, total) };
+    const { perPage: size, offset, pagination } = BaseModel.resolvePagination(page, perPage, total);
+    const items = this.db.all(`${selectSql} LIMIT ? OFFSET ?`, [...params, size, offset]);
+    return { items, pagination };
   }
 
   /**

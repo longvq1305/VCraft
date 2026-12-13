@@ -75,7 +75,10 @@ function errorHandler(err, req, res, next) {
   ensureViewLocals(req, res);
   res.status(status);
 
-  const message = err.message || 'Đã có lỗi hệ thống xảy ra. Vui lòng thử lại sau.';
+  const isProdServerErr = status >= 500 && process.env.NODE_ENV === 'production';
+  const message = isProdServerErr
+    ? 'Đã có lỗi hệ thống xảy ra. Vui lòng thử lại sau.'
+    : (err.message || 'Đã có lỗi hệ thống xảy ra. Vui lòng thử lại sau.');
 
   if (wantsJsonResponse(req)) {
     return res.json({ ok: false, error: message, status });
@@ -105,6 +108,13 @@ function errorHandler(err, req, res, next) {
   if (status === 409) {
     return res.render('errors/409', {
       title: 'Xung đột dữ liệu - 409',
+      message
+    });
+  }
+
+  if (status === 429) {
+    return res.render('errors/429', {
+      title: 'Quá nhiều yêu cầu - 429',
       message
     });
   }

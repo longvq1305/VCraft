@@ -6,6 +6,19 @@ const imageService = require('../services/imageService');
 const { ValidationError } = require('../errors/AppError');
 const { isValidEmail, isValidVietnamesePhone, parseCoordinateInRange } = require('../utils/validators');
 
+function isSafeCoverImageUrl(rawUrl) {
+  if (rawUrl === undefined || rawUrl === null) return true;
+  const trimmed = String(rawUrl).trim();
+  if (!trimmed) return true;
+  if (/^\/(?!\/|\\)\S*$/.test(trimmed)) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch (_) {
+    return false;
+  }
+}
+
 const adminController = {
   /**
    * GET /admin — thống kê, danh sách nghệ nhân theo trạng thái và hoạt động gần đây có phân trang.
@@ -14,11 +27,21 @@ const adminController = {
     try {
       const stats = dashboardService.getStats();
 
-      const pendingPageInfo = BaseModel.normalizePage(req.query.pendingPage, 10);
-      const approvedPageInfo = BaseModel.normalizePage(req.query.approvedPage, 10);
-      const suspendedPageInfo = BaseModel.normalizePage(req.query.suspendedPage, 10);
-      const quotesPageInfo = BaseModel.normalizePage(req.query.quotesPage, 10);
-      const productsPageInfo = BaseModel.normalizePage(req.query.productsPage, 10);
+      const pendingPageInfo = BaseModel.resolvePagination(
+        req.query.pendingPage, 10, User.countArtisans({ status: 'pending' })
+      );
+      const approvedPageInfo = BaseModel.resolvePagination(
+        req.query.approvedPage, 10, User.countArtisans({ status: 'approved' })
+      );
+      const suspendedPageInfo = BaseModel.resolvePagination(
+        req.query.suspendedPage, 10, User.countArtisans({ status: 'suspended' })
+      );
+      const quotesPageInfo = BaseModel.resolvePagination(
+        req.query.quotesPage, 10, dashboardService.countQuotes()
+      );
+      const productsPageInfo = BaseModel.resolvePagination(
+        req.query.productsPage, 10, dashboardService.countProducts()
+      );
 
       const pendingArtisans = User.listArtisans({
         status: 'pending',
@@ -38,21 +61,11 @@ const adminController = {
       const recentProducts = dashboardService.getRecentProducts(productsPageInfo.perPage, productsPageInfo.offset);
       const recentQuotes = dashboardService.getRecentQuotes(quotesPageInfo.perPage, quotesPageInfo.offset);
 
-      const pendingPagination = BaseModel.buildPagination(
-        pendingPageInfo.page, pendingPageInfo.perPage, User.countArtisans({ status: 'pending' })
-      );
-      const approvedPagination = BaseModel.buildPagination(
-        approvedPageInfo.page, approvedPageInfo.perPage, User.countArtisans({ status: 'approved' })
-      );
-      const suspendedPagination = BaseModel.buildPagination(
-        suspendedPageInfo.page, suspendedPageInfo.perPage, User.countArtisans({ status: 'suspended' })
-      );
-      const quotesPagination = BaseModel.buildPagination(
-        quotesPageInfo.page, quotesPageInfo.perPage, dashboardService.countQuotes()
-      );
-      const productsPagination = BaseModel.buildPagination(
-        productsPageInfo.page, productsPageInfo.perPage, dashboardService.countProducts()
-      );
+      const pendingPagination = pendingPageInfo.pagination;
+      const approvedPagination = approvedPageInfo.pagination;
+      const suspendedPagination = suspendedPageInfo.pagination;
+      const quotesPagination = quotesPageInfo.pagination;
+      const productsPagination = productsPageInfo.pagination;
 
       res.render('admin/dashboard', {
         title: 'Bàn Làm Việc Quản Trị Viên - vCraft',
@@ -193,10 +206,9 @@ const adminController = {
 
   /** Hiển thị danh sách bản tin có phân trang cho quản trị viên. */
   getNewsList(req, res) {
-    const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, 12);
     const total = News.countAll();
+    const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, 12, total);
     const articles = News.findAllAdmin({ limit: perPage, offset });
-    const pagination = BaseModel.buildPagination(page, perPage, total);
 
     res.render('admin/news-list', {
       title: 'Quản Lý Bản Tin Làng Nghề - Quản Trị',
@@ -223,6 +235,9 @@ const adminController = {
     if (!title || !title.trim()) errors.push('Vui lòng nhập tiêu đề bản tin.');
     if (!excerpt || !excerpt.trim()) errors.push('Vui lòng nhập tóm tắt ngắn.');
     if (!body || !body.trim()) errors.push('Vui lòng nhập nội dung bản tin.');
+    if (!isSafeCoverImageUrl(coverImage)) {
+      errors.push('Đường dẫn ảnh bìa không hợp lệ (chỉ chấp nhận URL http/https hoặc đường dẫn nội bộ /...).');
+    }
 
     if (errors.length > 0) {
       return res.status(400).render('admin/news-form', {
@@ -289,6 +304,9 @@ const adminController = {
     if (!title || !title.trim()) errors.push('Vui lòng nhập tiêu đề bản tin.');
     if (!excerpt || !excerpt.trim()) errors.push('Vui lòng nhập tóm tắt ngắn.');
     if (!body || !body.trim()) errors.push('Vui lòng nhập nội dung bản tin.');
+    if (!isSafeCoverImageUrl(coverImage)) {
+      errors.push('Đường dẫn ảnh bìa không hợp lệ (chỉ chấp nhận URL http/https hoặc đường dẫn nội bộ /...).');
+    }
 
     if (errors.length > 0) {
       return res.status(400).render('admin/news-form', {

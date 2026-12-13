@@ -30,8 +30,8 @@ const apiController = {
       const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
       const sort = typeof req.query.sort === 'string' && req.query.sort.trim() ? req.query.sort.trim() : 'newest';
 
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
       const totalCount = Product.countPublished({ category, workshopSlug: workshop, q });
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, req.query.limit || 12, totalCount);
       const items = Product.findPublished({
         category,
         workshopSlug: workshop,
@@ -40,7 +40,6 @@ const apiController = {
         limit: perPage,
         offset
       });
-      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
 
       return sendSuccess(res, {
         data: items,
@@ -62,15 +61,14 @@ const apiController = {
       const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
       const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
       const totalCount = Artisan.countApproved({ category, q });
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, req.query.limit || 12, totalCount);
       const items = Artisan.findAllApproved({
         category,
         q,
         limit: perPage,
         offset
       });
-      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
 
       return sendSuccess(res, {
         data: items,
@@ -224,16 +222,22 @@ const apiController = {
       }
 
       let imagePath = null;
-      if (req.file) {
-        imagePath = await imageService.processAndSaveImage(req.file.buffer);
-      }
+      let step;
+      try {
+        if (req.file) {
+          imagePath = await imageService.processAndSaveImage(req.file.buffer);
+        }
 
-      const step = Product.addStep(productId, userId, {
-        title: title.trim(),
-        description: description ? description.trim() : '',
-        occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : new Date().toISOString(),
-        image_path: imagePath
-      });
+        step = Product.addStep(productId, userId, {
+          title: title.trim(),
+          description: description ? description.trim() : '',
+          occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : new Date().toISOString(),
+          image_path: imagePath
+        });
+      } catch (uploadOrDbErr) {
+        if (imagePath) imageService.safeDeleteUpload(imagePath);
+        throw uploadOrDbErr;
+      }
 
       return sendSuccess(res, {
         data: { ...step, formattedDate: formatDate(step.occurred_at) },
@@ -270,16 +274,22 @@ const apiController = {
       }
 
       let newImagePath;
-      if (req.file) {
-        newImagePath = await imageService.processAndSaveImage(req.file.buffer);
-      }
+      let updatedStep;
+      try {
+        if (req.file) {
+          newImagePath = await imageService.processAndSaveImage(req.file.buffer);
+        }
 
-      const updatedStep = Product.updateStep(stepId, productId, userId, {
-        title: title.trim(),
-        description: description !== undefined ? description.trim() : existingStep.description,
-        occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
-        image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
-      });
+        updatedStep = Product.updateStep(stepId, productId, userId, {
+          title: title.trim(),
+          description: description !== undefined ? description.trim() : existingStep.description,
+          occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
+          image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
+        });
+      } catch (uploadOrDbErr) {
+        if (newImagePath) imageService.safeDeleteUpload(newImagePath);
+        throw uploadOrDbErr;
+      }
 
       if (newImagePath && existingStep.image_path && existingStep.image_path !== newImagePath) {
         imageService.safeDeleteUpload(existingStep.image_path);

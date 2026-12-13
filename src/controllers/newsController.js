@@ -6,10 +6,9 @@ const newsController = {
   /** Hiển thị danh sách bản tin đã xuất bản có phân trang. */
   getIndex(req, res) {
     try {
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 9);
       const total = News.countPublished();
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, req.query.limit || 9, total);
       const articles = News.findPublished({ limit: perPage, offset });
-      const pagination = BaseModel.buildPagination(page, perPage, total);
 
       res.render('news/index', {
         title: 'Bản Tin & Văn Hóa Làng Nghề - vCraft',
