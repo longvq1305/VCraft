@@ -147,25 +147,23 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Tranh dân gian, Giấy dó',
       phone: '0913456104',
       coverImage: '/images/heritage/villages/dong-ho-painting.webp',
-      galleryImages: ['/images/heritage/villages/hang-trong-painting.webp', '/images/heritage/rattan-display.webp'],
+      galleryImages: ['/images/heritage/villages/dong-ho-painting.webp'],
       certificateImage: '/images/heritage/villages/dong-ho-painting.webp'
     },
     products: [
       {
         slug: 'tranh-dam-cuoi-chuot-dong-ho-giay-diep',
-        name: 'Tranh Dân Gian Đám Cưới Chuột In Mộc Bản Giấy Điệp',
+        name: 'Tranh Dân Gian Đàn Lợn Âm Dương In Mộc Bản Giấy Điệp',
         category: 'Tranh dân gian',
-        description: 'Bản in thủ công 5 ván khắc gỗ thị cổ trên giấy dó quét vỏ sò điệp lấp lánh, màu sắc tự nhiên bền bỉ hàng trăm năm, kèm khung gỗ hương trang trọng.',
+        description: 'Bản in thủ công từ ván khắc gỗ thị cổ trên giấy dó quét vỏ sò điệp lấp lánh, màu sắc tự nhiên bền bỉ hàng trăm năm với hình tượng đàn lợn âm dương sung túc, hoa sen và gà trống.',
         price: 880000,
         inventory: 18,
         heroImage: '/images/heritage/villages/dong-ho-painting.webp',
-        images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Trưng bày tranh dân gian Đông Hồ' }
-        ],
+        images: [],
         steps: [
-          { title: 'Quét hồ điệp lên giấy dó truyền thống', description: 'Nghiền vỏ sò điệp trộn hồ nếp, dùng chổi lá thông quét đều tạo ánh xà cừ tự nhiên.', occurredAt: '2024-02-15T08:30:00.000Z', imagePath: '/images/heritage/incense-workshop.webp' },
-          { title: 'Pha chế màu tự nhiên từ thảo mộc và khoáng chất', description: 'Chuẩn bị màu vàng hoa hòe, đỏ sỏi son, xanh lá chàm và đen than lá tre.', occurredAt: '2024-02-17T10:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
-          { title: 'In từng bản khắc màu và ván nét đen cuối cùng', description: 'Úp giấy lên từng ván gỗ thị, dùng xơ mướp xoa đều tay để màu thấm sắc nét.', occurredAt: '2024-02-19T14:30:00.000Z', imagePath: '/images/heritage/rattan-display.webp' }
+          { title: 'Quét hồ điệp lên giấy dó truyền thống', description: 'Nghiền vỏ sò điệp trộn hồ nếp, dùng chổi lá thông quét đều tạo ánh xà cừ tự nhiên.', occurredAt: '2024-02-15T08:30:00.000Z', imagePath: '/images/heritage/villages/dong-ho-painting.webp' },
+          { title: 'Pha chế màu tự nhiên từ thảo mộc và khoáng chất', description: 'Chuẩn bị màu vàng hoa hòe, đỏ sỏi son, xanh lá chàm và đen than lá tre.', occurredAt: '2024-02-17T10:00:00.000Z', imagePath: '/images/heritage/villages/dong-ho-painting.webp' },
+          { title: 'In từng bản khắc màu và ván nét đen cuối cùng', description: 'Úp giấy lên từng ván gỗ thị, dùng xơ mướp xoa đều tay để màu thấm sắc nét.', occurredAt: '2024-02-19T14:30:00.000Z', imagePath: '/images/heritage/villages/dong-ho-painting.webp' }
         ]
       }
     ]
@@ -187,7 +185,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Tranh dân gian, Mỹ nghệ',
       phone: '0913456105',
       coverImage: '/images/heritage/villages/hang-trong-painting.webp',
-      galleryImages: ['/images/heritage/villages/dong-ho-painting.webp', '/images/heritage/rattan-display.webp'],
+      galleryImages: ['/images/heritage/villages/hang-trong-painting.webp'],
       certificateImage: '/images/heritage/villages/hang-trong-painting.webp'
     },
     products: [
@@ -199,13 +197,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 2200000,
         inventory: 5,
         heroImage: '/images/heritage/villages/hang-trong-painting.webp',
-        images: [
-          { path: '/images/heritage/textile-shop.webp', alt: 'Không gian trưng bày tranh Hàng Trống' }
-        ],
+        images: [],
         steps: [
-          { title: 'In bản nét mực tàu trên giấy dó bồi', description: 'In ván khắc gỗ mực tàu sắc nét trên giấy dó xuyến chỉ dẻo dai.', occurredAt: '2024-02-12T09:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
-          { title: 'Tô vờn màu thủ công bằng bút lông', description: 'Nghệ nhân dùng hai ngòi bút chấm màu và nước vờn sắc đậm nhạt uyển chuyển.', occurredAt: '2024-02-16T14:00:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
-          { title: 'Bồi biểu lụa và gắn trục gỗ', description: 'Bồi hồ nếp lên nền lụa cổ, ép phẳng và lắp trục treo truyền thống.', occurredAt: '2024-02-20T16:00:00.000Z', imagePath: '/images/heritage/textile-shop.webp' }
+          { title: 'In bản nét mực tàu trên giấy dó bồi', description: 'In ván khắc gỗ mực tàu sắc nét trên giấy dó xuyến chỉ dẻo dai.', occurredAt: '2024-02-12T09:00:00.000Z', imagePath: '/images/heritage/villages/hang-trong-painting.webp' },
+          { title: 'Tô vờn màu thủ công bằng bút lông', description: 'Nghệ nhân dùng hai ngòi bút chấm màu và nước vờn sắc đậm nhạt uyển chuyển.', occurredAt: '2024-02-16T14:00:00.000Z', imagePath: '/images/heritage/villages/hang-trong-painting.webp' },
+          { title: 'Bồi biểu lụa và gắn trục gỗ', description: 'Bồi hồ nếp lên nền lụa cổ, ép phẳng và lắp trục treo truyền thống.', occurredAt: '2024-02-20T16:00:00.000Z', imagePath: '/images/heritage/villages/hang-trong-painting.webp' }
         ]
       }
     ]
@@ -227,7 +223,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Sơn mài, Mỹ nghệ',
       phone: '0913456106',
       coverImage: '/images/heritage/villages/ha-thai-lacquer.webp',
-      galleryImages: ['/images/heritage/lacquerware.webp', '/images/heritage/rattan-display.webp'],
+      galleryImages: ['/images/heritage/lacquerware.webp'],
       certificateImage: '/images/heritage/villages/ha-thai-lacquer.webp'
     },
     products: [
@@ -240,12 +236,12 @@ const VIETNAM_CRAFT_VILLAGES = [
         inventory: 7,
         heroImage: '/images/heritage/villages/ha-thai-lacquer.webp',
         images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Chi tiết khảm vỏ trứng sơn mài Hạ Thái' }
+          { path: '/images/heritage/lacquerware.webp', alt: 'Sơn mài truyền thống Hạ Thái' }
         ],
         steps: [
           { title: 'Bó vải màn và hom vóc sơn ta', description: 'Phủ đất phù sa trộn sơn sống và bó vải màn giúp cốt gỗ bền chắc trăm năm.', occurredAt: '2024-02-05T08:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
-          { title: 'Gắn vỏ trứng và dát vàng quỳ', description: 'Tỉ mỉ ghép từng mảnh vỏ trứng theo họa tiết sen rồi phủ sơn cánh gián.', occurredAt: '2024-02-14T10:30:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
-          { title: 'Mài nước đá mịn và đánh bóng thủ công', description: 'Mài dưới dòng nước sạch để lộ sắc trứng trắng ngà và ánh vàng sâu thẳm.', occurredAt: '2024-02-22T15:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
+          { title: 'Gắn vỏ trứng và dát vàng quỳ', description: 'Tỉ mỉ ghép từng mảnh vỏ trứng theo họa tiết sen rồi phủ sơn cánh gián.', occurredAt: '2024-02-14T10:30:00.000Z', imagePath: '/images/heritage/villages/ha-thai-lacquer.webp' },
+          { title: 'Mài nước đá mịn và đánh bóng thủ công', description: 'Mài dưới dòng nước sạch để lộ sắc trứng trắng ngà và ánh vàng sâu thẳm.', occurredAt: '2024-02-22T15:00:00.000Z', imagePath: '/images/heritage/villages/ha-thai-lacquer.webp' }
         ]
       }
     ]
@@ -267,7 +263,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Nón lá, Mây tre đan',
       phone: '0913456107',
       coverImage: '/images/heritage/villages/lang-chuong-conical-hat.webp',
-      galleryImages: ['/images/heritage/bamboo-weaving.webp', '/images/heritage/basket-artisan.webp'],
+      galleryImages: ['/images/heritage/villages/tay-ho-poem-hat.webp'],
       certificateImage: '/images/heritage/villages/lang-chuong-conical-hat.webp'
     },
     products: [
@@ -279,13 +275,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 320000,
         inventory: 35,
         heroImage: '/images/heritage/villages/lang-chuong-conical-hat.webp',
-        images: [
-          { path: '/images/heritage/bamboo-weaving.webp', alt: 'Chằm nón lá thủ công tại làng Chuông' }
-        ],
+        images: [],
         steps: [
-          { title: 'Vò cát, phơi sương và là phẳng lá cọ', description: 'Lá cọ non được rẽ từng tàu, phơi nắng dịu và là phẳng bằng gang nóng.', occurredAt: '2024-02-10T07:30:00.000Z', imagePath: '/images/heritage/basket-artisan.webp' },
-          { title: 'Vót khung 16 vành tre cật', description: 'Tre già được chẻ, vót tròn mảnh và uốn thành 16 vòng tròn đồng tâm trên khuôn nón.', occurredAt: '2024-02-12T09:00:00.000Z', imagePath: '/images/heritage/bamboo-weaving.webp' },
-          { title: 'Chằm nón thủ công và nức vành', description: 'Lợp 2 lớp lá xen mo tre, khâu đều tay từng mũi kim và quét dầu bóng chống thấm.', occurredAt: '2024-02-15T14:00:00.000Z', imagePath: '/images/heritage/rattan-master.webp' }
+          { title: 'Vò cát, phơi sương và là phẳng lá cọ', description: 'Lá cọ non được rẽ từng tàu, phơi nắng dịu và là phẳng bằng gang nóng.', occurredAt: '2024-02-10T07:30:00.000Z', imagePath: '/images/heritage/villages/lang-chuong-conical-hat.webp' },
+          { title: 'Vót khung 16 vành tre cật', description: 'Tre già được chẻ, vót tròn mảnh và uốn thành 16 vòng tròn đồng tâm trên khuôn nón.', occurredAt: '2024-02-12T09:00:00.000Z', imagePath: '/images/heritage/villages/lang-chuong-conical-hat.webp' },
+          { title: 'Chằm nón thủ công và nức vành', description: 'Lợp 2 lớp lá xen mo tre, khâu đều tay từng mũi kim và quét dầu bóng chống thấm.', occurredAt: '2024-02-15T14:00:00.000Z', imagePath: '/images/heritage/villages/lang-chuong-conical-hat.webp' }
         ]
       }
     ]
@@ -347,9 +341,9 @@ const VIETNAM_CRAFT_VILLAGES = [
       visitingHours: '08:00 - 17:30 (Hằng ngày)',
       categories: 'Lụa tơ tằm, Dệt thủ công',
       phone: '0913456109',
-      coverImage: '/images/heritage/villages/nha-xa-silk.webp',
-      galleryImages: ['/images/heritage/silk-yarn.webp', '/images/heritage/loom-detail.webp'],
-      certificateImage: '/images/heritage/villages/nha-xa-silk.webp'
+      coverImage: '/images/heritage/silk-yarn.webp',
+      galleryImages: ['/images/heritage/loom-artisan.webp', '/images/heritage/loom-detail.webp'],
+      certificateImage: '/images/heritage/textile-shop.webp'
     },
     products: [
       {
@@ -359,7 +353,7 @@ const VIETNAM_CRAFT_VILLAGES = [
         description: 'Vải lụa 100% tơ tằm nguyên chất dệt mật độ cao, bề mặt mịn bóng tự nhiên, nhuộm màu thảo mộc từ lá bàng và củ nâu dịu mắt, khổ 90cm x 3,2m.',
         price: 1650000,
         inventory: 14,
-        heroImage: '/images/heritage/villages/nha-xa-silk.webp',
+        heroImage: '/images/heritage/silk-yarn.webp',
         images: [
           { path: '/images/heritage/loom-detail.webp', alt: 'Sợi tơ tằm trên khung dệt Nha Xá' }
         ],
@@ -388,7 +382,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Dệt chiếu cói, Dệt thủ công',
       phone: '0913456110',
       coverImage: '/images/heritage/hoi-mat-weaving.webp',
-      galleryImages: ['/images/heritage/loom-detail.webp', '/images/heritage/rattan-wall.webp'],
+      galleryImages: ['/images/heritage/loom-detail.webp'],
       certificateImage: '/images/heritage/hoi-mat-weaving.webp'
     },
     products: [
@@ -400,13 +394,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 780000,
         inventory: 22,
         heroImage: '/images/heritage/hoi-mat-weaving.webp',
-        images: [
-          { path: '/images/heritage/loom-detail.webp', alt: 'Khung dệt chiếu cói truyền thống làng Hới' }
-        ],
+        images: [],
         steps: [
           { title: 'Chẻ cói, phơi nắng và phân loại sợi', description: 'Chọn sợi cói thon dài, trắng đều, phơi đủ nắng để sợi dai và thơm.', occurredAt: '2024-02-09T08:00:00.000Z', imagePath: '/images/heritage/hoi-mat-weaving.webp' },
           { title: 'Dệt chiếu thủ công trên khung gỗ', description: 'Hai nghệ nhân phối hợp nhịp nhàng luồn từng sợi cói và dập go chắc tay.', occurredAt: '2024-02-13T10:00:00.000Z', imagePath: '/images/heritage/loom-detail.webp' },
-          { title: 'Khâu viền và in hoa văn thủ công', description: 'Gấp mép biên chắc chắn rồi in hoa văn truyền thống bằng khuôn gỗ và màu tự nhiên.', occurredAt: '2024-02-16T14:30:00.000Z', imagePath: '/images/heritage/rattan-wall.webp' }
+          { title: 'Khâu viền và in hoa văn thủ công', description: 'Gấp mép biên chắc chắn rồi in hoa văn truyền thống bằng khuôn gỗ và màu tự nhiên.', occurredAt: '2024-02-16T14:30:00.000Z', imagePath: '/images/heritage/hoi-mat-weaving.webp' }
         ]
       }
     ]
@@ -427,22 +419,20 @@ const VIETNAM_CRAFT_VILLAGES = [
       visitingHours: '08:00 - 17:30 (Hằng ngày)',
       categories: 'Đúc đồng, Mỹ nghệ',
       phone: '0913456111',
-      coverImage: '/images/heritage/villages/phuong-duc-bronze.webp',
-      galleryImages: ['/images/heritage/pottery-kiln.webp', '/images/heritage/lacquerware.webp'],
-      certificateImage: '/images/heritage/villages/phuong-duc-bronze.webp'
+      coverImage: '/images/heritage/villages/dai-bai-bronze.webp',
+      galleryImages: ['/images/heritage/villages/phuong-duc-bronze.webp', '/images/heritage/pottery-kiln.webp'],
+      certificateImage: '/images/heritage/villages/dai-bai-bronze.webp'
     },
     products: [
       {
         slug: 'bo-dinh-dong-do-cham-song-long-dai-bai',
-        name: 'Bộ Đỉnh Đồng Đỏ Chạm Song Long Chầu Nguyệt Đại Bái',
+        name: 'Bộ Đỉnh Đồng Đỏ Chạm Khắc Cổ Truyền Đại Bái',
         category: 'Đúc đồng',
-        description: 'Đúc thủ công nguyên khối từ đồng đỏ thanh khiết, chạm khắc hoa văn rồng phượng sắc nét, làm màu giả cổ trầm mặc sang trọng cho không gian thờ tự.',
+        description: 'Đúc thủ công nguyên khối từ đồng đỏ thanh khiết kèm đôi chân nến chạm khắc sắc nét, làm màu giả cổ trầm mặc sang trọng cho không gian thờ tự.',
         price: 8500000,
         inventory: 4,
-        heroImage: '/images/heritage/villages/phuong-duc-bronze.webp',
-        images: [
-          { path: '/images/heritage/lacquerware.webp', alt: 'Chi tiết chạm khắc đồng mỹ nghệ Đại Bái' }
-        ],
+        heroImage: '/images/heritage/villages/dai-bai-bronze.webp',
+        images: [],
         steps: [
           { title: 'Tạo mẫu đất sét và đắp khuôn trấu', description: 'Nặn mẫu đỉnh đồng chuẩn tỷ lệ, đắp khuôn bằng đất sét trộn trấu và giấy dó.', occurredAt: '2024-01-20T08:00:00.000Z', imagePath: '/images/heritage/pottery-hands.webp' },
           { title: 'Nấu chảy đồng đỏ ở 1200°C và rót khuôn', description: 'Nấu đồng nguyên chất trong nồi nung, rót đều tay vào khuôn nung nóng.', occurredAt: '2024-01-28T10:00:00.000Z', imagePath: '/images/heritage/pottery-kiln.webp' },
@@ -468,25 +458,23 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Kim hoàn, Mỹ nghệ',
       phone: '0913456112',
       coverImage: '/images/heritage/villages/dong-xam-silver.webp',
-      galleryImages: ['/images/heritage/rattan-display.webp', '/images/heritage/pottery-hands.webp'],
+      galleryImages: ['/images/heritage/villages/dong-xam-silver.webp'],
       certificateImage: '/images/heritage/villages/dong-xam-silver.webp'
     },
     products: [
       {
         slug: 'dia-bac-cham-thuc-noi-tu-linh-dong-xam',
-        name: 'Đĩa Bạc Chạm Thúc Nổi Hoa Văn Tứ Linh Đồng Xâm',
+        name: 'Đĩa Bạc Chạm Thúc Nổi Long Phụng Sum Vầy Đồng Xâm',
         category: 'Kim hoàn',
-        description: 'Đĩa trưng bày chế tác từ bạc nguyên chất, thúc nổi và chạm tỉa thủ công họa tiết Long – Lân – Quy – Phụng sắc sảo, đi kèm đế gỗ mun.',
+        description: 'Đĩa trưng bày chế tác từ bạc nguyên chất, thúc nổi và chạm tỉa thủ công họa tiết Long – Phụng sum vầy sắc sảo, đi kèm đế gỗ mun.',
         price: 4200000,
         inventory: 5,
         heroImage: '/images/heritage/villages/dong-xam-silver.webp',
-        images: [
-          { path: '/images/heritage/lacquerware.webp', alt: 'Kỹ nghệ chạm bạc Đồng Xâm' }
-        ],
+        images: [],
         steps: [
-          { title: 'Cán tấm bạc và gò dáng đĩa tròn', description: 'Nấu bạc tinh khiết, cán mỏng đều và gò tay tạo dáng đĩa cân đối.', occurredAt: '2024-02-01T08:00:00.000Z', imagePath: '/images/heritage/pottery-hands.webp' },
-          { title: 'Thúc nổi hoa văn trên bàn nhựa thông', description: 'Đặt tấm bạc lên bàn nhựa thông, dùng hàng chục mũi đục thúc tạo khối 3D.', occurredAt: '2024-02-08T11:00:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
-          { title: 'Chạm tỉa chi tiết và đánh sáng bạc', description: 'Tỉa sắc từng đường nét hoa văn rồi đánh bóng tự nhiên bằng quả bồ kết.', occurredAt: '2024-02-14T15:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
+          { title: 'Cán tấm bạc và gò dáng đĩa tròn', description: 'Nấu bạc tinh khiết, cán mỏng đều và gò tay tạo dáng đĩa cân đối.', occurredAt: '2024-02-01T08:00:00.000Z', imagePath: '/images/heritage/villages/dong-xam-silver.webp' },
+          { title: 'Thúc nổi hoa văn trên bàn nhựa thông', description: 'Đặt tấm bạc lên bàn nhựa thông, dùng hàng chục mũi đục thúc tạo khối 3D.', occurredAt: '2024-02-08T11:00:00.000Z', imagePath: '/images/heritage/villages/dong-xam-silver.webp' },
+          { title: 'Chạm tỉa chi tiết và đánh sáng bạc', description: 'Tỉa sắc từng đường nét hoa văn rồi đánh bóng tự nhiên bằng quả bồ kết.', occurredAt: '2024-02-14T15:00:00.000Z', imagePath: '/images/heritage/villages/dong-xam-silver.webp' }
         ]
       }
     ]
@@ -508,7 +496,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Khảm trai, Đồ gỗ mỹ nghệ',
       phone: '0913456113',
       coverImage: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp',
-      galleryImages: ['/images/heritage/lacquerware.webp', '/images/heritage/bamboo-craftsman.webp'],
+      galleryImages: ['/images/heritage/villages/chuon-ngo-mother-of-pearl.webp'],
       certificateImage: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp'
     },
     products: [
@@ -520,13 +508,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 3600000,
         inventory: 6,
         heroImage: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp',
-        images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Họa tiết khảm trai tinh xảo Chuôn Ngọ' }
-        ],
+        images: [],
         steps: [
-          { title: 'Tuyển vỏ ốc xà cừ và cưa lọng theo mẫu', description: 'Chọn mảnh ốc ánh ngũ sắc đẹp nhất, mài mỏng và cưa thủ công từng chi tiết nhỏ.', occurredAt: '2024-01-25T08:30:00.000Z', imagePath: '/images/heritage/bamboo-craftsman.webp' },
-          { title: 'Đục nền gỗ trắc và gắn mảnh ốc bằng sơn ta', description: 'Đục lòng gỗ chính xác theo từng mảnh ốc rồi gắn chìm bằng sơn ta nguyên chất.', occurredAt: '2024-02-03T10:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
-          { title: 'Tỉa tách nét và đánh bóng vecni cổ truyền', description: 'Dùng dao tỉa khắc gân lá, lông chim trên ốc rồi đánh bóng mịn mượt.', occurredAt: '2024-02-10T15:00:00.000Z', imagePath: '/images/heritage/rattan-display.webp' }
+          { title: 'Tuyển vỏ ốc xà cừ và cưa lọng theo mẫu', description: 'Chọn mảnh ốc ánh ngũ sắc đẹp nhất, mài mỏng và cưa thủ công từng chi tiết nhỏ.', occurredAt: '2024-01-25T08:30:00.000Z', imagePath: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp' },
+          { title: 'Đục nền gỗ trắc và gắn mảnh ốc bằng sơn ta', description: 'Đục lòng gỗ chính xác theo từng mảnh ốc rồi gắn chìm bằng sơn ta nguyên chất.', occurredAt: '2024-02-03T10:00:00.000Z', imagePath: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp' },
+          { title: 'Tỉa tách nét và đánh bóng vecni cổ truyền', description: 'Dùng dao tỉa khắc gân lá, lông chim trên ốc rồi đánh bóng mịn mượt.', occurredAt: '2024-02-10T15:00:00.000Z', imagePath: '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp' }
         ]
       }
     ]
@@ -547,26 +533,24 @@ const VIETNAM_CRAFT_VILLAGES = [
       visitingHours: '08:00 - 18:00 (Hằng ngày)',
       categories: 'Đồ gỗ mỹ nghệ, Chạm khắc',
       phone: '0913456114',
-      coverImage: '/images/heritage/bamboo-craftsman.webp',
-      galleryImages: ['/images/heritage/rattan-display.webp', '/images/heritage/lacquerware.webp'],
-      certificateImage: '/images/heritage/bamboo-craftsman.webp'
+      coverImage: '/images/heritage/villages/dong-ky-woodcraft.webp',
+      galleryImages: ['/images/heritage/villages/kim-bong-woodcraft.webp', '/images/heritage/villages/chuon-ngo-mother-of-pearl.webp'],
+      certificateImage: '/images/heritage/villages/dong-ky-woodcraft.webp'
     },
     products: [
       {
         slug: 'hop-tra-go-huong-cham-tu-quy-dong-ky',
-        name: 'Hộp Đựng Trà Gỗ Hương Đá Chạm Tứ Quý Đồng Kỵ',
+        name: 'Bức Bình Phong Gỗ Chạm Rồng Cổ Truyền Đồng Kỵ',
         category: 'Đồ gỗ mỹ nghệ',
-        description: 'Hộp trà gỗ hương đá nguyên khối ghép mộng kín khít giữ hương trà, bốn mặt chạm tay Tùng – Cúc – Trúc – Mai sắc nét và đánh sáp ong tự nhiên.',
-        price: 1950000,
-        inventory: 9,
-        heroImage: '/images/heritage/bamboo-craftsman.webp',
-        images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Chạm khắc gỗ mỹ nghệ Đồng Kỵ' }
-        ],
+        description: 'Bức bình phong gỗ quý ghép mộng cổ truyền không dùng đinh, đục chạm kênh bong họa tiết rồng mây tinh xảo và đánh sáp ong tự nhiên.',
+        price: 6950000,
+        inventory: 4,
+        heroImage: '/images/heritage/villages/dong-ky-woodcraft.webp',
+        images: [],
         steps: [
-          { title: 'Tuyển gỗ hương đá và sấy ổn định', description: 'Chọn phôi gỗ vân đẹp, không nứt dác và để khô tự nhiên trước khi gia công.', occurredAt: '2024-02-02T08:00:00.000Z', imagePath: '/images/heritage/bamboo-craftsman.webp' },
-          { title: 'Đục chạm kênh bong bộ tranh Tứ Quý', description: 'Nghệ nhân dùng bộ đục 30 mũi chạm nổi từng nhành tùng, bông cúc sống động.', occurredAt: '2024-02-09T10:30:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
-          { title: 'Ghép mộng và hoàn thiện sáp ong', description: 'Lắp ghép mộng âm dương chuẩn xác, đánh giấy ráp mịn và xoa sáp ong thơm dịu.', occurredAt: '2024-02-15T14:30:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
+          { title: 'Tuyển gỗ quý và sấy ổn định', description: 'Chọn phôi gỗ vân đẹp, không nứt dác và để khô tự nhiên trước khi gia công.', occurredAt: '2024-02-02T08:00:00.000Z', imagePath: '/images/heritage/villages/kim-bong-woodcraft.webp' },
+          { title: 'Đục chạm kênh bong họa tiết rồng mây', description: 'Nghệ nhân dùng bộ đục 30 mũi chạm nổi từng đường nét rồng mây sống động.', occurredAt: '2024-02-09T10:30:00.000Z', imagePath: '/images/heritage/villages/dong-ky-woodcraft.webp' },
+          { title: 'Ghép mộng và hoàn thiện sáp ong', description: 'Lắp ghép mộng âm dương chuẩn xác, đánh giấy ráp mịn và xoa sáp ong thơm dịu.', occurredAt: '2024-02-15T14:30:00.000Z', imagePath: '/images/heritage/villages/dong-ky-woodcraft.webp' }
         ]
       }
     ]
@@ -743,14 +727,14 @@ const VIETNAM_CRAFT_VILLAGES = [
       workshopName: 'Xưởng Đèn Lồng Thủ Công Phố Cổ Hội An',
       story: 'Nghề làm đèn lồng Hội An hơn 400 năm tuổi đã thắp sáng linh hồn di sản phố cổ mỗi đêm rằm. Khung tre già ngâm nước muối chống mối mọt uốn cong mềm mại, bọc lụa gấm tơ tằm rực rỡ sắc màu truyền thống.',
       address: 'Phường Minh An, TP. Hội An, Quảng Nam',
-      latitude: 15.8801,
-      longitude: 108.3380,
+      latitude: 15.8774,
+      longitude: 108.3280,
       isOpen: 1,
       visitingHours: '08:30 - 20:00 (Hằng ngày)',
       categories: 'Đèn lồng, Mây tre đan',
       phone: '0913456202',
       coverImage: '/images/heritage/villages/hoi-an-lantern.webp',
-      galleryImages: ['/images/heritage/rattan-wall.webp', '/images/heritage/bamboo-weaving.webp'],
+      galleryImages: ['/images/heritage/villages/hoi-an-lantern.webp'],
       certificateImage: '/images/heritage/villages/hoi-an-lantern.webp'
     },
     products: [
@@ -762,13 +746,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 450000,
         inventory: 30,
         heroImage: '/images/heritage/villages/hoi-an-lantern.webp',
-        images: [
-          { path: '/images/heritage/bamboo-weaving.webp', alt: 'Vót nan tre dựng khung đèn lồng Hội An' }
-        ],
+        images: [],
         steps: [
-          { title: 'Ngâm muối và vót nan tre già', description: 'Tre già được ngâm nước muối 10 ngày, phơi khô rồi chẻ vót nan dẻo đều.', occurredAt: '2024-02-07T08:30:00.000Z', imagePath: '/images/heritage/bamboo-weaving.webp' },
-          { title: 'Dựng khung đèn gắn vòng gỗ', description: 'Gắn 12 nan tre vào hai vòng gỗ tiện tròn, buộc dây dù định hình dáng đèn.', occurredAt: '2024-02-09T11:00:00.000Z', imagePath: '/images/heritage/rattan-master.webp' },
-          { title: 'Căng dán lụa gấm và kết tua rua', description: 'Căng đều vải lụa gấm lên từng múi đèn, cắt mép gọn và gắn chuôi tua rua.', occurredAt: '2024-02-11T15:00:00.000Z', imagePath: '/images/heritage/rattan-wall.webp' }
+          { title: 'Ngâm muối và vót nan tre già', description: 'Tre già được ngâm nước muối 10 ngày, phơi khô rồi chẻ vót nan dẻo đều.', occurredAt: '2024-02-07T08:30:00.000Z', imagePath: '/images/heritage/villages/hoi-an-lantern.webp' },
+          { title: 'Dựng khung đèn gắn vòng gỗ', description: 'Gắn 12 nan tre vào hai vòng gỗ tiện tròn, buộc dây dù định hình dáng đèn.', occurredAt: '2024-02-09T11:00:00.000Z', imagePath: '/images/heritage/villages/hoi-an-lantern.webp' },
+          { title: 'Căng dán lụa gấm và kết tua rua', description: 'Căng đều vải lụa gấm lên từng múi đèn, cắt mép gọn và gắn chuôi tua rua.', occurredAt: '2024-02-11T15:00:00.000Z', imagePath: '/images/heritage/villages/hoi-an-lantern.webp' }
         ]
       }
     ]
@@ -783,14 +765,14 @@ const VIETNAM_CRAFT_VILLAGES = [
       workshopName: 'Xưởng Mộc Mỹ Nghệ Cổ Truyền Kim Bồng',
       story: 'Làng mộc Kim Bồng hình thành từ thế kỷ XVI, từng đóng góp bàn tay tài hoa dựng nên những ngôi nhà cổ Hội An và cung điện kinh thành Huế. Xưởng chuyên điêu khắc tượng gỗ, phù điêu và đồ nội thất chạm trổ tinh xảo.',
       address: 'Xã Cẩm Kim, TP. Hội An, Quảng Nam',
-      latitude: 15.8744,
-      longitude: 108.3164,
+      latitude: 15.8705,
+      longitude: 108.3210,
       isOpen: 1,
       visitingHours: '08:00 - 17:30 (Hằng ngày)',
       categories: 'Đồ gỗ mỹ nghệ, Chạm khắc',
       phone: '0913456203',
       coverImage: '/images/heritage/villages/kim-bong-woodcraft.webp',
-      galleryImages: ['/images/heritage/bamboo-craftsman.webp', '/images/heritage/rattan-display.webp'],
+      galleryImages: ['/images/heritage/villages/dong-ky-woodcraft.webp'],
       certificateImage: '/images/heritage/villages/kim-bong-woodcraft.webp'
     },
     products: [
@@ -802,13 +784,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 3150000,
         inventory: 4,
         heroImage: '/images/heritage/villages/kim-bong-woodcraft.webp',
-        images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Không gian trưng bày mộc Kim Bồng' }
-        ],
+        images: [],
         steps: [
-          { title: 'Chọn lõi gỗ mít già và phác khối', description: 'Chọn thân gỗ mít vàng óng không nứt, cưa phác hình dáng tổng thể.', occurredAt: '2024-01-26T08:00:00.000Z', imagePath: '/images/heritage/bamboo-craftsman.webp' },
-          { title: 'Chạm khắc chi tiết và thổi hồn thần thái', description: 'Nghệ nhân dùng đục sắc tạo nếp áo, gương mặt và đường nét uyển chuyển.', occurredAt: '2024-02-04T10:30:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
-          { title: 'Đánh mịn và phủ dầu bảo vệ gỗ tự nhiên', description: 'Chà nhám mịn nhiều cấp và lau dầu thảo mộc giữ vân gỗ ấm đẹp.', occurredAt: '2024-02-11T15:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
+          { title: 'Chọn lõi gỗ mít già và phác khối', description: 'Chọn thân gỗ mít vàng óng không nứt, cưa phác hình dáng tổng thể.', occurredAt: '2024-01-26T08:00:00.000Z', imagePath: '/images/heritage/villages/kim-bong-woodcraft.webp' },
+          { title: 'Chạm khắc chi tiết và thổi hồn thần thái', description: 'Nghệ nhân dùng đục sắc tạo nếp áo, gương mặt và đường nét uyển chuyển.', occurredAt: '2024-02-04T10:30:00.000Z', imagePath: '/images/heritage/villages/kim-bong-woodcraft.webp' },
+          { title: 'Đánh mịn và phủ dầu bảo vệ gỗ tự nhiên', description: 'Chà nhám mịn nhiều cấp và lau dầu thảo mộc giữ vân gỗ ấm đẹp.', occurredAt: '2024-02-11T15:00:00.000Z', imagePath: '/images/heritage/villages/dong-ky-woodcraft.webp' }
         ]
       }
     ]
@@ -830,7 +810,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Điêu khắc đá, Mỹ nghệ',
       phone: '0913456204',
       coverImage: '/images/heritage/villages/non-nuoc-stone.webp',
-      galleryImages: ['/images/heritage/pottery-hands.webp', '/images/heritage/rattan-display.webp'],
+      galleryImages: ['/images/heritage/villages/non-nuoc-stone.webp'],
       certificateImage: '/images/heritage/villages/non-nuoc-stone.webp'
     },
     products: [
@@ -842,13 +822,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 2650000,
         inventory: 7,
         heroImage: '/images/heritage/villages/non-nuoc-stone.webp',
-        images: [
-          { path: '/images/heritage/pottery-hands.webp', alt: 'Chế tác đá mỹ nghệ Non Nước' }
-        ],
+        images: [],
         steps: [
-          { title: 'Tuyển khối đá cẩm thạch không vết rạn', description: 'Kiểm tra vân đá và độ đặc chắc để đảm bảo độ bền khi tiện mỏng.', occurredAt: '2024-02-01T08:00:00.000Z', imagePath: '/images/heritage/vintage-pottery.webp' },
-          { title: 'Tạo dáng và khoét lòng ấm chén', description: 'Tiện dáng cân đối, khoét lòng đều thành và gọt vòi ấm chuẩn dòng nước.', occurredAt: '2024-02-07T11:00:00.000Z', imagePath: '/images/heritage/pottery-hands.webp' },
-          { title: 'Mài nước nhiều cấp làm nổi vân ngọc', description: 'Mài bóng thủ công dưới nước tạo bề mặt láng mịn mát tay tự nhiên.', occurredAt: '2024-02-13T15:00:00.000Z', imagePath: '/images/heritage/rattan-display.webp' }
+          { title: 'Tuyển khối đá cẩm thạch không vết rạn', description: 'Kiểm tra vân đá và độ đặc chắc để đảm bảo độ bền khi tiện mỏng.', occurredAt: '2024-02-01T08:00:00.000Z', imagePath: '/images/heritage/villages/non-nuoc-stone.webp' },
+          { title: 'Tạo dáng và khoét lòng ấm chén', description: 'Tiện dáng cân đối, khoét lòng đều thành và gọt vòi ấm chuẩn dòng nước.', occurredAt: '2024-02-07T11:00:00.000Z', imagePath: '/images/heritage/villages/non-nuoc-stone.webp' },
+          { title: 'Mài nước nhiều cấp làm nổi vân ngọc', description: 'Mài bóng thủ công dưới nước tạo bề mặt láng mịn mát tay tự nhiên.', occurredAt: '2024-02-13T15:00:00.000Z', imagePath: '/images/heritage/villages/non-nuoc-stone.webp' }
         ]
       }
     ]
@@ -870,7 +848,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Nón lá, Thủ công truyền thống',
       phone: '0913456205',
       coverImage: '/images/heritage/villages/tay-ho-poem-hat.webp',
-      galleryImages: ['/images/heritage/basket-artisan.webp', '/images/heritage/bamboo-weaving.webp'],
+      galleryImages: ['/images/heritage/villages/lang-chuong-conical-hat.webp'],
       certificateImage: '/images/heritage/villages/tay-ho-poem-hat.webp'
     },
     products: [
@@ -882,13 +860,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 380000,
         inventory: 28,
         heroImage: '/images/heritage/villages/tay-ho-poem-hat.webp',
-        images: [
-          { path: '/images/heritage/rattan-master.webp', alt: 'Chằm nón bài thơ xứ Huế' }
-        ],
+        images: [],
         steps: [
-          { title: 'Xử lý lá nón trắng non và vót vành mảnh', description: 'Lá non được sấy nhẹ, ủi phẳng và chọn lọc từng tàu đều màu trắng ngà.', occurredAt: '2024-02-08T08:00:00.000Z', imagePath: '/images/heritage/basket-artisan.webp' },
-          { title: 'Cắt dán bài thơ và hình danh thắng Huế', description: 'Đặt giấy cắt hình cầu Trường Tiền cùng câu thơ vào giữa hai lớp lá trên khuôn.', occurredAt: '2024-02-10T10:30:00.000Z', imagePath: '/images/heritage/bamboo-weaving.webp' },
-          { title: 'Chằm mũi nhặt và phết dầu thông', description: 'Khâu đều tay bằng sợi cước mảnh, hoàn thiện đỉnh nón và quét dầu bóng nhẹ.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/rattan-master.webp' }
+          { title: 'Xử lý lá nón trắng non và vót vành mảnh', description: 'Lá non được sấy nhẹ, ủi phẳng và chọn lọc từng tàu đều màu trắng ngà.', occurredAt: '2024-02-08T08:00:00.000Z', imagePath: '/images/heritage/villages/tay-ho-poem-hat.webp' },
+          { title: 'Cắt dán bài thơ và hình danh thắng Huế', description: 'Đặt giấy cắt hình cầu Trường Tiền cùng câu thơ vào giữa hai lớp lá trên khuôn.', occurredAt: '2024-02-10T10:30:00.000Z', imagePath: '/images/heritage/villages/tay-ho-poem-hat.webp' },
+          { title: 'Chằm mũi nhặt và phết dầu thông', description: 'Khâu đều tay bằng sợi cước mảnh, hoàn thiện đỉnh nón và quét dầu bóng nhẹ.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/villages/tay-ho-poem-hat.webp' }
         ]
       }
     ]
@@ -910,7 +886,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Đúc đồng, Mỹ nghệ',
       phone: '0913456206',
       coverImage: '/images/heritage/villages/phuong-duc-bronze.webp',
-      galleryImages: ['/images/heritage/pottery-kiln.webp', '/images/heritage/lacquerware.webp'],
+      galleryImages: ['/images/heritage/villages/dai-bai-bronze.webp'],
       certificateImage: '/images/heritage/villages/phuong-duc-bronze.webp'
     },
     products: [
@@ -922,13 +898,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 2350000,
         inventory: 8,
         heroImage: '/images/heritage/villages/phuong-duc-bronze.webp',
-        images: [
-          { path: '/images/heritage/vintage-pottery.webp', alt: 'Lư đồng xông trầm Phường Đúc' }
-        ],
+        images: [],
         steps: [
-          { title: 'Tạo khuôn đất sét pha trấu và cát sông Hương', description: 'Đắp khuôn âm dương chuẩn xác, khắc họa tiết mây hóa rồng cung đình.', occurredAt: '2024-01-29T08:00:00.000Z', imagePath: '/images/heritage/pottery-hands.webp' },
-          { title: 'Nấu đồng hợp kim truyền thống và rót khuôn', description: 'Pha tỷ lệ đồng – thiếc gia truyền để sản phẩm mịn bề mặt và bền màu.', occurredAt: '2024-02-05T10:00:00.000Z', imagePath: '/images/heritage/pottery-kiln.webp' },
-          { title: 'Chạm nguội và tạo màu đồng hun cổ', description: 'Mài giũa tỉ mỉ, đục thoáng lỗ thoát trầm và hoàn thiện màu đồng cổ.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
+          { title: 'Tạo khuôn đất sét pha trấu và cát sông Hương', description: 'Đắp khuôn âm dương chuẩn xác, khắc họa tiết mây hóa rồng cung đình.', occurredAt: '2024-01-29T08:00:00.000Z', imagePath: '/images/heritage/villages/phuong-duc-bronze.webp' },
+          { title: 'Nấu đồng hợp kim truyền thống và rót khuôn', description: 'Pha tỷ lệ đồng – thiếc gia truyền để sản phẩm mịn bề mặt và bền màu.', occurredAt: '2024-02-05T10:00:00.000Z', imagePath: '/images/heritage/villages/phuong-duc-bronze.webp' },
+          { title: 'Chạm nguội và tạo màu đồng hun cổ', description: 'Mài giũa tỉ mỉ, đục thoáng lỗ thoát trầm và hoàn thiện màu đồng cổ.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/villages/phuong-duc-bronze.webp' }
         ]
       }
     ]
@@ -1113,7 +1087,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Sơn mài, Mỹ nghệ',
       phone: '0913456301',
       coverImage: '/images/heritage/lacquerware.webp',
-      galleryImages: ['/images/heritage/rattan-display.webp', '/images/heritage/vintage-pottery.webp'],
+      galleryImages: ['/images/heritage/villages/ha-thai-lacquer.webp'],
       certificateImage: '/images/heritage/lacquerware.webp'
     },
     products: [
@@ -1125,12 +1099,10 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 4800000,
         inventory: 4,
         heroImage: '/images/heritage/lacquerware.webp',
-        images: [
-          { path: '/images/heritage/rattan-display.webp', alt: 'Tranh sơn mài Tương Bình Hiệp' }
-        ],
+        images: [],
         steps: [
           { title: 'Làm vóc gỗ và phủ nhiều lớp sơn lót', description: 'Đánh vóc bằng đất sét trộn sơn sống, bó vải và ủ ẩm tự nhiên cho bề mặt bền chắc.', occurredAt: '2024-01-24T08:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
-          { title: 'Vẽ màu, gắn vỏ trứng và dát vàng lá', description: 'Thể hiện cảnh sông nước miền Tây với nhiều lớp màu son, cánh gián và vàng lá.', occurredAt: '2024-02-04T10:30:00.000Z', imagePath: '/images/heritage/rattan-display.webp' },
+          { title: 'Vẽ màu, gắn vỏ trứng và dát vàng lá', description: 'Thể hiện cảnh sông nước miền Tây với nhiều lớp màu son, cánh gián và vàng lá.', occurredAt: '2024-02-04T10:30:00.000Z', imagePath: '/images/heritage/lacquerware.webp' },
           { title: 'Mài nước đá than và đánh bóng hoàn thiện', description: 'Mài từng lớp sơn dưới nước để lộ độ sâu màu sắc rực rỡ và độ bóng tự nhiên.', occurredAt: '2024-02-15T15:00:00.000Z', imagePath: '/images/heritage/lacquerware.webp' }
         ]
       }
@@ -1159,15 +1131,13 @@ const VIETNAM_CRAFT_VILLAGES = [
     products: [
       {
         slug: 'bo-to-chen-gom-con-ga-ve-tay-lai-thieu',
-        name: 'Bộ Tô Chén Gốm Con Gà Vẽ Tay Cổ Điển Lái Thiêu (6 Món)',
+        name: 'Bộ Tô Chén Gốm Vẽ Tay Men Lam Cổ Điển Lái Thiêu (6 Món)',
         category: 'Gốm sứ',
-        description: 'Bộ tô chén gốm Lái Thiêu họa tiết con gà trống, bụi chuối và hoa mẫu đơn vẽ tay phóng khoáng, tráng men bóng an toàn thực phẩm.',
+        description: 'Bộ tô chén gốm Lái Thiêu vẽ tay họa tiết hoa lá và chim hạc men lam phóng khoáng trên nền men trắng ngà, nung chín già bền đẹp.',
         price: 980000,
         inventory: 20,
         heroImage: '/images/heritage/villages/lai-thieu-pottery.webp',
-        images: [
-          { path: '/images/heritage/pottery-hands.webp', alt: 'Tạo hình và vẽ tay gốm Lái Thiêu' }
-        ],
+        images: [],
         steps: [
           { title: 'Lọc đất sét Bình Dương và tạo dáng tô chén', description: 'Đất sét địa phương lọc mịn, tạo hình dày dặn chắc tay chịu nhiệt tốt.', occurredAt: '2024-02-07T08:00:00.000Z', imagePath: '/images/heritage/pottery-hands.webp' },
           { title: 'Vẽ tay họa tiết con gà và hoa mẫu đơn', description: 'Thợ vẽ dùng bút lông chấm màu đỏ, xanh lá, đen vẽ nét dứt khoát đặc trưng Nam Bộ.', occurredAt: '2024-02-10T10:00:00.000Z', imagePath: '/images/heritage/vintage-pottery.webp' },
@@ -1233,7 +1203,7 @@ const VIETNAM_CRAFT_VILLAGES = [
       categories: 'Dệt chiếu cói, Dệt thủ công',
       phone: '0913456304',
       coverImage: '/images/heritage/hoi-mat-weaving.webp',
-      galleryImages: ['/images/heritage/rattan-wall.webp', '/images/heritage/loom-detail.webp'],
+      galleryImages: ['/images/heritage/loom-detail.webp'],
       certificateImage: '/images/heritage/hoi-mat-weaving.webp'
     },
     products: [
@@ -1245,13 +1215,11 @@ const VIETNAM_CRAFT_VILLAGES = [
         price: 690000,
         inventory: 24,
         heroImage: '/images/heritage/hoi-mat-weaving.webp',
-        images: [
-          { path: '/images/heritage/rattan-wall.webp', alt: 'Chiếu lác hoa văn làng Định Yên' }
-        ],
+        images: [],
         steps: [
           { title: 'Chẻ sợi lác, nhuộm màu và phơi nắng sông Hậu', description: 'Sợi lác tươi chẻ đều, nhuộm các sắc đỏ, xanh, vàng rồi phơi khô dưới nắng miền Tây.', occurredAt: '2024-02-05T07:30:00.000Z', imagePath: '/images/heritage/hoi-mat-weaving.webp' },
           { title: 'Dệt hoa văn vảy ốc trên khung gỗ', description: 'Hai thợ dệt phối hợp nhịp nhàng luồn lác màu tạo họa tiết bông vảy ốc nổi bật.', occurredAt: '2024-02-09T10:00:00.000Z', imagePath: '/images/heritage/loom-detail.webp' },
-          { title: 'Bẻ biên và phơi sương hoàn thiện', description: 'Cố định mép chiếu chắc chắn và kiểm tra từng sợi lác trước khi cuộn giao.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/rattan-wall.webp' }
+          { title: 'Bẻ biên và phơi sương hoàn thiện', description: 'Cố định mép chiếu chắc chắn và kiểm tra từng sợi lác trước khi cuộn giao.', occurredAt: '2024-02-12T15:00:00.000Z', imagePath: '/images/heritage/hoi-mat-weaving.webp' }
         ]
       }
     ]
@@ -1272,9 +1240,9 @@ const VIETNAM_CRAFT_VILLAGES = [
       visitingHours: '08:00 - 17:00 (Hằng ngày)',
       categories: 'Dệt thủ công, Thổ cẩm',
       phone: '0913456305',
-      coverImage: '/images/heritage/villages/long-khanh-scarf.webp',
-      galleryImages: ['/images/heritage/loom-artisan.webp', '/images/heritage/textile-shop.webp'],
-      certificateImage: '/images/heritage/villages/long-khanh-scarf.webp'
+      coverImage: '/images/heritage/textile-shop.webp',
+      galleryImages: ['/images/heritage/loom-artisan.webp', '/images/heritage/loom-detail.webp'],
+      certificateImage: '/images/heritage/textile-shop.webp'
     },
     products: [
       {
@@ -1284,7 +1252,7 @@ const VIETNAM_CRAFT_VILLAGES = [
         description: 'Khăn choàng rằn 100% sợi bông cotton thấm hút tốt, mềm mịn, họa tiết ca-rô trắng đen và nâu đất cổ điển kèm tua rua tết thủ công.',
         price: 220000,
         inventory: 45,
-        heroImage: '/images/heritage/villages/long-khanh-scarf.webp',
+        heroImage: '/images/heritage/textile-shop.webp',
         images: [
           { path: '/images/heritage/loom-artisan.webp', alt: 'Dệt khăn rằn truyền thống tại Long Khánh' }
         ],

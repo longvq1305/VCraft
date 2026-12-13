@@ -406,10 +406,12 @@ function seedVietnamCraftVillages(target = adapter) {
           JSON.stringify(village.profile.galleryImages || []),
           village.profile.certificateImage || null
         );
-      } else if (existingProfile.cover_image && existingProfile.cover_image.startsWith('/images/heritage/') && existingProfile.cover_image !== village.profile.coverImage) {
+      } else if (existingProfile.cover_image && existingProfile.cover_image.startsWith('/images/heritage/')) {
         target.run(
-          'UPDATE artisan_profiles SET cover_image = ?, gallery_images = ?, certificate_image = ? WHERE id = ?',
+          'UPDATE artisan_profiles SET latitude = ?, longitude = ?, cover_image = ?, gallery_images = ?, certificate_image = ? WHERE id = ?',
           [
+            village.profile.latitude,
+            village.profile.longitude,
             village.profile.coverImage,
             JSON.stringify(village.profile.galleryImages || []),
             village.profile.certificateImage || null,
@@ -421,8 +423,38 @@ function seedVietnamCraftVillages(target = adapter) {
       for (const product of village.products || []) {
         const existingProduct = target.get('SELECT id, hero_image FROM products WHERE slug = ?', [product.slug]);
         if (existingProduct) {
-          if (existingProduct.hero_image && existingProduct.hero_image.startsWith('/images/heritage/') && existingProduct.hero_image !== product.heroImage) {
-            target.run('UPDATE products SET hero_image = ? WHERE id = ?', [product.heroImage, existingProduct.id]);
+          if (existingProduct.hero_image && existingProduct.hero_image.startsWith('/images/heritage/')) {
+            target.run(
+              'UPDATE products SET name = ?, description = ?, price = ?, hero_image = ? WHERE id = ?',
+              [product.name, product.description, product.price, product.heroImage, existingProduct.id]
+            );
+            const hasUploadedImg = target.get(
+              "SELECT id FROM product_images WHERE product_id = ? AND image_path NOT LIKE '/images/heritage/%' LIMIT 1",
+              [existingProduct.id]
+            );
+            if (!hasUploadedImg) {
+              target.run('DELETE FROM product_images WHERE product_id = ?', [existingProduct.id]);
+              (product.images || []).forEach((img, index) => {
+                insertImage.run(existingProduct.id, img.path, img.alt, index + 1);
+              });
+            }
+            const hasUploadedStep = target.get(
+              "SELECT id FROM production_steps WHERE product_id = ? AND image_path IS NOT NULL AND image_path NOT LIKE '/images/heritage/%' LIMIT 1",
+              [existingProduct.id]
+            );
+            if (!hasUploadedStep) {
+              target.run('DELETE FROM production_steps WHERE product_id = ?', [existingProduct.id]);
+              (product.steps || []).forEach((step, index) => {
+                insertStep.run(
+                  existingProduct.id,
+                  step.title,
+                  step.description,
+                  step.occurredAt,
+                  step.imagePath,
+                  index + 1
+                );
+              });
+            }
           }
           continue;
         }

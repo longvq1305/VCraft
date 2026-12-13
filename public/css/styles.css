@@ -11476,15 +11476,14 @@ html.is-page-arriving .site-main {
   position: absolute;
   top: 0;
   left: 0;
-  width: 156px;
-  height: 156px;
+  width: 184px;
+  height: 184px;
   border-radius: 50%;
   border: 2.5px solid var(--antique-gold);
   box-shadow:
     0 14px 30px rgba(0, 0, 0, 0.28),
     inset 0 0 0 2px rgba(255, 255, 255, 0.45);
   background-repeat: no-repeat;
-  background-size: 235% 235%;
   background-color: var(--bg-card);
   pointer-events: none;
   opacity: 0;

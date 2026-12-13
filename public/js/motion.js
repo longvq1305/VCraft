@@ -1317,11 +1317,35 @@
     });
 
     var moveRaf = null;
-    var lx = 50, ly = 50, px = 0, py = 0;
+    var ZOOM_FACTOR = 2.6;
+    var px = 0, py = 0, bgW = 0, bgH = 0, bgX = 0, bgY = 0;
+
+    function getRenderedImageBox(imgRect) {
+      var nw = img.naturalWidth || imgRect.width;
+      var nh = img.naturalHeight || imgRect.height;
+      if (!nw || !nh) {
+        return { left: imgRect.left, top: imgRect.top, width: imgRect.width, height: imgRect.height };
+      }
+      var boxRatio = imgRect.width / imgRect.height;
+      var imgRatio = nw / nh;
+      var renderW, renderH;
+      if (imgRatio > boxRatio) {
+        renderW = imgRect.width;
+        renderH = imgRect.width / imgRatio;
+      } else {
+        renderH = imgRect.height;
+        renderW = imgRect.height * imgRatio;
+      }
+      return {
+        left: imgRect.left + (imgRect.width - renderW) / 2,
+        top: imgRect.top + (imgRect.height - renderH) / 2,
+        width: renderW,
+        height: renderH
+      };
+    }
 
     wrap.addEventListener('pointerenter', function() {
       syncLoupeSrc();
-      loupe.classList.add('is-active');
     });
 
     wrap.addEventListener('pointermove', function(e) {
@@ -1329,11 +1353,12 @@
       var imgRect = img.getBoundingClientRect();
       if (!wrapRect.width || !imgRect.width || !imgRect.height) return;
 
+      var box = getRenderedImageBox(imgRect);
       var insideImg = (
-        e.clientX >= imgRect.left &&
-        e.clientX <= imgRect.right &&
-        e.clientY >= imgRect.top &&
-        e.clientY <= imgRect.bottom
+        e.clientX >= box.left &&
+        e.clientX <= box.left + box.width &&
+        e.clientY >= box.top &&
+        e.clientY <= box.top + box.height
       );
 
       if (!insideImg) {
@@ -1344,10 +1369,15 @@
       syncLoupeSrc();
       loupe.classList.add('is-active');
 
-      var rx = clamp((e.clientX - imgRect.left) / imgRect.width, 0, 1);
-      var ry = clamp((e.clientY - imgRect.top) / imgRect.height, 0, 1);
-      lx = rx * 100;
-      ly = ry * 100;
+      var relX = clamp(e.clientX - box.left, 0, box.width);
+      var relY = clamp(e.clientY - box.top, 0, box.height);
+      var loupeW = loupe.offsetWidth || 184;
+      var loupeH = loupe.offsetHeight || 184;
+
+      bgW = box.width * ZOOM_FACTOR;
+      bgH = box.height * ZOOM_FACTOR;
+      bgX = -(relX * ZOOM_FACTOR - loupeW / 2);
+      bgY = -(relY * ZOOM_FACTOR - loupeH / 2);
       px = e.clientX - wrapRect.left;
       py = e.clientY - wrapRect.top;
 
@@ -1355,7 +1385,8 @@
       moveRaf = requestAnimationFrame(function() {
         moveRaf = null;
         loupe.style.transform = 'translate3d(' + px.toFixed(1) + 'px, ' + py.toFixed(1) + 'px, 0) translate(-50%, -50%) scale(1)';
-        loupe.style.backgroundPosition = lx.toFixed(1) + '% ' + ly.toFixed(1) + '%';
+        loupe.style.backgroundSize = bgW.toFixed(1) + 'px ' + bgH.toFixed(1) + 'px';
+        loupe.style.backgroundPosition = bgX.toFixed(1) + 'px ' + bgY.toFixed(1) + 'px';
       });
     }, { passive: true });
 
