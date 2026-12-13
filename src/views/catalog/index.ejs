@@ -71,10 +71,14 @@
                 value="<%= searchQuery %>"
                 placeholder="Tìm theo tên tác phẩm, xưởng nghề, chất liệu..."
                 class="form-control"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="catalog-suggest-dropdown"
               >
               <% if (searchQuery) { %>
                 <a href="<%= buildCatalogUrl({ q: '' }) %>" class="clear-search-btn" aria-label="Xóa từ khóa tìm kiếm" title="Xóa tìm kiếm">&times;</a>
               <% } %>
+              <div id="catalog-suggest-dropdown" class="search-suggest-dropdown" role="listbox" hidden></div>
             </div>
           </div>
 
@@ -140,81 +144,83 @@
       <% } %>
     </section>
 
-    <!-- Results Status Bar -->
-    <div class="catalog-status-bar">
-      <span class="results-count">
-        Tìm thấy <strong><%= totalCount %></strong> tác phẩm phù hợp
-        <% if (selectedCategory) { %> trong danh mục "<em><%= selectedCategory %></em>"<% } %>
-        <% if (activeWorkshopObj) { %> thuộc xưởng "<em><%= activeWorkshopObj.workshop_name %></em>"<% } %>
-        <% if (searchQuery) { %> với từ khóa "<em><%= searchQuery %></em>"<% } %>
-      </span>
-    </div>
+    <div id="catalog-results-region" aria-live="polite">
+      <!-- Results Status Bar -->
+      <div class="catalog-status-bar">
+        <span class="results-count">
+          Tìm thấy <strong><%= totalCount %></strong> tác phẩm phù hợp
+          <% if (selectedCategory) { %> trong danh mục "<em><%= selectedCategory %></em>"<% } %>
+          <% if (activeWorkshopObj) { %> thuộc xưởng "<em><%= activeWorkshopObj.workshop_name %></em>"<% } %>
+          <% if (searchQuery) { %> với từ khóa "<em><%= searchQuery %></em>"<% } %>
+        </span>
+      </div>
 
-    <!-- Product Grid -->
-    <% if (products && products.length > 0) { %>
-      <div class="grid grid-4 product-grid" data-stagger-grid>
-        <% products.forEach(function(product) { %>
-          <article class="product-card" data-stagger-item>
-            <a href="/products/<%= product.slug %>" class="product-card-media">
-              <img
-                src="<%= product.hero_image || '/images/heritage/vintage-pottery.webp' %>"
-                alt="<%= product.name %>"
-                class="product-card-img"
-                loading="lazy"
-              >
-              <span class="product-category-badge"><%= product.category %></span>
-              <% if (product.inventory <= 0) { %>
-                <span class="product-stock-tag out-of-stock">Tạm hết hàng</span>
-              <% } %>
-            </a>
-            <div class="product-card-body">
-              <div class="product-workshop-name">
-                <% if (product.workshop_slug) { %>
-                  <a href="/workshops/<%= product.workshop_slug %>"><%= product.workshop_name || product.artisan_name %></a>
-                <% } else { %>
-                  <span><%= product.artisan_name %></span>
+      <!-- Product Grid -->
+      <% if (products && products.length > 0) { %>
+        <div class="grid grid-4 product-grid" data-stagger-grid>
+          <% products.forEach(function(product) { %>
+            <article class="product-card" data-stagger-item>
+              <a href="/products/<%= product.slug %>" class="product-card-media">
+                <img
+                  src="<%= product.hero_image || '/images/heritage/vintage-pottery.webp' %>"
+                  alt="<%= product.name %>"
+                  class="product-card-img"
+                  loading="lazy"
+                >
+                <span class="product-category-badge"><%= product.category %></span>
+                <% if (product.inventory <= 0) { %>
+                  <span class="product-stock-tag out-of-stock">Tạm hết hàng</span>
                 <% } %>
+              </a>
+              <div class="product-card-body">
+                <div class="product-workshop-name">
+                  <% if (product.workshop_slug) { %>
+                    <a href="/workshops/<%= product.workshop_slug %>"><%= product.workshop_name || product.artisan_name %></a>
+                  <% } else { %>
+                    <span><%= product.artisan_name %></span>
+                  <% } %>
+                </div>
+                <h2 class="product-card-title">
+                  <a href="/products/<%= product.slug %>"><%= product.name %></a>
+                </h2>
+                <div class="product-card-footer">
+                  <span class="product-price">
+                    <%= typeof formatCurrency === 'function' ? formatCurrency(product.price) : Number(product.price).toLocaleString('vi-VN') + ' ₫' %>
+                  </span>
+                  <a href="/products/<%= product.slug %>" class="btn btn-sm btn-outline">Xem chi tiết</a>
+                </div>
               </div>
-              <h2 class="product-card-title">
-                <a href="/products/<%= product.slug %>"><%= product.name %></a>
-              </h2>
-              <div class="product-card-footer">
-                <span class="product-price">
-                  <%= typeof formatCurrency === 'function' ? formatCurrency(product.price) : Number(product.price).toLocaleString('vi-VN') + ' ₫' %>
-                </span>
-                <a href="/products/<%= product.slug %>" class="btn btn-sm btn-outline">Xem chi tiết</a>
-              </div>
-            </div>
-          </article>
-        <% }); %>
-      </div>
-    <% } else { %>
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+            </article>
+          <% }); %>
         </div>
-        <h3 class="empty-state-title">Không tìm thấy tác phẩm phù hợp</h3>
-        <p class="empty-state-desc">Hãy thử thay đổi danh mục, từ khóa tìm kiếm hoặc đặt lại toàn bộ bộ lọc.</p>
-        <div class="empty-state-action">
-          <a href="/catalog" class="btn btn-primary">Xem tất cả tác phẩm</a>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3 class="empty-state-title">Không tìm thấy tác phẩm phù hợp</h3>
+          <p class="empty-state-desc">Hãy thử thay đổi danh mục, từ khóa tìm kiếm hoặc đặt lại toàn bộ bộ lọc.</p>
+          <div class="empty-state-action">
+            <a href="/catalog" class="btn btn-primary">Xem tất cả tác phẩm</a>
+          </div>
         </div>
-      </div>
-    <% } %>
+      <% } %>
 
-    <%- include('../partials/pagination', {
-      pagination: typeof pagination !== 'undefined' ? pagination : null,
-      baseUrl: '/catalog',
-      query: {
-        category: selectedCategory,
-        workshop: selectedWorkshop,
-        q: searchQuery,
-        sort: selectedSort !== 'newest' ? selectedSort : ''
-      },
-      ariaLabel: 'Phân trang bộ sưu tập tác phẩm'
-    }) %>
+      <%- include('../partials/pagination', {
+        pagination: typeof pagination !== 'undefined' ? pagination : null,
+        baseUrl: '/catalog',
+        query: {
+          category: selectedCategory,
+          workshop: selectedWorkshop,
+          q: searchQuery,
+          sort: selectedSort !== 'newest' ? selectedSort : ''
+        },
+        ariaLabel: 'Phân trang bộ sưu tập tác phẩm'
+      }) %>
+    </div>
   </div>
 </main>
 

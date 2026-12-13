@@ -30,6 +30,17 @@
     <!-- Profile Form -->
     <div class="card form-card paper-panel">
       <div class="card-body">
+        <% const pv = (typeof values !== 'undefined' && values) ? values : (profile || {}); %>
+        <% const hasValues = typeof values !== 'undefined' && Boolean(values); %>
+        <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+          <div class="alert alert-error" role="alert">
+            <ul class="error-list">
+              <% errors.forEach(function(err) { %>
+                <li><%= err %></li>
+              <% }); %>
+            </ul>
+          </div>
+        <% } %>
         <form
           action="/artisan/profile?_method=PUT"
           method="POST"
@@ -49,11 +60,13 @@
                 id="workshop_name"
                 name="workshop_name"
                 class="form-control"
-                value="<%= profile ? profile.workshop_name : '' %>"
+                value="<%= pv.workshop_name || '' %>"
+                data-slug-preview="workshop-slug-preview"
                 required
                 placeholder="Ví dụ: Xưởng Gốm Bát Tràng Hiệp Thắng"
               >
               <small class="form-text">Tên xưởng sẽ xuất hiện trang trọng trên bản đồ và các tác phẩm của bạn.</small>
+              <small class="form-text live-preview-note">Đường dẫn dự kiến: <code>/workshops/<span id="workshop-slug-preview"><%= (profile && profile.slug) ? profile.slug : 'xuong-thu-cong' %></span></code></small>
             </div>
 
             <div class="form-group">
@@ -62,10 +75,12 @@
                 type="text"
                 id="categories"
                 name="categories"
+                list="craft-categories-list"
                 class="form-control"
-                value="<%= profile ? profile.categories : '' %>"
+                value="<%= pv.categories || '' %>"
                 placeholder="Ví dụ: Gốm men rạn, Gốm lam, Điêu khắc đất nung"
               >
+              <%- include('../partials/craft-categories-datalist') %>
               <small class="form-text">Phân cách các danh mục bằng dấu phẩy. Giúp khách hàng lọc theo ngành nghề.</small>
             </div>
 
@@ -77,7 +92,7 @@
                 rows="6"
                 class="form-control"
                 placeholder="Chia sẻ về lịch sử gia đình, kinh nghiệm nghệ nhân, kỹ thuật thủ công gia truyền và tâm huyết gửi gắm trong từng tác phẩm..."
-              ><%= profile ? profile.story : '' %></textarea>
+              ><%= pv.story || '' %></textarea>
             </div>
           </fieldset>
 
@@ -92,7 +107,7 @@
                 id="address"
                 name="address"
                 class="form-control"
-                value="<%= profile ? profile.address : '' %>"
+                value="<%= pv.address || '' %>"
                 placeholder="Ví dụ: Thôn 1 Làng cổ Bát Tràng, Huyện Gia Lâm, Hà Nội"
               >
             </div>
@@ -103,10 +118,12 @@
                 <input
                   type="number"
                   step="any"
+                  min="-90"
+                  max="90"
                   id="latitude"
                   name="latitude"
                   class="form-control"
-                  value="<%= profile && profile.latitude !== null ? profile.latitude : '' %>"
+                  value="<%= pv.latitude !== undefined && pv.latitude !== null ? pv.latitude : '' %>"
                   placeholder="Ví dụ: 20.9785"
                 >
                 <small class="form-text">Tọa độ để ghim vị trí xưởng trên Bản đồ Làng nghề.</small>
@@ -117,10 +134,12 @@
                 <input
                   type="number"
                   step="any"
+                  min="-180"
+                  max="180"
                   id="longitude"
                   name="longitude"
                   class="form-control"
-                  value="<%= profile && profile.longitude !== null ? profile.longitude : '' %>"
+                  value="<%= pv.longitude !== undefined && pv.longitude !== null ? pv.longitude : '' %>"
                   placeholder="Ví dụ: 105.9123"
                 >
               </div>
@@ -134,7 +153,7 @@
                   id="phone"
                   name="phone"
                   class="form-control"
-                  value="<%= profile ? profile.phone : '' %>"
+                  value="<%= pv.phone || '' %>"
                   placeholder="Ví dụ: 0912 345 678"
                 >
               </div>
@@ -146,7 +165,7 @@
                   id="visiting_hours"
                   name="visiting_hours"
                   class="form-control"
-                  value="<%= profile ? profile.visiting_hours : '' %>"
+                  value="<%= pv.visiting_hours || '' %>"
                   placeholder="Ví dụ: 08:30 - 17:30 (Hằng ngày)"
                 >
               </div>
@@ -154,11 +173,12 @@
 
             <div class="form-group checkbox-group">
               <label class="custom-control custom-checkbox">
+                <% const isOpenChecked = hasValues ? (pv.is_open === '1' || pv.is_open === 'on' || pv.is_open === true) : Boolean(profile && profile.is_open); %>
                 <input
                   type="checkbox"
                   name="is_open"
                   value="1"
-                  <%= profile && profile.is_open ? 'checked' : '' %>
+                  <%= isOpenChecked ? 'checked' : '' %>
                 >
                 <span class="checkbox-label">
                   <strong>Xưởng đang mở cửa tiếp khách tham quan</strong>

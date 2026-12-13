@@ -336,7 +336,13 @@
               <% } %>
 
               <!-- Form to submit/update bid -->
-              <form action="/quotes/<%= quote.id %>/bids" method="POST" class="form-standard mt-3">
+              <form
+                action="/quotes/<%= quote.id %>/bids"
+                method="POST"
+                class="form-standard mt-3"
+                data-bid-date-sync
+                data-today="<%= typeof minDate !== 'undefined' ? minDate : '' %>"
+              >
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
                 <div class="grid grid-2">
@@ -353,8 +359,13 @@
                       value="<%= myBid ? myBid.unit_price : '' %>"
                       min="1"
                       step="any"
+                      data-vnd-preview="bid-unit-price-preview"
+                      data-quote-quantity="<%= quote.quantity %>"
+                      data-total-preview="bid-total-price-preview"
                       required
                     >
+                    <small id="bid-unit-price-preview" class="form-help live-preview-note" aria-live="polite"></small>
+                    <div id="bid-total-price-preview" class="form-help live-preview-note live-preview-note--total" aria-live="polite"></div>
                     <span class="form-help">Đơn giá chưa bao gồm VAT (nếu có).</span>
                   </div>
 
@@ -373,7 +384,7 @@
                       step="1"
                       required
                     >
-                    <span class="form-help">Số ngày từ khi nhận đơn đến lúc hoàn thành.</span>
+                    <span class="form-help">Số ngày từ khi nhận đơn đến lúc hoàn thành (tự động tính ngày bàn giao).</span>
                   </div>
                 </div>
 
@@ -387,6 +398,7 @@
                     name="completionDate"
                     class="form-control"
                     value="<%= myBid ? myBid.completion_date : '' %>"
+                    min="<%= typeof minDate !== 'undefined' ? minDate : '' %>"
                     required
                   >
                 </div>

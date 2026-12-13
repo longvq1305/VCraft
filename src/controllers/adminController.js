@@ -4,6 +4,7 @@ const BaseModel = require('../models/BaseModel');
 const dashboardService = require('../services/dashboardService');
 const imageService = require('../services/imageService');
 const { ValidationError } = require('../errors/AppError');
+const { isValidEmail, isValidVietnamesePhone, parseCoordinateInRange } = require('../utils/validators');
 
 const adminController = {
   /**
@@ -105,11 +106,19 @@ const adminController = {
 
     const errors = [];
     if (!fullName || !fullName.trim()) errors.push('Vui lòng nhập họ và tên nghệ nhân.');
-    if (!email || !email.trim() || !email.includes('@')) errors.push('Vui lòng nhập địa chỉ email hợp lệ.');
+    if (!isValidEmail(email)) errors.push('Vui lòng nhập địa chỉ email hợp lệ.');
     if (!password || password.length < 6) errors.push('Mật khẩu tối thiểu 6 ký tự.');
     if (!workshopName || !workshopName.trim()) errors.push('Vui lòng nhập tên xưởng / thương hiệu thủ công.');
     if (!address || !address.trim()) errors.push('Vui lòng nhập địa chỉ làng nghề.');
     if (!categories || !categories.trim()) errors.push('Vui lòng nhập danh mục nghề thủ công.');
+    if (phone && phone.trim() && !isValidVietnamesePhone(phone)) {
+      errors.push('Số điện thoại không đúng định dạng Việt Nam (ví dụ: 0912345678 hoặc +84912345678).');
+    }
+
+    const latCheck = parseCoordinateInRange(latitude, -90, 90);
+    if (!latCheck.valid) errors.push('Vĩ độ (Latitude) phải nằm trong khoảng [-90, 90].');
+    const lngCheck = parseCoordinateInRange(longitude, -180, 180);
+    if (!lngCheck.valid) errors.push('Kinh độ (Longitude) phải nằm trong khoảng [-180, 180].');
 
     if (email && email.trim()) {
       const existing = User.findByEmail(email.trim());
@@ -136,8 +145,8 @@ const adminController = {
         phone,
         categories,
         story,
-        latitude: latitude ? parseFloat(latitude) : 21.0285,
-        longitude: longitude ? parseFloat(longitude) : 105.8542,
+        latitude: latCheck.empty ? 21.0285 : latCheck.value,
+        longitude: lngCheck.empty ? 105.8542 : lngCheck.value,
         isOpen: isOpen === '1' || isOpen === 'on' || isOpen === true,
         visitingHours
       });

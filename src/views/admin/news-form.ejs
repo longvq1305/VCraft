@@ -53,8 +53,10 @@
             class="form-control"
             value="<%= values.title || '' %>"
             placeholder="Ví dụ: Hành Trình Gìn Giữ Hồn Gốm Việt Cùng Làng Nghề Bát Tràng"
+            data-slug-preview="news-slug-preview"
             required
           >
+          <small class="form-hint live-preview-note">Đường dẫn dự kiến: <code>/news/<span id="news-slug-preview"><%= values.slug || 'tin-tuc' %></span></code></small>
         </div>
 
         <div class="form-group">

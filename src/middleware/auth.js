@@ -37,11 +37,26 @@ function attachUser(req, res, next) {
 }
 
 /**
- * Chuyển về trang đăng nhập, ghi nhớ URL GET hiện tại để quay lại sau khi đăng nhập.
+ * @param {import('express').Request} req
+ * @returns {boolean}
+ */
+function isApiRequest(req) {
+  return Boolean(req.originalUrl && req.originalUrl.startsWith('/api'));
+}
+
+/**
+ * Chuyển về trang đăng nhập (hoặc trả 401 JSON cho `/api/*`), ghi nhớ URL GET hiện tại để quay lại sau khi đăng nhập.
  * @param {import('express').Request} req
  * @param {import('express').Response} res
  */
 function redirectToLogin(req, res) {
+  if (isApiRequest(req)) {
+    return res.status(401).json({
+      ok: false,
+      error: 'Vui lòng đăng nhập để tiếp tục.',
+      status: 401
+    });
+  }
   if (req.session && req.method === 'GET') {
     req.session.returnTo = req.originalUrl;
   }
@@ -50,12 +65,16 @@ function redirectToLogin(req, res) {
 }
 
 /**
- * Trả trang 403 với thông điệp cho trước.
+ * Trả trang 403 hoặc JSON 403 cho `/api/*`.
+ * @param {import('express').Request} req
  * @param {import('express').Response} res
  * @param {string} title
  * @param {string} message
  */
-function renderForbidden(res, title, message) {
+function renderForbidden(req, res, title, message) {
+  if (isApiRequest(req)) {
+    return res.status(403).json({ ok: false, error: message, status: 403 });
+  }
   return res.status(403).render('errors/403', { title, message });
 }
 
@@ -81,7 +100,7 @@ function requireRole(...roles) {
       return redirectToLogin(req, res);
     }
     if (!roles.includes(req.user.role)) {
-      return renderForbidden(res, 'Truy cập bị từ chối - 403', 'Bạn không có quyền truy cập khu vực này.');
+      return renderForbidden(req, res, 'Truy cập bị từ chối - 403', 'Bạn không có quyền truy cập khu vực này.');
     }
     return next();
   };
@@ -97,12 +116,13 @@ function requireApprovedArtisan(req, res, next) {
   }
 
   if (req.user.role !== 'artisan') {
-    return renderForbidden(res, 'Truy cập bị từ chối - 403', 'Chức năng này chỉ dành cho tài khoản nghệ nhân.');
+    return renderForbidden(req, res, 'Truy cập bị từ chối - 403', 'Chức năng này chỉ dành cho tài khoản nghệ nhân.');
   }
 
   if (req.user.status !== 'approved') {
     const statusText = req.user.status === 'pending' ? 'đang chờ quản trị viên phê duyệt' : 'đã bị tạm ngưng';
     return renderForbidden(
+      req,
       res,
       'Tài khoản chưa được duyệt - 403',
       `Tài khoản nghệ nhân của bạn ${statusText}. Bạn không thể thực hiện thao tác này cho đến khi tài khoản được kích hoạt.`

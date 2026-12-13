@@ -65,6 +65,12 @@ function wrapMulter(multerMiddleware) {
         message = err.message;
       }
 
+      if ((req.originalUrl && req.originalUrl.startsWith('/api'))
+        || req.xhr
+        || (req.headers.accept && req.headers.accept.includes('application/json'))) {
+        return res.status(400).json({ ok: false, error: message, status: 400 });
+      }
+
       req.flash = req.flash || [];
       if (typeof req.flash === 'function') {
         req.flash('error', message);
@@ -132,7 +138,7 @@ async function processAndSaveImage(buffer) {
     if (fs.existsSync(destinationPath)) {
       try {
         fs.unlinkSync(destinationPath);
-      } catch (_) {}
+      } catch (_) { }
     }
     throw new Error(`Không thể xử lý hình ảnh: ${err.message}`);
   }

@@ -140,10 +140,12 @@
                 type="text"
                 id="categories"
                 name="categories"
+                list="craft-categories-list"
                 class="form-control"
                 value="<%= values.categories || '' %>"
                 placeholder="Ví dụ: Gốm sứ, Lụa tơ tằm, Mây tre đan"
               >
+              <%- include('../partials/craft-categories-datalist') %>
               <small class="form-hint">Phân cách các nhóm nghề bằng dấu phẩy</small>
             </div>
             <div class="form-group">

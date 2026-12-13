@@ -22,6 +22,7 @@ const artisanRoutes = require('./src/routes/artisanRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const quoteRoutes = require('./src/routes/quoteRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
+const apiRoutes = require('./src/routes/apiRoutes');
 
 const app = express();
 if (process.env.NODE_ENV === 'production') {
@@ -54,6 +55,7 @@ app.use(attachUser);
 app.use(csrfProtection);
 
 // Mount Application Routes
+app.use('/api', apiRoutes);
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/news', newsRoutes);

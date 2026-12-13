@@ -26,6 +26,19 @@ function ensureViewLocals(req, res) {
 }
 
 /**
+ * Kiểm tra yêu cầu thuộc `/api/*` hoặc mong muốn phản hồi JSON.
+ * @param {import('express').Request} req
+ * @returns {boolean}
+ */
+function wantsJsonResponse(req) {
+  return Boolean(
+    (req.originalUrl && req.originalUrl.startsWith('/api'))
+    || req.xhr
+    || (req.headers.accept && req.headers.accept.includes('application/json'))
+  );
+}
+
+/**
  * Trả lỗi 404 bằng HTML hoặc JSON khi không có route khớp.
  * @param {import('express').Request} req
  * @param {import('express').Response} res
@@ -33,8 +46,12 @@ function ensureViewLocals(req, res) {
  */
 function notFoundHandler(req, res) {
   res.status(404);
-  if (req.xhr || (req.headers.accept && req.headers.accept.includes('application/json'))) {
-    return res.json({ error: 'Không tìm thấy trang hoặc tài nguyên yêu cầu.' });
+  if (wantsJsonResponse(req)) {
+    return res.json({
+      ok: false,
+      error: 'Không tìm thấy trang hoặc tài nguyên yêu cầu.',
+      status: 404
+    });
   }
   return res.render('errors/404', {
     title: 'Không tìm thấy trang - 404',
@@ -60,8 +77,8 @@ function errorHandler(err, req, res, next) {
 
   const message = err.message || 'Đã có lỗi hệ thống xảy ra. Vui lòng thử lại sau.';
 
-  if (req.xhr || (req.headers.accept && req.headers.accept.includes('application/json'))) {
-    return res.json({ error: message, status });
+  if (wantsJsonResponse(req)) {
+    return res.json({ ok: false, error: message, status });
   }
 
   if (status === 400) {

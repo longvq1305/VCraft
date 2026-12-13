@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { SESSION_COOKIE_NAME } = require('../config/session');
+const { isValidEmail, isValidVietnamesePhone } = require('../utils/validators');
 
 /**
  * Lấy các trường văn bản từ body; giá trị không phải chuỗi (mảng `email[]=`, object) thành chuỗi rỗng.
@@ -105,6 +106,8 @@ const authController = {
 
     if (!email || !email.trim()) {
       errors.push('Vui lòng nhập địa chỉ email.');
+    } else if (!isValidEmail(email)) {
+      errors.push('Địa chỉ email không đúng định dạng.');
     }
     if (!password) {
       errors.push('Vui lòng nhập mật khẩu.');
@@ -201,7 +204,7 @@ const authController = {
     if (!fullName || !fullName.trim()) {
       errors.push('Vui lòng nhập họ và tên.');
     }
-    if (!email || !email.trim() || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       errors.push('Vui lòng nhập địa chỉ email hợp lệ.');
     }
     if (!password || password.length < 6) {
@@ -220,6 +223,9 @@ const authController = {
       }
       if (!categories || !categories.trim()) {
         errors.push('Vui lòng nhập nhóm ngành nghề chế tác (ví dụ: Gốm sứ, Lụa tơ tằm).');
+      }
+      if (phone && phone.trim() && !isValidVietnamesePhone(phone)) {
+        errors.push('Số điện thoại liên hệ không đúng định dạng Việt Nam (ví dụ: 0912345678 hoặc +84912345678).');
       }
     }
 
