@@ -34,7 +34,9 @@ function createHelmet() {
         upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null
       }
     },
-    crossOriginEmbedderPolicy: false
+    crossOriginEmbedderPolicy: false,
+    // OpenStreetMap chặn (403) yêu cầu tải ô bản đồ không có Referer; chỉ gửi origin khi khác miền.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
   });
 }
 
