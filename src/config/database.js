@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const SqliteAdapter = require('../db/SqliteAdapter');
+const { VIETNAM_CRAFT_VILLAGES, EXTRA_HERITAGE_NEWS } = require('../data/craftVillagesSeed');
 
 /** Phiên bản schema hiện tại, lưu trong PRAGMA user_version. */
 const SCHEMA_VERSION = 6;
@@ -335,13 +336,153 @@ function bootstrapAdmin({ email, password, fullName = 'Quản Trị Viên vCraft
 }
 
 /**
+ * Bổ sung đồng bộ (idempotent) toàn bộ các làng nghề truyền thống tiêu biểu khắp Việt Nam
+ * cùng sản phẩm, ảnh chi tiết, nhật ký chế tác và bản tin di sản mà không ghi đè dữ liệu sẵn có.
+ * @param {SqliteAdapter} [target]
+ */
+function seedVietnamCraftVillages(target = adapter) {
+  const statement = (sql) => ({ run: (...params) => target.run(sql, params) });
+  const artisanPass = bcrypt.hashSync('Artisan@123', 10);
+
+  target.transaction(() => {
+    const insertUser = statement(`
+      INSERT INTO users (full_name, email, password_hash, role, status, created_at)
+      VALUES (?, ?, ?, 'artisan', 'approved', datetime('now'))
+    `);
+
+    const insertProfile = statement(`
+      INSERT INTO artisan_profiles (
+        user_id, slug, workshop_name, story, address, latitude, longitude,
+        is_open, visiting_hours, categories, phone, cover_image, gallery_images, certificate_image
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const insertProduct = statement(`
+      INSERT INTO products (
+        artisan_id, slug, name, category, description, price, inventory, hero_image, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published')
+    `);
+
+    const insertImage = statement(`
+      INSERT INTO product_images (product_id, image_path, alt_text, sort_order)
+      VALUES (?, ?, ?, ?)
+    `);
+
+    const insertStep = statement(`
+      INSERT INTO production_steps (product_id, title, description, occurred_at, image_path, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+
+    const insertNews = statement(`
+      INSERT INTO news (title, slug, excerpt, body, cover_image, is_published, published_at)
+      VALUES (?, ?, ?, ?, ?, 1, ?)
+    `);
+
+    for (const village of VIETNAM_CRAFT_VILLAGES) {
+      let userRow = target.get('SELECT id FROM users WHERE email = ?', [village.user.email]);
+      let userId = userRow ? userRow.id : null;
+      if (!userId) {
+        userId = insertUser.run(village.user.fullName, village.user.email, artisanPass).lastInsertId;
+      }
+
+      const existingProfile = target.get(
+        'SELECT id, cover_image FROM artisan_profiles WHERE user_id = ? OR slug = ?',
+        [userId, village.profile.slug]
+      );
+      if (!existingProfile) {
+        insertProfile.run(
+          userId,
+          village.profile.slug,
+          village.profile.workshopName,
+          village.profile.story,
+          village.profile.address,
+          village.profile.latitude,
+          village.profile.longitude,
+          village.profile.isOpen,
+          village.profile.visitingHours,
+          village.profile.categories,
+          village.profile.phone,
+          village.profile.coverImage,
+          JSON.stringify(village.profile.galleryImages || []),
+          village.profile.certificateImage || null
+        );
+      } else if (existingProfile.cover_image && existingProfile.cover_image.startsWith('/images/heritage/') && existingProfile.cover_image !== village.profile.coverImage) {
+        target.run(
+          'UPDATE artisan_profiles SET cover_image = ?, gallery_images = ?, certificate_image = ? WHERE id = ?',
+          [
+            village.profile.coverImage,
+            JSON.stringify(village.profile.galleryImages || []),
+            village.profile.certificateImage || null,
+            existingProfile.id
+          ]
+        );
+      }
+
+      for (const product of village.products || []) {
+        const existingProduct = target.get('SELECT id, hero_image FROM products WHERE slug = ?', [product.slug]);
+        if (existingProduct) {
+          if (existingProduct.hero_image && existingProduct.hero_image.startsWith('/images/heritage/') && existingProduct.hero_image !== product.heroImage) {
+            target.run('UPDATE products SET hero_image = ? WHERE id = ?', [product.heroImage, existingProduct.id]);
+          }
+          continue;
+        }
+
+        const productId = insertProduct.run(
+          userId,
+          product.slug,
+          product.name,
+          product.category,
+          product.description,
+          product.price,
+          product.inventory,
+          product.heroImage
+        ).lastInsertId;
+
+        (product.images || []).forEach((img, index) => {
+          insertImage.run(productId, img.path, img.alt, index + 1);
+        });
+
+        (product.steps || []).forEach((step, index) => {
+          insertStep.run(
+            productId,
+            step.title,
+            step.description,
+            step.occurredAt,
+            step.imagePath,
+            index + 1
+          );
+        });
+      }
+    }
+
+    for (const article of EXTRA_HERITAGE_NEWS) {
+      const existingNews = target.get('SELECT id, cover_image FROM news WHERE slug = ?', [article.slug]);
+      if (!existingNews) {
+        insertNews.run(
+          article.title,
+          article.slug,
+          article.excerpt,
+          article.body,
+          article.coverImage,
+          article.publishedAt
+        );
+      } else if (existingNews.cover_image && existingNews.cover_image.startsWith('/images/heritage/') && existingNews.cover_image !== article.coverImage) {
+        target.run('UPDATE news SET cover_image = ? WHERE id = ?', [article.coverImage, existingNews.id]);
+      }
+    }
+  });
+}
+
+/**
  * Nạp dữ liệu mẫu cố định (tài khoản demo mật khẩu công khai) nếu CSDL chưa có admin demo.
+ * Đồng thời đồng bộ bổ sung các làng nghề truyền thống Việt Nam (idempotent).
  * Chỉ dùng cho phát triển/demo; production dùng {@link bootstrapAdmin}.
  * @param {SqliteAdapter} [target]
  */
 function seedDatabase(target = adapter) {
   const existingAdmin = target.get('SELECT id FROM users WHERE email = ?', ['admin@vcraft.vn']);
   if (existingAdmin) {
+    seedVietnamCraftVillages(target);
     return;
   }
 
@@ -662,6 +803,8 @@ function seedDatabase(target = adapter) {
       'submitted'
     );
   });
+
+  seedVietnamCraftVillages(target);
 }
 
 module.exports = {
@@ -670,5 +813,6 @@ module.exports = {
   createAdapter,
   initializeDatabase,
   seedDatabase,
+  seedVietnamCraftVillages,
   bootstrapAdmin
 };

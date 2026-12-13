@@ -147,7 +147,7 @@ class ArtisanModel extends BaseModel {
       FROM artisan_profiles ap
       JOIN users u ON ap.user_id = u.id
       ${whereSql}
-      ORDER BY ap.is_open DESC, ap.workshop_name ASC
+      ORDER BY ap.is_open DESC, ap.id ASC
       LIMIT ? OFFSET ?
     `;
 
@@ -184,6 +184,7 @@ class ArtisanModel extends BaseModel {
         ap.user_id,
         ap.slug,
         ap.workshop_name,
+        ap.story,
         ap.address,
         ap.latitude,
         ap.longitude,

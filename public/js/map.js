@@ -16,9 +16,9 @@
     return;
   }
 
-  // Vietnam / Hanoi default center
-  const DEFAULT_CENTER = [21.0285, 105.8542];
-  const DEFAULT_ZOOM = 11;
+  // Vietnam default center (spanning North, Central, South)
+  const DEFAULT_CENTER = [16.0544, 108.2022];
+  const DEFAULT_ZOOM = 6;
 
   // Extract valid coordinates upfront
   const bounds = [];

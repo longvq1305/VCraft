@@ -253,7 +253,7 @@ class ProductModel extends BaseModel {
       JOIN users u ON p.artisan_id = u.id
       LEFT JOIN artisan_profiles ap ON ap.user_id = u.id
       WHERE p.status = 'published' AND u.status = 'approved'
-      ORDER BY p.id DESC
+      ORDER BY (p.model_path IS NOT NULL) DESC, p.id ASC
       LIMIT ?
     `, [limit]);
   }

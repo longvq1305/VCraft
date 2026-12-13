@@ -109,8 +109,8 @@
   --btn-danger-border: #B91C1C;
 
   /* Paper Panel Gradients */
-  --paper-gradient-start: rgba(255, 249, 225, 0.9);
-  --paper-gradient-end: rgba(244, 232, 199, 0.45);
+  --paper-gradient-start: rgba(255, 249, 225, 0.94);
+  --paper-gradient-end: rgba(244, 232, 199, 0.88);
 
   /* Theme-specific imagery, brand surfaces and inline map markers */
   --paper-texture: url('/images/heritage/paper-texture.webp');
@@ -515,6 +515,22 @@ html[data-theme="dark"] .motif-bamboo-lanterns {
     rgba(250, 246, 237, 0.72) 0%,
     rgba(250, 246, 237, 0.34) 68%,
     rgba(250, 246, 237, 0) 100%
+  );
+}
+
+/* Light mode readability: tone the day motifs down and widen the paper veil
+   so the decorations stay in the margins instead of competing with content.
+   Specificity (0,3,1) beats the per-motif opacity in the aspect-ratio media queries. */
+html:not([data-theme="dark"]) .heritage-realm--day .heritage-motif {
+  opacity: 0.5;
+}
+
+html:not([data-theme="dark"]) .heritage-reading-veil {
+  background: radial-gradient(
+    ellipse 62% 78% at 50% 50%,
+    rgba(250, 246, 237, 0.90) 0%,
+    rgba(250, 246, 237, 0.62) 62%,
+    rgba(250, 246, 237, 0.12) 100%
   );
 }
 
@@ -7538,11 +7554,11 @@ html[data-theme="dark"] .map-view-header {
 }
 
 .paper-panel:not(.map-sidebar) {
-  background-color: rgba(255, 253, 248, 0.86);
+  background-color: rgba(255, 253, 248, 0.95);
   background-image: radial-gradient(
     ellipse at top,
-    rgba(255, 249, 225, 0.82) 0%,
-    rgba(244, 232, 199, 0.68) 100%
+    rgba(255, 251, 236, 0.90) 0%,
+    rgba(248, 240, 218, 0.82) 100%
   );
 }
 
@@ -7613,6 +7629,20 @@ html[data-theme="dark"] .paper-panel:not(.map-sidebar) {
   background-color: transparent;
   --poster-color: transparent;
   filter: none;
+}
+
+/* Light mode: the viewer is transparent, so white/pale glazes vanished against the
+   cream paper. A mid-tone warm "studio backdrop" with a vignette keeps both pale and
+   dark pieces readable. Dark mode already has enough contrast and is left as is. */
+html:not([data-theme="dark"]) .product-model-wrap,
+html:not([data-theme="dark"]) .model-3d-stage {
+  background-color: #A8977F;
+  background-image: radial-gradient(
+    ellipse 75% 70% at 50% 44%,
+    #D3C6AF 0%,
+    #B5A48B 55%,
+    #85735F 100%
+  );
 }
 
 .product-model-wrap .product-model-back-btn {

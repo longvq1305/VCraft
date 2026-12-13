@@ -45,8 +45,8 @@
             type="text"
             id="map-search-input"
             class="form-control form-control-sm"
-            placeholder="Lọc xưởng theo tên, làng nghề..."
-            aria-label="Lọc xưởng theo tên hoặc làng nghề"
+            placeholder="Lọc xưởng theo tên, ngành nghề, tỉnh/thành..."
+            aria-label="Lọc xưởng theo tên, ngành nghề hoặc tỉnh/thành"
           >
         </div>
       </div>
@@ -63,6 +63,7 @@
               data-lng="<%= ws.longitude %>"
               data-name="<%= ws.workshop_name.toLowerCase() %>"
               data-cat="<%= (ws.categories || '').toLowerCase() %>"
+              data-address="<%= (ws.address || '').toLowerCase() %>"
               tabindex="0"
               role="button"
               aria-label="Chọn <%= ws.workshop_name %> trên bản đồ"
