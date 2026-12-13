@@ -2,10 +2,8 @@ const crypto = require('crypto');
 
 // Chỉ hoãn kiểm tra cho các route có Multer rồi validateCsrf.
 const multipartUploadPaths = {
-  POST: /^\/(?:api\/)?artisan\/products(?:\/\d+\/steps)?$/,
-  PUT: /^\/(?:api\/)?artisan\/(?:profile|products\/\d+(?:\/steps\/\d+)?)$/
-  POST: /^\/artisan\/products(?:\/\d+\/(?:steps|scans\/photos))?$/,
-  PUT: /^\/artisan\/(?:profile|products\/\d+(?:\/steps\/\d+|\/model)?)$/
+  POST: /^\/(?:api\/)?artisan\/products(?:\/\d+\/(?:steps|scans\/photos))?$/,
+  PUT: /^\/(?:api\/)?artisan\/(?:profile|products\/\d+(?:\/steps\/\d+|\/model)?)$/
 };
 
 /**
