@@ -4,7 +4,8 @@ const bcrypt = require('bcryptjs');
 const SqliteAdapter = require('../db/SqliteAdapter');
 
 /** Phiên bản schema hiện tại, lưu trong PRAGMA user_version. */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 6;
+const SCAN_SOURCE_COLUMN = "source_kind TEXT NOT NULL DEFAULT 'video' CHECK(source_kind IN ('video','photos'))";
 
 const QUOTE_STATUSES = ['draft', 'sent', 'bidding', 'accepted', 'in_production', 'delivered', 'cancelled'];
 
@@ -109,6 +110,18 @@ function migrate(target) {
     target.exec('ALTER TABLE orders ADD COLUMN request_token TEXT');
   }
   target.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_buyer_request_token ON orders(buyer_id, request_token)');
+  // v4: mô hình 3D (GLB) của tác phẩm.
+  const productDefinition = target.getTableDefinition('products');
+  if (!productDefinition.includes('model_path')) {
+    target.exec('ALTER TABLE products ADD COLUMN model_path TEXT');
+  }
+  if (!productDefinition.includes('model_size_bytes')) {
+    target.exec('ALTER TABLE products ADD COLUMN model_size_bytes INTEGER');
+  }
+  // v6: giữ các job v5 và đánh dấu mặc định là video; bảng tạo mới đã có cột này.
+  if (!target.getTableDefinition('model_scan_jobs').includes('source_kind')) {
+    target.exec(`ALTER TABLE model_scan_jobs ADD COLUMN ${SCAN_SOURCE_COLUMN}`);
+  }
   target.setSchemaVersion(SCHEMA_VERSION);
 }
 
@@ -159,6 +172,8 @@ function initializeDatabase(target = adapter) {
       price REAL NOT NULL,
       inventory INTEGER NOT NULL DEFAULT 0,
       hero_image TEXT,
+      model_path TEXT,
+      model_size_bytes INTEGER,
       status TEXT NOT NULL CHECK(status IN ('draft', 'published')),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -216,6 +231,25 @@ function initializeDatabase(target = adapter) {
       expires_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS model_scan_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      artisan_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      ${SCAN_SOURCE_COLUMN},
+      status TEXT NOT NULL CHECK(status IN ('queued', 'processing', 'succeeded', 'failed', 'cancelled')),
+      stage TEXT,
+      progress INTEGER NOT NULL DEFAULT 0,
+      video_name TEXT,
+      height_cm REAL,
+      frame_count INTEGER,
+      registered_count INTEGER,
+      error_message TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      started_at TEXT,
+      completed_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS bids (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       quote_id INTEGER NOT NULL REFERENCES quote_requests(id) ON DELETE CASCADE,
@@ -270,6 +304,8 @@ function initializeDatabase(target = adapter) {
     CREATE INDEX IF NOT EXISTS idx_orders_buyer_id ON orders(buyer_id);
     CREATE INDEX IF NOT EXISTS idx_orders_artisan_id ON orders(artisan_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_model_scan_jobs_product ON model_scan_jobs(product_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_model_scan_jobs_status ON model_scan_jobs(status);
   `);
   migrate(target);
 }

@@ -4,6 +4,8 @@ const crypto = require('crypto');
 const multipartUploadPaths = {
   POST: /^\/(?:api\/)?artisan\/products(?:\/\d+\/steps)?$/,
   PUT: /^\/(?:api\/)?artisan\/(?:profile|products\/\d+(?:\/steps\/\d+)?)$/
+  POST: /^\/artisan\/products(?:\/\d+\/(?:steps|scans\/photos))?$/,
+  PUT: /^\/artisan\/(?:profile|products\/\d+(?:\/steps\/\d+|\/model)?)$/
 };
 
 /**
