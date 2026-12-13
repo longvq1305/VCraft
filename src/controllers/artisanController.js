@@ -293,7 +293,7 @@ const artisanController = {
         product,
         categories,
         values: null,
-        errors: []
+        errors: [],
         latestScan: scanService.toPublic(ModelScanJob.findLatestByProduct(product.id)),
         scanAvailable: scanService.isAvailable(),
         scanLimits: scanService.getLimits()
@@ -345,7 +345,10 @@ const artisanController = {
           product,
           categories,
           values: req.body,
-          errors
+          errors,
+          latestScan: scanService.toPublic(ModelScanJob.findLatestByProduct(product.id)),
+          scanAvailable: scanService.isAvailable(),
+          scanLimits: scanService.getLimits()
         });
       }
 
