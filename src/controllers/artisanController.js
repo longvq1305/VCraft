@@ -16,6 +16,10 @@ function setFlash(req, type, message) {
   }
 }
 
+function asText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 const artisanController = {
   dashboard(req, res, next) {
     try {
@@ -73,10 +77,10 @@ const artisanController = {
       const existingProfile = Artisan.findByUserId(userId);
       const errors = [];
 
-      if (!workshop_name || !workshop_name.trim()) {
+      if (!asText(workshop_name)) {
         errors.push('Tên xưởng thủ công không được để trống.');
       }
-      if (phone && phone.trim() && !isValidVietnamesePhone(phone)) {
+      if (asText(phone) && !isValidVietnamesePhone(asText(phone))) {
         errors.push('Số điện thoại liên hệ không đúng định dạng Việt Nam (ví dụ: 0912345678 hoặc +84912345678).');
       }
 
@@ -99,14 +103,14 @@ const artisanController = {
       }
 
       const profileData = {
-        workshop_name: workshop_name.trim(),
-        story: story ? story.trim() : '',
-        address: address ? address.trim() : '',
+        workshop_name: asText(workshop_name),
+        story: asText(story),
+        address: asText(address),
         latitude: latCheck.empty ? null : latCheck.value,
         longitude: lngCheck.empty ? null : lngCheck.value,
-        visiting_hours: visiting_hours ? visiting_hours.trim() : '',
-        categories: categories ? categories.trim() : '',
-        phone: phone ? phone.trim() : '',
+        visiting_hours: asText(visiting_hours),
+        categories: asText(categories),
+        phone: asText(phone),
         is_open: is_open === '1' || is_open === 'on' || is_open === true
       };
 
@@ -214,13 +218,13 @@ const artisanController = {
       const { name, category, description, price, inventory, status } = req.body;
       const errors = [];
 
-      if (!name || !name.trim()) {
+      if (!asText(name)) {
         errors.push('Tên tác phẩm không được để trống.');
       }
-      if (!category || !category.trim()) {
+      if (!asText(category)) {
         errors.push('Danh mục tác phẩm không được để trống.');
       }
-      if (!description || !description.trim()) {
+      if (!asText(description)) {
         errors.push('Mô tả tác phẩm không được để trống.');
       }
 
@@ -335,13 +339,13 @@ const artisanController = {
       const { name, category, description, price, inventory, status } = req.body;
       const errors = [];
 
-      if (!name || !name.trim()) {
+      if (!asText(name)) {
         errors.push('Tên tác phẩm không được để trống.');
       }
-      if (!category || !category.trim()) {
+      if (!asText(category)) {
         errors.push('Danh mục tác phẩm không được để trống.');
       }
-      if (!description || !description.trim()) {
+      if (!asText(description)) {
         errors.push('Mô tả tác phẩm không được để trống.');
       }
 
@@ -455,7 +459,7 @@ const artisanController = {
 
       const { title, description, occurred_at } = req.body;
 
-      if (!title || !title.trim()) {
+      if (!asText(title)) {
         setFlash(req, 'error', 'Tiêu đề công đoạn chế tác không được để trống.');
         return res.redirect(`/artisan/products/${productId}/edit#timeline`);
       }
@@ -506,7 +510,7 @@ const artisanController = {
       }
 
       const { title, description, occurred_at } = req.body;
-      if (!title || !title.trim()) {
+      if (!asText(title)) {
         setFlash(req, 'error', 'Tiêu đề công đoạn chế tác không được để trống.');
         return res.redirect(`/artisan/products/${productId}/edit#timeline`);
       }

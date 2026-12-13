@@ -1566,6 +1566,13 @@
         sheet.classList.add('is-unrolled', 'is-stamping');
 
         if (isAjaxSeal) {
+          var onSealComplete = function() {
+            timers.forEach(clearTimeout);
+            timers = [];
+            resetSheetState(form);
+          };
+          form.addEventListener('vcraft:seal-complete', onSealComplete, { once: true });
+
           timers.push(setTimeout(function() {
             sheet.classList.add('is-stamped');
           }, 220));
@@ -1573,8 +1580,9 @@
           timers.push(setTimeout(dispatchActualSubmit, 480));
 
           timers.push(setTimeout(function() {
+            form.removeEventListener('vcraft:seal-complete', onSealComplete);
             resetSheetState(form);
-          }, 2200));
+          }, 12000));
           return;
         }
 

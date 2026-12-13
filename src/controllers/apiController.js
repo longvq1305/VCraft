@@ -15,6 +15,10 @@ const { formatCurrency, formatDate, getStatusBadge } = require('../utils/formatt
  * @param {Object} [payload]
  * @param {number} [status=200]
  */
+function asText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function sendSuccess(res, payload = {}, status = 200) {
   return res.status(status).json({ ok: true, ...payload });
 }
@@ -217,7 +221,8 @@ const apiController = {
       }
 
       const { title, description, occurred_at } = req.body;
-      if (!title || !title.trim()) {
+      const safeTitle = asText(title);
+      if (!safeTitle) {
         throw new ValidationError('Tiêu đề công đoạn chế tác không được để trống.');
       }
 
@@ -229,9 +234,9 @@ const apiController = {
         }
 
         step = Product.addStep(productId, userId, {
-          title: title.trim(),
-          description: description ? description.trim() : '',
-          occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : new Date().toISOString(),
+          title: safeTitle,
+          description: asText(description),
+          occurred_at: asText(occurred_at) || new Date().toISOString(),
           image_path: imagePath
         });
       } catch (uploadOrDbErr) {
@@ -269,7 +274,8 @@ const apiController = {
       }
 
       const { title, description, occurred_at } = req.body;
-      if (!title || !title.trim()) {
+      const safeTitle = asText(title);
+      if (!safeTitle) {
         throw new ValidationError('Tiêu đề công đoạn chế tác không được để trống.');
       }
 
@@ -281,9 +287,9 @@ const apiController = {
         }
 
         updatedStep = Product.updateStep(stepId, productId, userId, {
-          title: title.trim(),
-          description: description !== undefined ? description.trim() : existingStep.description,
-          occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
+          title: safeTitle,
+          description: description !== undefined ? asText(description) : existingStep.description,
+          occurred_at: asText(occurred_at) || existingStep.occurred_at,
           image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
         });
       } catch (uploadOrDbErr) {

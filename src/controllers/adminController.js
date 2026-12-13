@@ -6,6 +6,10 @@ const imageService = require('../services/imageService');
 const { ValidationError } = require('../errors/AppError');
 const { isValidEmail, isValidVietnamesePhone, parseCoordinateInRange } = require('../utils/validators');
 
+function asText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function isSafeCoverImageUrl(rawUrl) {
   if (rawUrl === undefined || rawUrl === null) return true;
   const trimmed = String(rawUrl).trim();
@@ -118,13 +122,21 @@ const adminController = {
     } = req.body;
 
     const errors = [];
-    if (!fullName || !fullName.trim()) errors.push('Vui lòng nhập họ và tên nghệ nhân.');
-    if (!isValidEmail(email)) errors.push('Vui lòng nhập địa chỉ email hợp lệ.');
-    if (!password || password.length < 6) errors.push('Mật khẩu tối thiểu 6 ký tự.');
-    if (!workshopName || !workshopName.trim()) errors.push('Vui lòng nhập tên xưởng / thương hiệu thủ công.');
-    if (!address || !address.trim()) errors.push('Vui lòng nhập địa chỉ làng nghề.');
-    if (!categories || !categories.trim()) errors.push('Vui lòng nhập danh mục nghề thủ công.');
-    if (phone && phone.trim() && !isValidVietnamesePhone(phone)) {
+    const safeFullName = asText(fullName);
+    const safeEmail = asText(email);
+    const safePassword = typeof password === 'string' ? password : '';
+    const safeWorkshopName = asText(workshopName);
+    const safeAddress = asText(address);
+    const safeCategories = asText(categories);
+    const safePhone = asText(phone);
+
+    if (!safeFullName) errors.push('Vui lòng nhập họ và tên nghệ nhân.');
+    if (!isValidEmail(safeEmail)) errors.push('Vui lòng nhập địa chỉ email hợp lệ.');
+    if (!safePassword || safePassword.length < 6) errors.push('Mật khẩu tối thiểu 6 ký tự.');
+    if (!safeWorkshopName) errors.push('Vui lòng nhập tên xưởng / thương hiệu thủ công.');
+    if (!safeAddress) errors.push('Vui lòng nhập địa chỉ làng nghề.');
+    if (!safeCategories) errors.push('Vui lòng nhập danh mục nghề thủ công.');
+    if (safePhone && !isValidVietnamesePhone(safePhone)) {
       errors.push('Số điện thoại không đúng định dạng Việt Nam (ví dụ: 0912345678 hoặc +84912345678).');
     }
 
@@ -133,8 +145,8 @@ const adminController = {
     const lngCheck = parseCoordinateInRange(longitude, -180, 180);
     if (!lngCheck.valid) errors.push('Kinh độ (Longitude) phải nằm trong khoảng [-180, 180].');
 
-    if (email && email.trim()) {
-      const existing = User.findByEmail(email.trim());
+    if (safeEmail) {
+      const existing = User.findByEmail(safeEmail);
       if (existing) {
         errors.push('Địa chỉ email này đã tồn tại trong hệ thống.');
       }
@@ -232,9 +244,9 @@ const adminController = {
     const { title, excerpt, body, coverImage, isPublished } = req.body;
     const errors = [];
 
-    if (!title || !title.trim()) errors.push('Vui lòng nhập tiêu đề bản tin.');
-    if (!excerpt || !excerpt.trim()) errors.push('Vui lòng nhập tóm tắt ngắn.');
-    if (!body || !body.trim()) errors.push('Vui lòng nhập nội dung bản tin.');
+    if (!asText(title)) errors.push('Vui lòng nhập tiêu đề bản tin.');
+    if (!asText(excerpt)) errors.push('Vui lòng nhập tóm tắt ngắn.');
+    if (!asText(body)) errors.push('Vui lòng nhập nội dung bản tin.');
     if (!isSafeCoverImageUrl(coverImage)) {
       errors.push('Đường dẫn ảnh bìa không hợp lệ (chỉ chấp nhận URL http/https hoặc đường dẫn nội bộ /...).');
     }
@@ -301,9 +313,9 @@ const adminController = {
     const { title, excerpt, body, coverImage, isPublished } = req.body;
     const errors = [];
 
-    if (!title || !title.trim()) errors.push('Vui lòng nhập tiêu đề bản tin.');
-    if (!excerpt || !excerpt.trim()) errors.push('Vui lòng nhập tóm tắt ngắn.');
-    if (!body || !body.trim()) errors.push('Vui lòng nhập nội dung bản tin.');
+    if (!asText(title)) errors.push('Vui lòng nhập tiêu đề bản tin.');
+    if (!asText(excerpt)) errors.push('Vui lòng nhập tóm tắt ngắn.');
+    if (!asText(body)) errors.push('Vui lòng nhập nội dung bản tin.');
     if (!isSafeCoverImageUrl(coverImage)) {
       errors.push('Đường dẫn ảnh bìa không hợp lệ (chỉ chấp nhận URL http/https hoặc đường dẫn nội bộ /...).');
     }

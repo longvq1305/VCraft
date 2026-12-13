@@ -379,7 +379,7 @@ class ProductModel extends BaseModel {
   update(id, artisanId, data, newGalleryImagePaths = []) {
     const existing = this.findByIdAndArtisanId(id, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa.');
     }
 
     const price = data.price !== undefined ? Math.max(0, Number(data.price) || 0) : existing.price;
