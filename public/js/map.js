@@ -175,8 +175,26 @@
       : '/images/heritage/pottery-kiln.webp';
   }
 
+  let spotlightCloseTimer = null;
+
+  function closeSpotlight() {
+    if (!spotlightCard || spotlightCard.hidden) return;
+    if (spotlightCloseTimer !== null) {
+      window.clearTimeout(spotlightCloseTimer);
+    }
+    spotlightCard.classList.remove('is-visible');
+    spotlightCloseTimer = window.setTimeout(() => {
+      spotlightCloseTimer = null;
+      spotlightCard.hidden = true;
+    }, 260);
+  }
+
   function showSpotlight(ws) {
     if (!spotlightCard || !ws) return;
+    if (spotlightCloseTimer !== null) {
+      window.clearTimeout(spotlightCloseTimer);
+      spotlightCloseTimer = null;
+    }
     const cleanArtisan = String(ws.artisan_name || '').replace(/^Nghệ nhân\s+/i, '');
     if (spotlightImg) {
       spotlightImg.src = safeCover(ws.cover_image);
@@ -205,9 +223,11 @@
   }
 
   if (spotlightClose && spotlightCard) {
-    spotlightClose.addEventListener('click', () => {
-      spotlightCard.classList.remove('is-visible');
-      setTimeout(() => { spotlightCard.hidden = true; }, 260);
+    spotlightClose.addEventListener('click', closeSpotlight);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !spotlightCard.hidden) {
+        closeSpotlight();
+      }
     });
   }
 
@@ -335,15 +355,35 @@
       };
     });
 
+    const listContainer = document.querySelector('.map-workshops-list');
+    let emptySearchEl = document.getElementById('map-search-empty');
+    if (!emptySearchEl && listContainer) {
+      emptySearchEl = document.createElement('div');
+      emptySearchEl.id = 'map-search-empty';
+      emptySearchEl.className = 'empty-state p-3';
+      emptySearchEl.hidden = true;
+      emptySearchEl.setAttribute('role', 'status');
+      const msg = document.createElement('p');
+      msg.textContent = 'Không tìm thấy xưởng thủ công phù hợp với từ khóa.';
+      emptySearchEl.appendChild(msg);
+      listContainer.appendChild(emptySearchEl);
+    }
+
     let filterRafId = null;
     searchInput.addEventListener('input', function(e) {
       const query = e.target.value.toLowerCase().trim();
       if (filterRafId !== null) window.cancelAnimationFrame(filterRafId);
       filterRafId = window.requestAnimationFrame(() => {
         filterRafId = null;
+        let visibleCount = 0;
         for (let i = 0; i < searchEntries.length; i++) {
           const entry = searchEntries[i];
-          entry.item.hidden = query !== '' && !entry.text.includes(query);
+          const shouldHide = query !== '' && !entry.text.includes(query);
+          entry.item.hidden = shouldHide;
+          if (!shouldHide) visibleCount += 1;
+        }
+        if (emptySearchEl) {
+          emptySearchEl.hidden = !(query !== '' && visibleCount === 0);
         }
       });
     });

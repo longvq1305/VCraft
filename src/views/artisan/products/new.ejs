@@ -39,6 +39,7 @@
           method="POST"
           enctype="multipart/form-data"
           class="vcraft-form"
+          novalidate
         >
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
@@ -107,7 +108,7 @@
                   id="product-price"
                   name="price"
                   min="0"
-                  step="1000"
+                  step="1"
                   value="<%= pv.price !== undefined ? pv.price : '' %>"
                   data-vnd-preview="product-price-preview"
                   class="form-control"

@@ -53,6 +53,7 @@
           method="POST"
           enctype="multipart/form-data"
           class="vcraft-form"
+          novalidate
         >
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
@@ -107,7 +108,7 @@
                   id="product-price"
                   name="price"
                   min="0"
-                  step="1000"
+                  step="1"
                   class="form-control"
                   value="<%= pv.price !== undefined ? pv.price : '' %>"
                   data-vnd-preview="product-price-preview"
@@ -467,6 +468,7 @@
                   method="POST"
                   enctype="multipart/form-data"
                   class="vcraft-form mt-3"
+                  novalidate
                 >
                   <input type="hidden" name="_csrf" value="<%= safeCsrfToken %>">
                   <div class="form-group">
@@ -695,6 +697,7 @@
                           method="POST"
                           enctype="multipart/form-data"
                           class="vcraft-form p-3 bg-light"
+                          novalidate
                         >
                           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                           <div class="grid grid-2">
@@ -765,6 +768,7 @@
             method="POST"
             enctype="multipart/form-data"
             class="vcraft-form"
+            novalidate
           >
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 

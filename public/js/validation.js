@@ -66,10 +66,24 @@
     return (field.closest && field.closest('.form-group')) || field.parentNode;
   }
 
+  function getFieldErrorId(field) {
+    const rawKey = (field.id || field.name || 'field').replace(/[^a-zA-Z0-9_-]/g, '-');
+    return 'field-error-' + rawKey;
+  }
+
   function clearFieldError(field) {
     if (!field) return;
     field.classList.remove('is-invalid');
     field.removeAttribute('aria-invalid');
+    const errId = getFieldErrorId(field);
+    const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(function(t) {
+      return t && t !== errId;
+    });
+    if (describedBy.length > 0) {
+      field.setAttribute('aria-describedby', describedBy.join(' '));
+    } else {
+      field.removeAttribute('aria-describedby');
+    }
     if (typeof field.setCustomValidity === 'function') {
       field.setCustomValidity('');
     }
@@ -99,10 +113,12 @@
     if (!container) return;
 
     const key = field.id || field.name || '';
+    const errId = getFieldErrorId(field);
     let errorEl = container.querySelector('.field-error[data-for="' + key + '"]');
     if (!errorEl) {
       errorEl = document.createElement('div');
       errorEl.className = 'field-error';
+      errorEl.id = errId;
       errorEl.setAttribute('data-for', key);
       errorEl.setAttribute('role', 'alert');
       if (field.nextSibling) {
@@ -112,6 +128,12 @@
       }
     }
     errorEl.textContent = message;
+
+    const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (describedBy.indexOf(errId) === -1) {
+      describedBy.push(errId);
+      field.setAttribute('aria-describedby', describedBy.join(' '));
+    }
   }
 
   /* -----------------------------------------------------------------------
@@ -149,18 +171,20 @@
     }
 
     if (input.name === 'gallery_images') {
-      const existingCount = document.querySelectorAll('.gallery-preview-item').length;
+      const existingCount = document.querySelectorAll('.gallery-preview-item, .edit-gallery-card').length;
       if (files.length > MAX_GALLERY_FILES) {
         return 'Ch\u1ec9 \u0111\u01b0\u1ee3c t\u1ea3i l\u00ean t\u1ed1i \u0111a ' + MAX_GALLERY_FILES + ' \u1ea3nh m\u1ed7i l\u1ea7n.';
       }
       if (existingCount > 0 && existingCount + files.length > MAX_GALLERY_FILES) {
-        return 'T\u1ed5ng s\u1ed1 \u1ea3nh th\u01b0 vi\u1ec7n x\u01b0\u1edfng kh\u00f4ng \u0111\u01b0\u1ee3c v\u01b0\u1ee3t qu\u00e1 ' + MAX_GALLERY_FILES + ' \u1ea3nh (hi\u1ec7n c\u00f3 ' + existingCount + ' \u1ea3nh).';
+        return 'T\u1ed5ng s\u1ed1 \u1ea3nh th\u01b0 vi\u1ec7n kh\u00f4ng \u0111\u01b0\u1ee3c v\u01b0\u1ee3t qu\u00e1 ' + MAX_GALLERY_FILES + ' \u1ea3nh (hi\u1ec7n c\u00f3 ' + existingCount + ' \u1ea3nh).';
       }
     }
 
+    const ALLOWED_IMAGE_EXT = /\.(?:jpe?g|png|webp|gif|avif)$/i;
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      if (f.type && !ALLOWED_IMAGE_TYPES.has(f.type.toLowerCase())) {
+      const mimeOk = f.type ? ALLOWED_IMAGE_TYPES.has(f.type.toLowerCase()) : ALLOWED_IMAGE_EXT.test(f.name || '');
+      if (!mimeOk) {
         return 'T\u1ec7p "' + f.name + '" kh\u00f4ng \u0111\u00fang \u0111\u1ecbnh d\u1ea1ng \u1ea3nh h\u1ee3p l\u1ec7 (JPEG, PNG, WebP, GIF, AVIF).';
       }
       if (f.size > MAX_FILE_SIZE_BYTES) {
@@ -295,7 +319,7 @@
         error = 'Vui l\u00f2ng nh\u1eadp n\u1ed9i dung chi ti\u1ebft b\u1ea3n tin.';
       } else if (name === 'coverImage' && val) {
         const lower = val.toLowerCase();
-        if (lower.startsWith('javascript:') || lower.startsWith('vbscript:')) {
+        if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:')) {
           error = '\u0110\u01b0\u1eddng d\u1eabn \u1ea3nh b\u00eca kh\u00f4ng h\u1ee3p l\u1ec7.';
         }
       }
@@ -565,7 +589,10 @@
         if (Number.isInteger(days) && days > 0) {
           const today = (form && form.getAttribute('data-today')) || todayInVietnam();
           const computed = addDaysToIsoDate(today, days);
-          if (computed) dateInput.value = computed;
+          if (computed) {
+            dateInput.value = computed;
+            if (form) validateFieldInForm(form, dateInput);
+          }
         }
       }
     });
@@ -589,6 +616,7 @@
         const diff = diffDaysIso(today, target.value);
         if (diff !== null && diff >= 0) {
           daysInput.value = String(Math.max(1, diff));
+          if (form) validateFieldInForm(form, daysInput);
         }
       }
     });

@@ -61,10 +61,13 @@ function resolveSafeReturnPath(req) {
     }
   }
 
-  const orig = req.originalUrl;
-  if (typeof orig === 'string' && /^\/(?!\/|\\)/.test(orig)) {
-    return orig;
+  const rawOrig = typeof req.originalUrl === 'string' ? req.originalUrl.split('?')[0] : '';
+  if (rawOrig === '/artisan/products') return '/artisan/products/new';
+  const prodEditMatch = rawOrig.match(/^\/artisan\/products\/(\d+)(?:\/steps(?:\/\d+)?)?$/);
+  if (prodEditMatch) {
+    return `/artisan/products/${prodEditMatch[1]}/edit`;
   }
+  if (rawOrig === '/artisan/profile') return '/artisan/profile';
   return '/';
 }
 

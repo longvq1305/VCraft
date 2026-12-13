@@ -62,11 +62,28 @@ test('imageService chống Open Redirect khi Multer báo lỗi với Referer ngo
     })
     .expect(302);
 
-  assert.ok(
-    res.headers.location.startsWith('/') && !res.headers.location.startsWith('//'),
-    `Location phải là đường dẫn nội bộ an toàn, nhận: ${res.headers.location}`
+  assert.equal(
+    res.headers.location,
+    '/artisan/products/new',
+    `Location phải rơi về trang form GET hợp lệ, nhận: ${res.headers.location}`
   );
   assert.ok(!res.headers.location.includes('evil.example'));
+});
+
+test('Controller chống type-confusion (mảng trong req.body) trả 400 thay vì TypeError 500', async () => {
+  const admin = await login('admin@vcraft.vn', 'Admin@123');
+  const form = await admin.get('/admin/news/new').expect(200);
+  const res = await admin
+    .post('/admin/news')
+    .type('form')
+    .send({
+      _csrf: csrf(form),
+      title: ['mang-1', 'mang-2'],
+      excerpt: ['tom-tat-1', 'tom-tat-2'],
+      body: ['noi-dung-1', 'noi-dung-2']
+    })
+    .expect(400);
+  assert.match(res.text, /tiêu đề bản tin/);
 });
 
 test('productController chặn bản nháp và nghệ nhân bị tạm ngưng trên show, story và qr.png', async () => {
@@ -201,7 +218,11 @@ test('OrderService chấp nhận số điện thoại Việt Nam có khoảng tr
   orderService.cancelOrder({ orderId: order.id, buyerId: buyer.id });
 });
 
-test('Product.delete / deleteStep / deleteImage ném NotFoundError (404) khi không tìm thấy', () => {
+test('Product.update / delete / deleteStep / deleteImage ném NotFoundError (404) khi không tìm thấy', () => {
+  assert.throws(
+    () => Product.update(999999, 999999, { name: 'Không tồn tại' }),
+    (err) => err instanceof NotFoundError && (err.statusCode === 404 || err.status === 404)
+  );
   assert.throws(
     () => Product.delete(999999, 999999),
     (err) => err instanceof NotFoundError && (err.statusCode === 404 || err.status === 404)

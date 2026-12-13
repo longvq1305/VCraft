@@ -413,8 +413,10 @@
       };
     }
 
-    function syncControls(state) {
-      if (searchInput) searchInput.value = state.q || '';
+    function syncControls(state, forceSearchValue) {
+      if (searchInput && (forceSearchValue || document.activeElement !== searchInput)) {
+        searchInput.value = state.q || '';
+      }
       if (categorySelect) categorySelect.value = state.category || '';
       if (workshopSelect) workshopSelect.value = state.workshop || '';
       if (sortSelect) sortSelect.value = state.sort || 'newest';
@@ -573,7 +575,7 @@
       if (activeAbort) activeAbort.abort();
       activeAbort = typeof AbortController === 'function' ? new AbortController() : null;
 
-      syncControls(state);
+      syncControls(state, historyMode !== 'replace');
       resultsRegion.classList.add('ajax-is-loading');
       resultsRegion.setAttribute('aria-busy', 'true');
 
@@ -704,8 +706,10 @@
       };
     }
 
-    function syncControls(state) {
-      if (searchInput) searchInput.value = state.q || '';
+    function syncControls(state, forceSearchValue) {
+      if (searchInput && (forceSearchValue || document.activeElement !== searchInput)) {
+        searchInput.value = state.q || '';
+      }
       if (categorySelect) categorySelect.value = state.category || '';
 
       if (searchInput && searchInput.parentNode) {
@@ -828,7 +832,7 @@
       if (activeAbort) activeAbort.abort();
       activeAbort = typeof AbortController === 'function' ? new AbortController() : null;
 
-      syncControls(state);
+      syncControls(state, historyMode !== 'replace');
       resultsRegion.classList.add('ajax-is-loading');
       resultsRegion.setAttribute('aria-busy', 'true');
 
@@ -982,6 +986,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1009,6 +1016,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1052,6 +1062,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1081,6 +1094,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1103,6 +1119,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1126,6 +1145,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1146,6 +1168,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
         return;
       }
@@ -1174,6 +1199,9 @@
           showToast(err.message, 'error');
         } finally {
           setFormBusy(form, submitter, false);
+          if (form.hasAttribute('data-seal-ajax')) {
+            form.dispatchEvent(new CustomEvent('vcraft:seal-complete'));
+          }
         }
       }
     });

@@ -10748,7 +10748,8 @@ html[data-theme="dark"] .mascot-smile { stroke: #0F2C36; }
     height: 145px;
   }
 
-  .map-spotlight-card {
+  .map-spotlight-card,
+  .map-spotlight-card.paper-panel {
     left: 0.75rem;
     right: 0.75rem;
     top: auto;
@@ -12468,7 +12469,7 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
 
 
 /* ==========================================================================
-   25. AJAX Toast Notifications, Live Search Suggest & Loading States
+   26. AJAX Toast Notifications, Live Search Suggest & Loading States
    ========================================================================== */
 .ajax-toast-container {
   position: fixed;
@@ -12610,7 +12611,7 @@ html[data-theme="dark"] .search-suggest-item.is-active {
 }
 
 /* ==========================================================================
-   26. Client-Side Validation Errors & Live Conversion Previews
+   27. Client-Side Validation Errors & Live Conversion Previews
    ========================================================================== */
 .form-control.is-invalid,
 .form-select.is-invalid {

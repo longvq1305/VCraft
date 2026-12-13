@@ -623,7 +623,11 @@
       });
     }
 
-    start();
+    if (isMapPage) {
+      setPaused(true);
+    } else {
+      start();
+    }
 
     return {
       step: step,

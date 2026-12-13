@@ -169,7 +169,7 @@
         <% if (product.status === 'published' && product.artisan_status === 'approved' && product.inventory > 0) { %>
           <% if (currentUser?.role === 'buyer') { %>
             <% const fields = orderError?.formData || {}; %>
-            <form action="/orders" method="POST" class="form-standard card paper-panel quick-order-card">
+            <form action="/orders" method="POST" class="form-standard card paper-panel quick-order-card" novalidate>
               <h2 class="card-title">Đặt mua ngay</h2>
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="productId" value="<%= product.id %>">
