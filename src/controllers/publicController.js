@@ -30,13 +30,12 @@ const publicController = {
   catalog(req, res, next) {
     try {
       const { category, workshop, q, sort } = req.query;
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
-
       const totalCount = Product.countPublished({
         category: category || '',
         workshopSlug: workshop || '',
         q: q || ''
       });
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, req.query.limit || 12, totalCount);
 
       const products = Product.findPublished({
         category: category || '',
@@ -47,7 +46,6 @@ const publicController = {
         offset
       });
 
-      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
       const categories = Product.findDistinctCategories();
       const workshops = Artisan.findAllApproved({ limit: 100 });
 
@@ -72,12 +70,11 @@ const publicController = {
   workshops(req, res, next) {
     try {
       const { category, q } = req.query;
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, req.query.limit || 12);
-
       const totalCount = Artisan.countApproved({
         category: category || '',
         q: q || ''
       });
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, req.query.limit || 12, totalCount);
 
       const workshops = Artisan.findAllApproved({
         category: category || '',
@@ -86,7 +83,6 @@ const publicController = {
         offset
       });
 
-      const pagination = BaseModel.buildPagination(page, perPage, totalCount);
       const categories = Artisan.getAllCategories();
 
       res.render('workshops/index', {

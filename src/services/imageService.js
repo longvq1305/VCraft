@@ -43,6 +43,31 @@ const baseMulter = multer({
   }
 });
 
+function resolveSafeReturnPath(req) {
+  const referer = req.header('Referer');
+  if (typeof referer === 'string' && referer.trim()) {
+    const trimmed = referer.trim();
+    if (/^\/(?!\/|\\)/.test(trimmed)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      const reqHost = req.get('host');
+      if (reqHost && parsed.host === reqHost && /^\/(?!\/|\\)/.test(parsed.pathname)) {
+        return `${parsed.pathname}${parsed.search || ''}`;
+      }
+    } catch (_) {
+      // Ignore malformed Referer header
+    }
+  }
+
+  const orig = req.originalUrl;
+  if (typeof orig === 'string' && /^\/(?!\/|\\)/.test(orig)) {
+    return orig;
+  }
+  return '/';
+}
+
 // Middleware wrapper that captures Multer errors and attaches flash/error
 function wrapMulter(multerMiddleware) {
   return (req, res, next) => {
@@ -82,9 +107,8 @@ function wrapMulter(multerMiddleware) {
         res.locals.flash.push({ type: 'error', message });
       }
 
-      // Redirect back or return to previous page if it was a POST request
-      const returnUrl = req.header('Referer') || req.originalUrl || '/';
-      return res.redirect(returnUrl);
+      // Redirect back safely to same-origin path (never raw external Referer)
+      return res.redirect(resolveSafeReturnPath(req));
     });
   };
 }
@@ -140,7 +164,9 @@ async function processAndSaveImage(buffer) {
         fs.unlinkSync(destinationPath);
       } catch (_) { }
     }
-    throw new Error(`Không thể xử lý hình ảnh: ${err.message}`);
+    const uploadErr = new Error('Không thể xử lý hình ảnh tải lên. Vui lòng chọn tệp ảnh hợp lệ.');
+    uploadErr.status = 400;
+    throw uploadErr;
   }
 }
 

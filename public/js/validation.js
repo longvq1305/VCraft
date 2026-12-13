@@ -12,6 +12,7 @@
     'image/avif'
   ]);
   const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+  const MAX_MODEL_SIZE_BYTES = 30 * 1024 * 1024;
   const MAX_GALLERY_FILES = 8;
 
   function todayInVietnam() {
@@ -116,9 +117,32 @@
   /* -----------------------------------------------------------------------
    * 2. File Upload Validator (Client-side)
    * ----------------------------------------------------------------------- */
+  function isIgnoredFileInput(input) {
+    if (!input || input.type !== 'file') return true;
+    if (input.hasAttribute('data-scan-frame-file')) return true;
+    if (input.form && input.form.id === 'scan-photos-form') return true;
+    return false;
+  }
+
   function validateFileInput(input) {
-    if (!input || input.type !== 'file') return '';
+    if (isIgnoredFileInput(input)) return '';
     const files = Array.prototype.slice.call(input.files || []);
+
+    if (input.id === 'model_file' || input.name === 'model_file') {
+      if (input.hasAttribute('required') && files.length === 0) {
+        return 'Vui l\u00f2ng ch\u1ecdn t\u1ec7p m\u00f4 h\u00ecnh 3D (.glb).';
+      }
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        if (!/\.glb$/i.test(f.name || '')) {
+          return 'T\u1ec7p "' + f.name + '" kh\u00f4ng \u0111\u00fang \u0111\u1ecbnh d\u1ea1ng m\u00f4 h\u00ecnh 3D .glb.';
+        }
+        if (f.size > MAX_MODEL_SIZE_BYTES) {
+          return 'T\u1ec7p "' + f.name + '" v\u01b0\u1ee3t qu\u00e1 dung l\u01b0\u1ee3ng t\u1ed1i \u0111a 30MB.';
+        }
+      }
+      return '';
+    }
 
     if (input.hasAttribute('required') && files.length === 0) {
       return 'Vui l\u00f2ng ch\u1ecdn t\u1ec7p h\u00ecnh \u1ea3nh b\u1eaft bu\u1ed9c.';
@@ -309,6 +333,56 @@
       }
     }
 
+    // 8. Quick Order form (POST /orders)
+    else if (actionPath === '/orders') {
+      if (name === 'quantity') {
+        const qty = val === '' ? NaN : Number(val);
+        const maxQty = Number(field.getAttribute('max') || 0);
+        if (!Number.isInteger(qty) || qty < 1) {
+          error = 'S\u1ed1 l\u01b0\u1ee3ng \u0111\u1eb7t mua ph\u1ea3i l\u00e0 s\u1ed1 nguy\u00ean d\u01b0\u01a1ng.';
+        } else if (maxQty > 0 && qty > maxQty) {
+          error = 'S\u1ed1 l\u01b0\u1ee3ng \u0111\u1eb7t mua v\u01b0\u1ee3t qu\u00e1 t\u1ed3n kho hi\u1ec7n c\u00f3 (' + maxQty + ').';
+        }
+      } else if (name === 'phone') {
+        if (!val || !isVietnamesePhoneValid(val)) {
+          error = 'Vui l\u00f2ng nh\u1eadp s\u1ed1 \u0111i\u1ec7n tho\u1ea1i Vi\u1ec7t Nam h\u1ee3p l\u1ec7 (VD: 0912345678).';
+        }
+      } else if (name === 'recipientName' && !val) {
+        error = 'Vui l\u00f2ng nh\u1eadp t\u00ean ng\u01b0\u1eddi nh\u1eadn.';
+      } else if (name === 'shippingAddress' && !val) {
+        error = 'Vui l\u00f2ng nh\u1eadp \u0111\u1ecba ch\u1ec9 giao h\u00e0ng.';
+      }
+    }
+
+    // 9. Artisan Quote Bid form (POST /quotes/:id/bids)
+    else if (/^\/quotes\/\d+\/bids$/.test(actionPath)) {
+      if (name === 'unitPrice') {
+        const unitPrice = val === '' ? NaN : Number(val);
+        if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+          error = '\u0110\u01a1n gi\u00e1 ch\u00e0o ph\u1ea3i l\u1edbn h\u01a1n 0.';
+        }
+      } else if (name === 'leadDays') {
+        const days = val === '' ? NaN : Number(val);
+        if (!Number.isInteger(days) || days < 1) {
+          error = 'Th\u1eddi gian ch\u1ebf t\u00e1c ph\u1ea3i l\u00e0 s\u1ed1 nguy\u00ean d\u01b0\u01a1ng (t\u1ed1i thi\u1ec3u 1 ng\u00e0y).';
+        }
+      } else if (name === 'completionDate') {
+        const minAttr = field.getAttribute('min') || todayInVietnam();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          error = 'Vui l\u00f2ng ch\u1ecdn ng\u00e0y b\u00e0n giao d\u1ef1 ki\u1ebfn h\u1ee3p l\u1ec7.';
+        } else if (val < minAttr) {
+          error = 'Ng\u00e0y b\u00e0n giao d\u1ef1 ki\u1ebfn kh\u00f4ng \u0111\u01b0\u1ee3c \u1edf qu\u00e1 kh\u1ee9.';
+        }
+      }
+    }
+
+    // 10. Artisan Provenance Steps create/update forms
+    else if (/^\/artisan\/products\/\d+\/steps(?:\/\d+)?$/.test(actionPath)) {
+      if (name === 'title' && !val) {
+        error = 'Ti\u00eau \u0111\u1ec1 c\u00f4ng \u0111o\u1ea1n ch\u1ebf t\u00e1c kh\u00f4ng \u0111\u01b0\u1ee3c \u0111\u1ec3 tr\u1ed1ng.';
+      }
+    }
+
     setFieldError(field, error);
     return !error;
   }
@@ -335,9 +409,14 @@
 
   function isManagedValidationForm(form) {
     if (!form || form.tagName !== 'FORM') return false;
+    if (form.id === 'scan-photos-form') return false;
     const actionPath = getFormPathname(form);
     if (form.hasAttribute('novalidate')) return true;
+    if (form.id === 'model-glb-form') return true;
+    if (actionPath === '/orders') return true;
     if (actionPath === '/artisan/profile') return true;
+    if (/^\/quotes\/\d+\/bids$/.test(actionPath)) return true;
+    if (/^\/artisan\/products\/\d+\/steps(?:\/\d+)?$/.test(actionPath)) return true;
     if (/^\/artisan\/products(?:\/\d+)?$/.test(actionPath) && form.classList.contains('vcraft-form')) return true;
     return false;
   }
@@ -367,8 +446,11 @@
       const field = e.target;
       if (!field) return;
       if (field.type === 'file') {
-        const err = validateFileInput(field);
-        setFieldError(field, err);
+        if (isIgnoredFileInput(field)) return;
+        if (field.id === 'model_file' || field.name === 'model_file' || (field.form && isManagedValidationForm(field.form))) {
+          const err = validateFileInput(field);
+          setFieldError(field, err);
+        }
         return;
       }
       if (field.form && isManagedValidationForm(field.form)) {
@@ -396,7 +478,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
       }
-    });
+    }, true);
   }
 
   /* -----------------------------------------------------------------------
@@ -438,9 +520,24 @@
     targetEl.textContent = slug || fallback;
   }
 
+  function updateOrderQuantityPreviewFor(input) {
+    if (!input) return;
+    const targetId = input.getAttribute('data-order-total-preview');
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    if (!targetEl) return;
+    const unitPrice = Number(input.getAttribute('data-unit-price') || 0);
+    const qty = Number((input.value || '').trim());
+    if (Number.isInteger(qty) && qty >= 1 && Number.isFinite(unitPrice) && unitPrice >= 0) {
+      targetEl.textContent = 'T\u1ed5ng t\u1ea1m t\u00ednh (' + qty + ' t\u00e1c ph\u1ea9m): ' + formatVnd(unitPrice * qty);
+    } else {
+      targetEl.textContent = '';
+    }
+  }
+
   function syncAllLivePreviews() {
     document.querySelectorAll('[data-vnd-preview]').forEach(updateVndPreviewFor);
     document.querySelectorAll('[data-slug-preview]').forEach(updateSlugPreviewFor);
+    document.querySelectorAll('[data-order-total-preview]').forEach(updateOrderQuantityPreviewFor);
   }
 
   function initLiveConversions() {
@@ -455,6 +552,9 @@
       }
       if (target.hasAttribute && target.hasAttribute('data-slug-preview')) {
         updateSlugPreviewFor(target);
+      }
+      if (target.hasAttribute && target.hasAttribute('data-order-total-preview')) {
+        updateOrderQuantityPreviewFor(target);
       }
 
       if (target.id === 'leadDays') {
@@ -477,6 +577,9 @@
       if (target.hasAttribute && target.hasAttribute('data-vnd-preview')) {
         updateVndPreviewFor(target);
       }
+      if (target.hasAttribute && target.hasAttribute('data-order-total-preview')) {
+        updateOrderQuantityPreviewFor(target);
+      }
 
       if (target.id === 'completionDate') {
         const form = target.closest('[data-bid-date-sync]');
@@ -484,8 +587,8 @@
         if (!daysInput) return;
         const today = (form && form.getAttribute('data-today')) || todayInVietnam();
         const diff = diffDaysIso(today, target.value);
-        if (diff !== null && diff >= 1) {
-          daysInput.value = String(diff);
+        if (diff !== null && diff >= 0) {
+          daysInput.value = String(Math.max(1, diff));
         }
       }
     });

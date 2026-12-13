@@ -21,10 +21,9 @@ const artisanController = {
     try {
       const userId = req.session.user.id;
       const profile = Artisan.findByUserId(userId);
-      const { page, perPage, offset } = BaseModel.normalizePage(req.query.page, 10);
       const { totalProducts, publishedCount, draftCount } = Product.countArtisanStats(userId);
+      const { perPage, offset, pagination } = BaseModel.resolvePagination(req.query.page, 10, totalProducts);
       const products = Product.findByArtisanId(userId, { limit: perPage, offset });
-      const pagination = BaseModel.buildPagination(page, perPage, totalProducts);
 
       res.render('artisan/dashboard', {
         title: 'Bảng điều khiển Nghệ nhân - vCraft',
@@ -111,46 +110,55 @@ const artisanController = {
         is_open: is_open === '1' || is_open === 'on' || is_open === true
       };
 
-      // Handle cover image upload
-      if (req.files && req.files['cover_image'] && req.files['cover_image'][0]) {
-        profileData.cover_image = await imageService.processAndSaveImage(
-          req.files['cover_image'][0].buffer
-        );
+      const createdUploads = [];
+      try {
+        // Handle cover image upload
+        if (req.files && req.files['cover_image'] && req.files['cover_image'][0]) {
+          profileData.cover_image = await imageService.processAndSaveImage(
+            req.files['cover_image'][0].buffer
+          );
+          createdUploads.push(profileData.cover_image);
+        }
+
+        // Handle certificate image upload
+        if (req.files && req.files['certificate_image'] && req.files['certificate_image'][0]) {
+          profileData.certificate_image = await imageService.processAndSaveImage(
+            req.files['certificate_image'][0].buffer
+          );
+          createdUploads.push(profileData.certificate_image);
+        }
+
+        // Handle gallery images upload
+        let overflowGalleryPaths = [];
+        if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
+          const newGalleryPaths = await imageService.processMultipleImages(
+            req.files['gallery_images'].map((f) => f.buffer)
+          );
+          createdUploads.push(...newGalleryPaths);
+
+          const currentGallery = existingProfile && Array.isArray(existingProfile.gallery_images)
+            ? existingProfile.gallery_images
+            : [];
+
+          // Max 8 gallery images
+          const combinedGallery = [...currentGallery, ...newGalleryPaths];
+          profileData.gallery_images = combinedGallery.slice(0, 8);
+          overflowGalleryPaths = combinedGallery.slice(8).filter((p) => newGalleryPaths.includes(p));
+        }
+
+        Artisan.updateProfile(userId, profileData);
+
+        if (profileData.cover_image && existingProfile?.cover_image && existingProfile.cover_image !== profileData.cover_image) {
+          imageService.safeDeleteUpload(existingProfile.cover_image);
+        }
+        if (profileData.certificate_image && existingProfile?.certificate_image && existingProfile.certificate_image !== profileData.certificate_image) {
+          imageService.safeDeleteUpload(existingProfile.certificate_image);
+        }
+        overflowGalleryPaths.forEach((p) => imageService.safeDeleteUpload(p));
+      } catch (uploadOrDbErr) {
+        createdUploads.forEach((p) => imageService.safeDeleteUpload(p));
+        throw uploadOrDbErr;
       }
-
-      // Handle certificate image upload
-      if (req.files && req.files['certificate_image'] && req.files['certificate_image'][0]) {
-        profileData.certificate_image = await imageService.processAndSaveImage(
-          req.files['certificate_image'][0].buffer
-        );
-      }
-
-      // Handle gallery images upload
-      let overflowGalleryPaths = [];
-      if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
-        const newGalleryPaths = await imageService.processMultipleImages(
-          req.files['gallery_images'].map((f) => f.buffer)
-        );
-
-        const currentGallery = existingProfile && Array.isArray(existingProfile.gallery_images)
-          ? existingProfile.gallery_images
-          : [];
-
-        // Max 8 gallery images
-        const combinedGallery = [...currentGallery, ...newGalleryPaths];
-        profileData.gallery_images = combinedGallery.slice(0, 8);
-        overflowGalleryPaths = combinedGallery.slice(8).filter((p) => newGalleryPaths.includes(p));
-      }
-
-      Artisan.updateProfile(userId, profileData);
-
-      if (profileData.cover_image && existingProfile?.cover_image && existingProfile.cover_image !== profileData.cover_image) {
-        imageService.safeDeleteUpload(existingProfile.cover_image);
-      }
-      if (profileData.certificate_image && existingProfile?.certificate_image && existingProfile.certificate_image !== profileData.certificate_image) {
-        imageService.safeDeleteUpload(existingProfile.certificate_image);
-      }
-      overflowGalleryPaths.forEach((p) => imageService.safeDeleteUpload(p));
 
       setFlash(req, 'success', 'Hồ sơ xưởng thủ công đã được cập nhật thành công.');
       res.redirect('/artisan/profile');
@@ -241,31 +249,40 @@ const artisanController = {
         });
       }
 
-      const heroImagePath = await imageService.processAndSaveImage(
-        req.files['hero_image'][0].buffer
-      );
-
-      // Optional additional gallery images (up to 8)
-      let galleryPaths = [];
-      if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
-        galleryPaths = await imageService.processMultipleImages(
-          req.files['gallery_images'].map((f) => f.buffer)
+      const createdUploads = [];
+      let product;
+      try {
+        const heroImagePath = await imageService.processAndSaveImage(
+          req.files['hero_image'][0].buffer
         );
-      }
+        createdUploads.push(heroImagePath);
 
-      const product = Product.create(
-        userId,
-        {
-          name: name.trim(),
-          category: category.trim(),
-          description: description.trim(),
-          price: numPrice,
-          inventory: numInventory,
-          hero_image: heroImagePath,
-          status: status === 'published' ? 'published' : 'draft'
-        },
-        galleryPaths
-      );
+        // Optional additional gallery images (up to 8)
+        let galleryPaths = [];
+        if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
+          galleryPaths = await imageService.processMultipleImages(
+            req.files['gallery_images'].map((f) => f.buffer)
+          );
+          createdUploads.push(...galleryPaths);
+        }
+
+        product = Product.create(
+          userId,
+          {
+            name: name.trim(),
+            category: category.trim(),
+            description: description.trim(),
+            price: numPrice,
+            inventory: numInventory,
+            hero_image: heroImagePath,
+            status: status === 'published' ? 'published' : 'draft'
+          },
+          galleryPaths
+        );
+      } catch (uploadOrDbErr) {
+        createdUploads.forEach((p) => imageService.safeDeleteUpload(p));
+        throw uploadOrDbErr;
+      }
 
       setFlash(req, 'success', `Tác phẩm "${product.name}" đã được tạo thành công.`);
       res.redirect(`/artisan/products/${product.id}/edit`);
@@ -361,22 +378,30 @@ const artisanController = {
         status: status === 'published' ? 'published' : 'draft'
       };
 
-      // Handle replacement hero image if uploaded
-      if (req.files && req.files['hero_image'] && req.files['hero_image'][0]) {
-        updateData.hero_image = await imageService.processAndSaveImage(
-          req.files['hero_image'][0].buffer
-        );
-      }
+      const createdUploads = [];
+      try {
+        // Handle replacement hero image if uploaded
+        if (req.files && req.files['hero_image'] && req.files['hero_image'][0]) {
+          updateData.hero_image = await imageService.processAndSaveImage(
+            req.files['hero_image'][0].buffer
+          );
+          createdUploads.push(updateData.hero_image);
+        }
 
-      // Handle additional gallery images
-      let newGalleryPaths = [];
-      if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
-        newGalleryPaths = await imageService.processMultipleImages(
-          req.files['gallery_images'].map((f) => f.buffer)
-        );
-      }
+        // Handle additional gallery images
+        let newGalleryPaths = [];
+        if (req.files && req.files['gallery_images'] && req.files['gallery_images'].length > 0) {
+          newGalleryPaths = await imageService.processMultipleImages(
+            req.files['gallery_images'].map((f) => f.buffer)
+          );
+          createdUploads.push(...newGalleryPaths);
+        }
 
-      Product.update(productId, userId, updateData, newGalleryPaths);
+        Product.update(productId, userId, updateData, newGalleryPaths);
+      } catch (uploadOrDbErr) {
+        createdUploads.forEach((p) => imageService.safeDeleteUpload(p));
+        throw uploadOrDbErr;
+      }
 
       if (updateData.hero_image && product.hero_image && product.hero_image !== updateData.hero_image) {
         imageService.safeDeleteUpload(product.hero_image);
@@ -436,16 +461,21 @@ const artisanController = {
       }
 
       let imagePath = null;
-      if (req.file) {
-        imagePath = await imageService.processAndSaveImage(req.file.buffer);
-      }
+      try {
+        if (req.file) {
+          imagePath = await imageService.processAndSaveImage(req.file.buffer);
+        }
 
-      Product.addStep(productId, userId, {
-        title: title.trim(),
-        description: description ? description.trim() : '',
-        occurred_at: occurred_at || new Date().toISOString(),
-        image_path: imagePath
-      });
+        Product.addStep(productId, userId, {
+          title: title.trim(),
+          description: description ? description.trim() : '',
+          occurred_at: occurred_at || new Date().toISOString(),
+          image_path: imagePath
+        });
+      } catch (uploadOrDbErr) {
+        if (imagePath) imageService.safeDeleteUpload(imagePath);
+        throw uploadOrDbErr;
+      }
 
       setFlash(req, 'success', 'Đã thêm công đoạn chế tác vào nhật ký minh bạch.');
       res.redirect(`/artisan/products/${productId}/edit#timeline`);
@@ -482,16 +512,21 @@ const artisanController = {
       }
 
       let newImagePath;
-      if (req.file) {
-        newImagePath = await imageService.processAndSaveImage(req.file.buffer);
-      }
+      try {
+        if (req.file) {
+          newImagePath = await imageService.processAndSaveImage(req.file.buffer);
+        }
 
-      Product.updateStep(stepId, productId, userId, {
-        title: title.trim(),
-        description: description !== undefined ? description.trim() : existingStep.description,
-        occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
-        image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
-      });
+        Product.updateStep(stepId, productId, userId, {
+          title: title.trim(),
+          description: description !== undefined ? description.trim() : existingStep.description,
+          occurred_at: occurred_at && occurred_at.trim() ? occurred_at.trim() : existingStep.occurred_at,
+          image_path: newImagePath !== undefined ? newImagePath : existingStep.image_path
+        });
+      } catch (uploadOrDbErr) {
+        if (newImagePath) imageService.safeDeleteUpload(newImagePath);
+        throw uploadOrDbErr;
+      }
 
       if (newImagePath && existingStep.image_path && existingStep.image_path !== newImagePath) {
         imageService.safeDeleteUpload(existingStep.image_path);

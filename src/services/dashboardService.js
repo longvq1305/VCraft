@@ -12,6 +12,7 @@ class DashboardService {
   constructor(adapter) {
     this.users = adapter ? User.withAdapter(adapter) : User;
     this.quotes = adapter ? Quote.withAdapter(adapter) : Quote;
+    this.news = adapter ? News.withAdapter(adapter) : News;
     this.db = this.users.db;
   }
 
@@ -32,8 +33,8 @@ class DashboardService {
       quotesBidding: 0,
       quotesAccepted: 0,
       quotesDelivered: 0,
-      newsTotal: News.countAll(),
-      newsPublished: News.countPublished()
+      newsTotal: this.news.countAll(),
+      newsPublished: this.news.countPublished()
     };
 
     const artisanKeys = { pending: 'artisansPending', approved: 'artisansApproved', suspended: 'artisansSuspended' };

@@ -66,6 +66,10 @@
     var fireflies = [];
     var rafId = null;
     var lastFrameMs = 0;
+    var externalPaused = false;
+    var resizeRafId = null;
+    var resumeTimerId = null;
+    var isMapPage = Boolean(document.querySelector('.map-page-main'));
 
     function resize() {
       width = Math.max(320, window.innerWidth || 1280);
@@ -517,7 +521,7 @@
     }
 
     function loop(nowMs) {
-      if (document.hidden || prefersReducedMotion()) {
+      if (document.hidden || externalPaused || prefersReducedMotion()) {
         rafId = null;
         ctx.clearRect(0, 0, width, height);
         return;
@@ -530,7 +534,7 @@
     }
 
     function start() {
-      if (rafId !== null || prefersReducedMotion()) return;
+      if (rafId !== null || externalPaused || document.hidden || prefersReducedMotion()) return;
       lastFrameMs = 0;
       rafId = window.requestAnimationFrame(loop);
     }
@@ -543,11 +547,59 @@
       ctx.clearRect(0, 0, width, height);
     }
 
+    function setPaused(paused) {
+      var next = Boolean(paused);
+      if (resumeTimerId !== null) {
+        window.clearTimeout(resumeTimerId);
+        resumeTimerId = null;
+      }
+      if (next === externalPaused) return;
+      externalPaused = next;
+      if (externalPaused) {
+        onPointerLeave();
+        canvas.classList.add('is-paused');
+        stop();
+      } else {
+        canvas.classList.remove('is-paused');
+        start();
+      }
+    }
+
+    function scheduleResume(delayMs) {
+      if (resumeTimerId !== null) window.clearTimeout(resumeTimerId);
+      resumeTimerId = window.setTimeout(function() {
+        resumeTimerId = null;
+        if (!document.body || !document.body.classList.contains('is-map-interacting')) {
+          setPaused(false);
+        }
+      }, delayMs || 180);
+    }
+
     resize();
     initPopulations();
 
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', function() {
+      if (resizeRafId !== null) return;
+      resizeRafId = window.requestAnimationFrame(function() {
+        resizeRafId = null;
+        resize();
+      });
+    }, { passive: true });
+
     window.addEventListener('mousemove', function(e) {
+      if (isMapPage) {
+        var inMapArea = (document.body && document.body.classList.contains('is-map-interacting')) ||
+          (e.target && e.target.closest && Boolean(e.target.closest('.map-layout-container')));
+        if (inMapArea) {
+          setPaused(true);
+          return;
+        }
+        if (externalPaused) {
+          scheduleResume(180);
+          return;
+        }
+      }
+      if (externalPaused) return;
       onPointerMove(e.clientX, e.clientY, performance.now());
     }, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
@@ -576,11 +628,13 @@
     return {
       step: step,
       render: render,
+      setPaused: setPaused,
       onPointerMove: onPointerMove,
       onPointerLeave: onPointerLeave,
       getState: function() {
         return {
           theme: theme,
+          paused: externalPaused,
           dayAlpha: dayAlpha,
           nightAlpha: nightAlpha,
           pointer: pointer,

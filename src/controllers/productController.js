@@ -24,6 +24,30 @@ function renderProductPage(res, product, orderError = null) {
   });
 }
 
+const VALID_HOST_PATTERN = /^(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\])(?::\d{1,5})?$/;
+
+function isPubliclyVisible(product) {
+  return Boolean(product && product.status === 'published' && product.artisan_status === 'approved');
+}
+
+function canViewProduct(req, product) {
+  if (isPubliclyVisible(product)) return true;
+  const currentUser = req.session && req.session.user;
+  if (!currentUser || !product) return false;
+  return currentUser.role === 'admin' || currentUser.id === product.artisan_id;
+}
+
+function resolveQrOrigin(req) {
+  const configured = typeof process.env.APP_BASE_URL === 'string' ? process.env.APP_BASE_URL.trim() : '';
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  const protocol = req.protocol === 'https' ? 'https' : 'http';
+  const rawHost = String(req.get('host') || '').trim();
+  const safeHost = VALID_HOST_PATTERN.test(rawHost) ? rawHost : 'localhost:3000';
+  return `${protocol}://${safeHost}`;
+}
+
 const productController = {
   /** Hiển thị chi tiết tác phẩm và form đặt mua. */
   show(req, res, next) {
@@ -31,23 +55,10 @@ const productController = {
       const { slug } = req.params;
       const product = Product.findBySlug(slug);
 
-      if (!product) {
+      if (!product || !canViewProduct(req, product)) {
         const err = new Error('Không tìm thấy tác phẩm này.');
         err.status = 404;
         return next(err);
-      }
-
-      // Check draft visibility: only owner or admin can view drafts
-      if (product.status === 'draft') {
-        const currentUser = req.session && req.session.user;
-        const isOwner = currentUser && currentUser.id === product.artisan_id;
-        const isAdmin = currentUser && currentUser.role === 'admin';
-
-        if (!isOwner && !isAdmin) {
-          const err = new Error('Tác phẩm này đang ở chế độ bản nháp và chưa được công khai.');
-          err.status = 404;
-          return next(err);
-        }
       }
 
       return renderProductPage(res, product);
@@ -62,23 +73,10 @@ const productController = {
       const { slug } = req.params;
       const product = Product.findBySlug(slug);
 
-      if (!product) {
+      if (!product || !canViewProduct(req, product)) {
         const err = new Error('Không tìm thấy tác phẩm hoặc hành trình chế tác.');
         err.status = 404;
         return next(err);
-      }
-
-      // Draft access check
-      if (product.status === 'draft') {
-        const currentUser = req.session && req.session.user;
-        const isOwner = currentUser && currentUser.id === product.artisan_id;
-        const isAdmin = currentUser && currentUser.role === 'admin';
-
-        if (!isOwner && !isAdmin) {
-          const err = new Error('Hành trình chế tác này chưa được công khai.');
-          err.status = 404;
-          return next(err);
-        }
       }
 
       const qrUrl = `/products/${product.slug}/qr.png`;
@@ -99,14 +97,13 @@ const productController = {
       const { slug } = req.params;
       const product = Product.findBySlug(slug);
 
-      if (!product) {
+      if (!product || !canViewProduct(req, product)) {
         return res.status(404).send('Không tìm thấy tác phẩm.');
       }
 
-      // Absolute URL to story page
-      const protocol = req.protocol || 'http';
-      const host = req.get('host') || 'localhost:3000';
-      const storyUrl = `${protocol}://${host}/products/${product.slug}/story`;
+      // Absolute URL to story page using validated origin
+      const origin = resolveQrOrigin(req);
+      const storyUrl = `${origin}/products/${encodeURIComponent(product.slug)}/story`;
 
       // Generate QR code buffer matching visual system (deep ink on warm ivory)
       const buffer = await QRCode.toBuffer(storyUrl, {
@@ -120,7 +117,12 @@ const productController = {
       });
 
       res.type('image/png');
-      res.set('Cache-Control', 'public, max-age=86400');
+      if (isPubliclyVisible(product)) {
+        res.set('Cache-Control', 'public, max-age=3600');
+        res.set('Vary', 'Host');
+      } else {
+        res.set('Cache-Control', 'private, no-store');
+      }
       return res.send(buffer);
     } catch (err) {
       next(err);

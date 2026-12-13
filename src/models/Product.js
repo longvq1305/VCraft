@@ -1,4 +1,5 @@
 const BaseModel = require('./BaseModel');
+const { NotFoundError } = require('../errors/AppError');
 
 /**
  * Dựng điều kiện lọc và mảng tham số dùng chung cho truy vấn sản phẩm đã xuất bản.
@@ -433,7 +434,7 @@ class ProductModel extends BaseModel {
   delete(id, artisanId) {
     const existing = this.findByIdAndArtisanId(id, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa.');
     }
 
     this.transaction(() => {
@@ -455,7 +456,7 @@ class ProductModel extends BaseModel {
   addStep(productId, artisanId, stepData) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền thêm nhật ký chế tác.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền thêm nhật ký chế tác.');
     }
 
     const maxOrderRow = this.db.get(`
@@ -490,7 +491,7 @@ class ProductModel extends BaseModel {
   updateStep(stepId, productId, artisanId, stepData) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa công đoạn này.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền chỉnh sửa công đoạn này.');
     }
 
     const step = this.db.get(
@@ -498,7 +499,7 @@ class ProductModel extends BaseModel {
       [stepId, productId]
     );
     if (!step) {
-      throw new Error('Không tìm thấy giai đoạn chế tác.');
+      throw new NotFoundError('Không tìm thấy giai đoạn chế tác.');
     }
 
     const title = stepData.title !== undefined ? stepData.title.trim() : step.title;
@@ -532,12 +533,12 @@ class ProductModel extends BaseModel {
   deleteStep(stepId, productId, artisanId) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa công đoạn này.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa công đoạn này.');
     }
 
     const step = this.db.get('SELECT * FROM production_steps WHERE id = ? AND product_id = ?', [stepId, productId]);
     if (!step) {
-      throw new Error('Không tìm thấy giai đoạn chế tác.');
+      throw new NotFoundError('Không tìm thấy giai đoạn chế tác.');
     }
 
     this.db.delete('production_steps', { id: stepId, product_id: productId });
@@ -554,12 +555,12 @@ class ProductModel extends BaseModel {
   deleteImage(imageId, productId, artisanId) {
     const existing = this.findByIdAndArtisanId(productId, artisanId);
     if (!existing) {
-      throw new Error('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa ảnh.');
+      throw new NotFoundError('Không tìm thấy tác phẩm hoặc bạn không có quyền xóa ảnh.');
     }
 
     const image = this.db.get('SELECT * FROM product_images WHERE id = ? AND product_id = ?', [imageId, productId]);
     if (!image) {
-      throw new Error('Không tìm thấy hình ảnh.');
+      throw new NotFoundError('Không tìm thấy hình ảnh.');
     }
 
     this.db.delete('product_images', { id: imageId, product_id: productId });

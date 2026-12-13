@@ -269,11 +269,16 @@
     if (cards.length === 0) return;
 
     cards.forEach(function(card) {
+      if (card.dataset.tiltBound === '1') return;
+      card.dataset.tiltBound = '1';
       card.classList.add('tilt-surface');
-      var glare = document.createElement('span');
-      glare.className = 'motion-card-glare';
-      glare.setAttribute('aria-hidden', 'true');
-      card.appendChild(glare);
+      var glare = card.querySelector('.motion-card-glare');
+      if (!glare) {
+        glare = document.createElement('span');
+        glare.className = 'motion-card-glare';
+        glare.setAttribute('aria-hidden', 'true');
+        card.appendChild(glare);
+      }
 
       var raf = null;
       var rx = 0, ry = 0, gx = 50, gy = 50;
@@ -314,6 +319,8 @@
   function initButtonSheen() {
     if (!hasFinePointer) return;
     document.querySelectorAll('.btn-primary, .btn-secondary').forEach(function(btn) {
+      if (btn.dataset.sheenBound === '1') return;
+      btn.dataset.sheenBound = '1';
       btn.addEventListener('pointermove', function(e) {
         var r = btn.getBoundingClientRect();
         if (!r.width || !r.height) return;
@@ -324,6 +331,11 @@
       }, { passive: true });
     });
   }
+
+  document.addEventListener('vcraft:dom-updated', function() {
+    initCardTilt();
+    initButtonSheen();
+  });
 
   /* --------------------------------------------------------------------------
    * 7. Refined Desktop Custom Pointer Ring
@@ -352,6 +364,14 @@
 
     document.addEventListener('pointermove', function(e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (e.target && e.target.closest && e.target.closest('.leaflet-container')) {
+        if (visible) {
+          visible = false;
+          cursorEl.classList.remove('is-visible', 'is-interactive', 'has-label');
+          if (labelEl) labelEl.textContent = '';
+        }
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       if (!visible) {
@@ -1488,38 +1508,15 @@
     forms.forEach(function(form) {
       var targetSel = form.getAttribute('data-seal-target');
       var sheet = targetSel ? document.querySelector(targetSel) : form.closest('.buong-scroll-wrap');
-
-      var titleEl = form.querySelector('#title');
-      var descEl = form.querySelector('#description');
-      [titleEl, descEl].forEach(function(field) {
-        if (!field) return;
-        field.addEventListener('input', function() {
-          field.setCustomValidity('');
-        });
-      });
+      var isAjaxSeal = form.hasAttribute('data-seal-ajax');
 
       var timers = [];
 
       form.addEventListener('submit', function(e) {
-        if (form.dataset.sealDone === '1') {
+        if (e.defaultPrevented) {
           return;
         }
-
-        if (titleEl && titleEl.value.trim().length > 0 && titleEl.value.trim().length < 3) {
-          titleEl.setCustomValidity('Tiêu đề yêu cầu phải có ít nhất 3 ký tự hợp lệ');
-        } else if (titleEl) {
-          titleEl.setCustomValidity('');
-        }
-
-        if (descEl && descEl.value.trim().length > 0 && descEl.value.trim().length < 5) {
-          descEl.setCustomValidity('Mô tả kỹ thuật phải có ít nhất 5 ký tự hợp lệ');
-        } else if (descEl) {
-          descEl.setCustomValidity('');
-        }
-
-        if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
-          e.preventDefault();
-          form.reportValidity();
+        if (form.dataset.sealDone === '1') {
           return;
         }
 
@@ -1541,13 +1538,15 @@
           }
         }
 
-        try {
-          window.sessionStorage.setItem('vcraft-navigating', JSON.stringify({
-            ts: Date.now(),
-            label: captionText
-          }));
-        } catch (err) {
-          // Ignore storage errors
+        if (!isAjaxSeal) {
+          try {
+            window.sessionStorage.setItem('vcraft-navigating', JSON.stringify({
+              ts: Date.now(),
+              label: captionText
+            }));
+          } catch (err) {
+            // Ignore storage errors
+          }
         }
 
         if (prefersReduced || !sheet) {
@@ -1565,6 +1564,19 @@
 
         sheet.classList.remove('is-stamped', 'is-rolling-send', 'is-coiled', 'is-unrolling');
         sheet.classList.add('is-unrolled', 'is-stamping');
+
+        if (isAjaxSeal) {
+          timers.push(setTimeout(function() {
+            sheet.classList.add('is-stamped');
+          }, 220));
+
+          timers.push(setTimeout(dispatchActualSubmit, 480));
+
+          timers.push(setTimeout(function() {
+            resetSheetState(form);
+          }, 2200));
+          return;
+        }
 
         timers.push(setTimeout(function() {
           sheet.classList.add('is-stamped');

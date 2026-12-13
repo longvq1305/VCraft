@@ -3,15 +3,18 @@ const router = express.Router();
 const apiController = require('../controllers/apiController');
 const { requireAuth, requireRole, requireApprovedArtisan } = require('../middleware/auth');
 const { validateCsrf } = require('../middleware/csrf');
+const { apiReadLimiter, searchSuggestLimiter } = require('../middleware/rateLimiter');
 const imageService = require('../services/imageService');
 
 const requireAdmin = [requireAuth, requireRole('admin')];
 const requireBuyer = [requireAuth, requireRole('buyer')];
 
+router.use(apiReadLimiter);
+
 // Public read endpoints
 router.get('/products', apiController.listProducts);
 router.get('/workshops', apiController.listWorkshops);
-router.get('/search/suggest', apiController.searchSuggest);
+router.get('/search/suggest', searchSuggestLimiter, apiController.searchSuggest);
 
 // Admin mutation endpoints
 router.patch('/admin/artisans/:id(\\d+)/status', requireAdmin, apiController.updateArtisanStatus);

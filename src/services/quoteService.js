@@ -462,24 +462,28 @@ class QuoteService {
     if (!user) {
       throw new ForbiddenError('Vui lòng đăng nhập');
     }
-    const p = BaseModel.normalizePage(page, perPage);
-    let items = [];
     let total = 0;
-
     if (user.role === 'buyer') {
       total = this.quotes.countByBuyerId(user.id);
-      items = this.quotes.findByBuyerId(user.id, { limit: p.perPage, offset: p.offset });
     } else if (user.role === 'artisan') {
       total = this.quotes.countByArtisanId(user.id);
-      items = this.quotes.findByArtisanId(user.id, { limit: p.perPage, offset: p.offset });
     } else if (user.role === 'admin') {
       total = this.quotes.countBy();
-      items = this.quotes.findAllWithStats({ limit: p.perPage, offset: p.offset });
+    }
+
+    const { perPage: size, offset, pagination } = BaseModel.resolvePagination(page, perPage, total);
+    let items = [];
+    if (user.role === 'buyer') {
+      items = this.quotes.findByBuyerId(user.id, { limit: size, offset });
+    } else if (user.role === 'artisan') {
+      items = this.quotes.findByArtisanId(user.id, { limit: size, offset });
+    } else if (user.role === 'admin') {
+      items = this.quotes.findAllWithStats({ limit: size, offset });
     }
 
     return {
       items,
-      pagination: BaseModel.buildPagination(p.page, p.perPage, total)
+      pagination
     };
   }
 }

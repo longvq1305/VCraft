@@ -331,6 +331,11 @@ body.site-body {
   display: block;
 }
 
+.heritage-ambient-canvas.is-paused,
+body.is-map-interacting .heritage-ambient-canvas {
+  visibility: hidden;
+}
+
 .heritage-bg-stage {
   position: fixed;
   inset: 0;
@@ -3827,6 +3832,8 @@ html[data-theme="dark"] .bid-count-badge {
   display: flex;
   height: calc(100vh - 180px);
   min-height: 560px;
+  contain: layout style;
+  background-color: var(--bg-secondary);
 }
 
 .map-sidebar {
@@ -3848,6 +3855,7 @@ html[data-theme="dark"] .bid-count-badge {
 .map-workshops-list {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -3860,7 +3868,11 @@ html[data-theme="dark"] .bid-count-badge {
   padding: 1.15rem;
   background-color: var(--bg-card);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.map-workshop-item[hidden] {
+  display: none !important;
 }
 
 .map-workshop-item:hover,
@@ -3886,6 +3898,12 @@ html[data-theme="dark"] .bid-count-badge {
 .map-canvas-wrap {
   flex: 1;
   position: relative;
+  contain: layout paint;
+  background-color: #E8E0D2;
+}
+
+html[data-theme="dark"] .map-canvas-wrap {
+  background-color: #12202E;
 }
 
 .village-map-element {
@@ -7453,12 +7471,35 @@ html[data-theme="dark"] .theme-icon-sun {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
   padding: 1rem 0;
   font-size: 0.925rem;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.25rem 0.4rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  user-select: none;
+}
+
+.step-edit-row {
+  background-color: var(--bg-secondary);
+}
+
+.step-edit-row[hidden] {
+  display: none;
+}
+
+.step-edit-row > td {
+  padding: 1rem;
 }
 
 /* --- 24n. Translucent 100vw Bands & Foreground Content Elevation (Option 2 Watermark) --- */
@@ -7953,6 +7994,14 @@ html[data-theme="dark"] .model-3d-tab__badge {
   position: absolute;
   inset: 0;
   object-fit: contain;
+}
+
+.scan-frame-picker {
+  margin-top: 0.75rem;
+}
+
+.scan-frame-picker[hidden] {
+  display: none;
 }
 
 .scan-frame-picker__panel {
@@ -9034,14 +9083,6 @@ html[data-theme="dark"] #scan-status[data-status="failed"] .scan-status__progres
 .card dl dt:last-of-type,
 .card dl dd:last-of-type {
   border-bottom: none;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
 }
 
 /* Product detail & quick-order spacing */
@@ -10349,6 +10390,11 @@ html[data-theme="dark"] .museum-frame {
   pointer-events: none;
 }
 
+.village-map-element.is-map-moving .map-pin-pulse {
+  animation-play-state: paused;
+  opacity: 0;
+}
+
 @keyframes mapSonar {
   0% { transform: scale(0.9); opacity: 0.85; }
   100% { transform: scale(2.8); opacity: 0; }
@@ -10365,8 +10411,13 @@ html[data-theme="dark"] .museum-frame {
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid var(--antique-gold);
+  background-color: var(--bg-card);
+  background-image: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
   opacity: 0;
+  pointer-events: none;
   transform: translate3d(18px, 0, 0);
   transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -10374,6 +10425,7 @@ html[data-theme="dark"] .museum-frame {
 .map-spotlight-card.is-visible,
 .map-spotlight-card.paper-panel.is-visible {
   opacity: 1;
+  pointer-events: auto;
   transform: translate3d(0, 0, 0);
 }
 
@@ -12420,7 +12472,7 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
    ========================================================================== */
 .ajax-toast-container {
   position: fixed;
-  top: 1.25rem;
+  top: 5.25rem;
   right: 1.25rem;
   z-index: 2000;
   display: flex;
@@ -12455,6 +12507,11 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
   overflow-y: auto;
 }
 
+html[data-theme="dark"] .search-suggest-dropdown {
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+}
+
 .search-suggest-group-title {
   padding: 0.45rem 0.85rem;
   font-size: 0.72rem;
@@ -12464,6 +12521,11 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
   color: var(--text-muted, #766B60);
   border-bottom: 1px solid var(--border-color, #E6DDD0);
   background: rgba(0, 0, 0, 0.02);
+}
+
+html[data-theme="dark"] .search-suggest-group-title {
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom-color: var(--border-subtle);
 }
 
 .search-suggest-item {
@@ -12477,6 +12539,10 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
   transition: background-color 0.15s ease;
 }
 
+html[data-theme="dark"] .search-suggest-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
 .search-suggest-item:last-child {
   border-bottom: none;
 }
@@ -12484,6 +12550,12 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
 .search-suggest-item:hover,
 .search-suggest-item.is-active {
   background: rgba(139, 38, 29, 0.08);
+}
+
+html[data-theme="dark"] .search-suggest-item:hover,
+html[data-theme="dark"] .search-suggest-item.is-active {
+  background: rgba(224, 182, 88, 0.15);
+  color: var(--heading-color);
 }
 
 .search-suggest-thumb {
@@ -12542,15 +12614,20 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
    ========================================================================== */
 .form-control.is-invalid,
 .form-select.is-invalid {
-  border-color: var(--danger-color, #B91C1C);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+  border-color: var(--status-danger-border);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.16);
+}
+
+html[data-theme="dark"] .form-control.is-invalid,
+html[data-theme="dark"] .form-select.is-invalid {
+  box-shadow: 0 0 0 3px rgba(244, 180, 174, 0.24);
 }
 
 .field-error {
   margin-top: 0.35rem;
   font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--danger-color, #B91C1C);
+  font-weight: 600;
+  color: var(--status-danger-text);
   line-height: 1.4;
 }
 
@@ -12562,6 +12639,10 @@ html[data-theme="dark"] .form-control.buong-slat-textarea {
 }
 
 .live-preview-note--total {
-  color: var(--oxblood, #8B261D);
+  color: var(--heading-color);
   font-weight: 700;
+}
+
+html[data-theme="dark"] .live-preview-note--total {
+  color: var(--antique-gold);
 }

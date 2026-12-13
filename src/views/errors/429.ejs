@@ -1,0 +1,21 @@
+<%- include('../partials/head', { title: title || '429 - Quá nhiều yêu cầu' }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main class="site-main error-page-main">
+  <div class="container error-container">
+    <div class="error-card paper-panel">
+      <span class="slide-kicker">Giới Hạn Tần Suất</span>
+      <span class="error-code display-block">429</span>
+      <h1 class="error-title">Quá nhiều yêu cầu</h1>
+      <div class="editorial-rule"></div>
+      <p class="error-desc"><%= typeof message !== 'undefined' && message ? message : 'Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn. Vui lòng chờ ít phút rồi thử lại.' %></p>
+      <div class="error-actions">
+        <a href="/" data-page-action="back" class="btn btn-secondary">Quay lại trang trước</a>
+        <a href="/" class="btn btn-primary">Về trang chủ vCraft</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -28,27 +28,67 @@
     }
   });
 
-  // Create Leaflet map without triggering an initial viewport move
+  const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Create Leaflet map tuned for smooth pan/zoom frame pacing
   const map = L.map('village-map', {
-    scrollWheelZoom: true
+    scrollWheelZoom: true,
+    preferCanvas: true,
+    wheelPxPerZoomLevel: 120,
+    wheelDebounceTime: 60,
+    zoomSnap: 0.5,
+    zoomDelta: 0.5,
+    fadeAnimation: !prefersReducedMotion,
+    markerZoomAnimation: !prefersReducedMotion,
+    inertia: true,
+    inertiaDeceleration: 3200
   });
 
   // Establish final initial viewport before adding tile layer so zero requests are aborted
   if (bounds.length > 1) {
-    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15, animate: false });
   } else if (bounds.length === 1) {
-    map.setView(bounds[0], 14);
+    map.setView(bounds[0], 14, { animate: false });
   } else {
-    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM, { animate: false });
   }
 
-  // OpenStreetMap France tile layer
-  L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-    maxZoom: 20,
-    subdomains: ['a', 'b', 'c'],
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://www.openstreetmap.fr" target="_blank" rel="noopener">OSM France</a>'
+  // Standard global CDN OpenStreetMap tiles with generous off-screen buffer & no mid-zoom thrashing
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    keepBuffer: 4,
+    updateWhenZooming: false,
+    updateWhenIdle: false,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   }).addTo(map);
   const markersMap = new Map();
+
+  // Pause non-essential animations & ambient canvas during active pan/zoom
+  let moveSettleTimer = null;
+  function enterMapMotion() {
+    if (moveSettleTimer !== null) {
+      window.clearTimeout(moveSettleTimer);
+      moveSettleTimer = null;
+    }
+    mapElement.classList.add('is-map-moving');
+    if (document.body) document.body.classList.add('is-map-interacting');
+    if (window.__vcraftAmbientCreatures && typeof window.__vcraftAmbientCreatures.setPaused === 'function') {
+      window.__vcraftAmbientCreatures.setPaused(true);
+    }
+  }
+
+  function exitMapMotion() {
+    if (moveSettleTimer !== null) window.clearTimeout(moveSettleTimer);
+    moveSettleTimer = window.setTimeout(() => {
+      moveSettleTimer = null;
+      mapElement.classList.remove('is-map-moving');
+      if (document.body) document.body.classList.remove('is-map-interacting');
+    }, 140);
+  }
+
+  map.on('movestart zoomstart', enterMapMotion);
+  map.on('moveend zoomend', exitMapMotion);
 
   // Custom marker pin factory with optional open beacon pulse
   function createMarkerIcon(isOpen) {
@@ -99,7 +139,7 @@
     return `
       <div class="map-popup-card">
         <div class="map-popup-media">
-          <img src="${escapeHtml(imgSrc)}" alt="${workshopName}" class="map-popup-img">
+          <img src="${escapeHtml(imgSrc)}" alt="${workshopName}" class="map-popup-img" loading="lazy" decoding="async">
           <span class="popup-status-badge ${statusClass}">${statusText}</span>
         </div>
         <div class="map-popup-body">
@@ -182,8 +222,9 @@
       }).addTo(map);
 
       marker.bindPopup(buildPopupContent(ws), {
-        maxWidth: 280,
-        className: 'vcraft-leaflet-popup'
+        maxWidth: 300,
+        className: 'vcraft-leaflet-popup',
+        autoPanPadding: [28, 28]
       });
 
       marker.on('click', () => {
@@ -200,8 +241,59 @@
   });
 
 
-  // Sidebar item interaction
-  const workshopItems = document.querySelectorAll('.map-workshop-item');
+  // Sidebar item interaction with clean moveend popup synchronization
+  const workshopItems = Array.from(document.querySelectorAll('.map-workshop-item'));
+  let pendingPopupTimer = null;
+  let pendingMoveEndHandler = null;
+
+  function cancelPendingFocus() {
+    if (pendingPopupTimer !== null) {
+      window.clearTimeout(pendingPopupTimer);
+      pendingPopupTimer = null;
+    }
+    if (pendingMoveEndHandler) {
+      map.off('moveend', pendingMoveEndHandler);
+      pendingMoveEndHandler = null;
+    }
+  }
+
+  function focusMarkerSmoothly(lat, lng, marker) {
+    cancelPendingFocus();
+    map.closePopup();
+
+    const targetLatLng = L.latLng(lat, lng);
+    const openPopupOnce = () => {
+      cancelPendingFocus();
+      if (marker) marker.openPopup();
+    };
+
+    if (prefersReducedMotion) {
+      map.setView(targetLatLng, 15, { animate: false });
+      if (marker) marker.openPopup();
+      return;
+    }
+
+    const currentZoom = map.getZoom();
+    const targetPoint = map.latLngToContainerPoint(targetLatLng);
+    const centerPoint = map.getSize().divideBy(2);
+    const pixelDistance = targetPoint.distanceTo(centerPoint);
+
+    pendingMoveEndHandler = openPopupOnce;
+    map.once('moveend', pendingMoveEndHandler);
+
+    if (currentZoom >= 14 && pixelDistance < 520) {
+      if (pixelDistance < 12) {
+        openPopupOnce();
+        return;
+      }
+      map.panTo(targetLatLng, { animate: true, duration: 0.42 });
+      pendingPopupTimer = window.setTimeout(openPopupOnce, 520);
+    } else {
+      map.flyTo(targetLatLng, 15, { duration: 0.68, easeLinearity: 0.25 });
+      pendingPopupTimer = window.setTimeout(openPopupOnce, 820);
+    }
+  }
+
   workshopItems.forEach((item) => {
     function activate() {
       const slug = item.getAttribute('data-slug');
@@ -209,11 +301,7 @@
       const lng = parseFloat(item.getAttribute('data-lng'));
 
       if (!isNaN(lat) && !isNaN(lng)) {
-        map.flyTo([lat, lng], 15, { duration: 1.2 });
-        const marker = markersMap.get(slug);
-        if (marker) {
-          setTimeout(() => marker.openPopup(), 420);
-        }
+        focusMarkerSmoothly(lat, lng, markersMap.get(slug));
       }
 
       if (workshopBySlug.has(slug)) {
@@ -233,18 +321,29 @@
     });
   });
 
-  // Search filter inside sidebar
+  // Pre-indexed, rAF-batched search filter inside sidebar
   const searchInput = document.getElementById('map-search-input');
   if (searchInput) {
+    const searchEntries = workshopItems.map((item) => {
+      const nameAttr = item.getAttribute('data-name') || '';
+      const catAttr = item.getAttribute('data-cat') || '';
+      const addrEl = item.querySelector('.item-address');
+      const addrText = addrEl ? addrEl.textContent : '';
+      return {
+        item,
+        text: `${nameAttr} ${catAttr} ${addrText}`.toLowerCase()
+      };
+    });
+
+    let filterRafId = null;
     searchInput.addEventListener('input', function(e) {
       const query = e.target.value.toLowerCase().trim();
-      workshopItems.forEach((item) => {
-        const name = item.getAttribute('data-name') || '';
-        const cat = item.getAttribute('data-cat') || '';
-        if (!query || name.includes(query) || cat.includes(query)) {
-          item.style.display = 'block';
-        } else {
-          item.style.display = 'none';
+      if (filterRafId !== null) window.cancelAnimationFrame(filterRafId);
+      filterRafId = window.requestAnimationFrame(() => {
+        filterRafId = null;
+        for (let i = 0; i < searchEntries.length; i++) {
+          const entry = searchEntries[i];
+          entry.item.hidden = query !== '' && !entry.text.includes(query);
         }
       });
     });
@@ -261,11 +360,11 @@
     }
     if (!rawSlug || !markersMap.has(rawSlug)) return;
 
-    const item = Array.from(workshopItems).find((el) => el.getAttribute('data-slug') === rawSlug);
+    const item = workshopItems.find((el) => el.getAttribute('data-slug') === rawSlug);
     if (item) {
       item.click();
       if (typeof item.scrollIntoView === 'function') {
-        item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        item.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }
     }
   }
@@ -273,10 +372,20 @@
   activateWorkshopFromHash();
   window.addEventListener('hashchange', activateWorkshopFromHash);
 
-  window.addEventListener('resize', function() {
-    map.invalidateSize();
-  });
-  setTimeout(function() {
-    map.invalidateSize();
-  }, 250);
+  let resizeRafId = null;
+  function scheduleInvalidateSize() {
+    if (resizeRafId !== null) return;
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = null;
+      map.invalidateSize({ pan: false });
+    });
+  }
+
+  if (typeof window.ResizeObserver === 'function') {
+    const ro = new window.ResizeObserver(scheduleInvalidateSize);
+    ro.observe(mapElement);
+  } else {
+    window.addEventListener('resize', scheduleInvalidateSize, { passive: true });
+  }
+  setTimeout(scheduleInvalidateSize, 250);
 })();
