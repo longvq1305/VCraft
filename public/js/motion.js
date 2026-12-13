@@ -352,6 +352,14 @@
 
     document.addEventListener('pointermove', function(e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (e.target && e.target.closest && e.target.closest('.leaflet-container')) {
+        if (visible) {
+          visible = false;
+          cursorEl.classList.remove('is-visible', 'is-interactive', 'has-label');
+          if (labelEl) labelEl.textContent = '';
+        }
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       if (!visible) {
