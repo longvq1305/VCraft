@@ -110,12 +110,17 @@
       body = JSON.stringify(body);
     }
 
-    const response = await fetch(url, {
+    const fetchOpts = {
       method: method,
       headers: headers,
       body: body,
       credentials: 'same-origin'
-    });
+    };
+    if (opts.signal) {
+      fetchOpts.signal = opts.signal;
+    }
+
+    const response = await fetch(url, fetchOpts);
 
     let payload = null;
     const contentType = response.headers.get('content-type') || '';
@@ -142,6 +147,10 @@
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
       credentials: 'same-origin'
     });
+    if (response.redirected && response.url && response.url.indexOf('/auth/login') !== -1) {
+      window.location.href = response.url;
+      return false;
+    }
     if (!response.ok) return false;
 
     const html = await response.text();
@@ -237,6 +246,7 @@
 
     let activeIndex = -1;
     let lastQuery = '';
+    let suggestAbort = null;
 
     function closeDropdown() {
       dropdownEl.hidden = true;
@@ -314,6 +324,10 @@
     const fetchSuggest = debounce(async function() {
       const q = (inputEl.value || '').trim();
       if (q.length < 2) {
+        if (suggestAbort) {
+          suggestAbort.abort();
+          suggestAbort = null;
+        }
         lastQuery = q;
         closeDropdown();
         return;
@@ -321,11 +335,18 @@
       if (q === lastQuery && !dropdownEl.hidden) return;
       lastQuery = q;
 
+      if (suggestAbort) suggestAbort.abort();
+      suggestAbort = typeof AbortController === 'function' ? new AbortController() : null;
+
       try {
-        const res = await apiFetch('/api/search/suggest?q=' + encodeURIComponent(q) + '&type=all');
+        const res = await apiFetch(
+          '/api/search/suggest?q=' + encodeURIComponent(q) + '&type=all',
+          suggestAbort ? { signal: suggestAbort.signal } : undefined
+        );
         if ((inputEl.value || '').trim() !== q) return;
         renderSuggestions(res, q);
-      } catch (_) {
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
         closeDropdown();
       }
     }, 250);
@@ -379,6 +400,7 @@
     initLiveSuggest(searchInput, suggestDropdown);
 
     let activeRequestId = 0;
+    let activeAbort = null;
 
     function readState(pageOverride) {
       const urlParams = new URLSearchParams(window.location.search);
@@ -540,32 +562,47 @@
         '<div class="catalog-status-bar"><span class="results-count">' + statusParts.join('') + '</span></div>'
         + bodyHtml
         + paginationHtml;
+
+      document.dispatchEvent(new CustomEvent('vcraft:dom-updated', {
+        detail: { selectors: ['#catalog-results-region'] }
+      }));
     }
 
-    async function loadCatalog(state, pushHistory) {
+    async function loadCatalog(state, historyMode) {
       const requestId = ++activeRequestId;
+      if (activeAbort) activeAbort.abort();
+      activeAbort = typeof AbortController === 'function' ? new AbortController() : null;
+
       syncControls(state);
       resultsRegion.classList.add('ajax-is-loading');
+      resultsRegion.setAttribute('aria-busy', 'true');
 
       const qs = buildQueryString(state, true);
       const targetUrl = '/catalog' + (qs ? '?' + qs : '');
 
-      if (pushHistory && window.history && typeof window.history.pushState === 'function') {
+      if (historyMode === 'replace' && window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({ vcraftCatalog: state }, '', targetUrl);
+      } else if ((historyMode === true || historyMode === 'push') && window.history && typeof window.history.pushState === 'function') {
         window.history.pushState({ vcraftCatalog: state }, '', targetUrl);
       }
 
       try {
         const apiQs = buildQueryString(state, false);
-        const payload = await apiFetch('/api/products' + (apiQs ? '?' + apiQs : ''));
+        const payload = await apiFetch(
+          '/api/products' + (apiQs ? '?' + apiQs : ''),
+          activeAbort ? { signal: activeAbort.signal } : undefined
+        );
         if (requestId !== activeRequestId) return;
         renderCatalog(payload, state);
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         if (requestId === activeRequestId) {
           showToast(err.message || 'Kh\u00f4ng th\u1ec3 t\u1ea3i danh s\u00e1ch t\u00e1c ph\u1ea9m.', 'error');
         }
       } finally {
         if (requestId === activeRequestId) {
           resultsRegion.classList.remove('ajax-is-loading');
+          resultsRegion.setAttribute('aria-busy', 'false');
         }
       }
     }
@@ -574,13 +611,13 @@
       filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
         if (suggestDropdown) suggestDropdown.hidden = true;
-        loadCatalog(readState(1), true);
+        loadCatalog(readState(1), 'push');
       });
     }
 
     if (searchInput) {
       searchInput.addEventListener('input', debounce(function() {
-        loadCatalog(readState(1), true);
+        loadCatalog(readState(1), 'replace');
       }, 300));
     }
 
@@ -656,6 +693,7 @@
     initLiveSuggest(searchInput, suggestDropdown);
 
     let activeRequestId = 0;
+    let activeAbort = null;
 
     function readState(pageOverride) {
       const urlParams = new URLSearchParams(window.location.search);
@@ -779,32 +817,47 @@
       );
 
       resultsRegion.innerHTML = bodyHtml + paginationHtml;
+
+      document.dispatchEvent(new CustomEvent('vcraft:dom-updated', {
+        detail: { selectors: ['#workshops-results-region'] }
+      }));
     }
 
-    async function loadWorkshops(state, pushHistory) {
+    async function loadWorkshops(state, historyMode) {
       const requestId = ++activeRequestId;
+      if (activeAbort) activeAbort.abort();
+      activeAbort = typeof AbortController === 'function' ? new AbortController() : null;
+
       syncControls(state);
       resultsRegion.classList.add('ajax-is-loading');
+      resultsRegion.setAttribute('aria-busy', 'true');
 
       const qs = buildQueryString(state, true);
       const targetUrl = '/workshops' + (qs ? '?' + qs : '');
 
-      if (pushHistory && window.history && typeof window.history.pushState === 'function') {
+      if (historyMode === 'replace' && window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({ vcraftWorkshops: state }, '', targetUrl);
+      } else if ((historyMode === true || historyMode === 'push') && window.history && typeof window.history.pushState === 'function') {
         window.history.pushState({ vcraftWorkshops: state }, '', targetUrl);
       }
 
       try {
         const apiQs = buildQueryString(state, false);
-        const payload = await apiFetch('/api/workshops' + (apiQs ? '?' + apiQs : ''));
+        const payload = await apiFetch(
+          '/api/workshops' + (apiQs ? '?' + apiQs : ''),
+          activeAbort ? { signal: activeAbort.signal } : undefined
+        );
         if (requestId !== activeRequestId) return;
         renderWorkshops(payload, state);
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         if (requestId === activeRequestId) {
           showToast(err.message || 'Kh\u00f4ng th\u1ec3 t\u1ea3i danh s\u00e1ch x\u01b0\u1edfng.', 'error');
         }
       } finally {
         if (requestId === activeRequestId) {
           resultsRegion.classList.remove('ajax-is-loading');
+          resultsRegion.setAttribute('aria-busy', 'false');
         }
       }
     }
@@ -813,13 +866,13 @@
       filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
         if (suggestDropdown) suggestDropdown.hidden = true;
-        loadWorkshops(readState(1), true);
+        loadWorkshops(readState(1), 'push');
       });
     }
 
     if (searchInput) {
       searchInput.addEventListener('input', debounce(function() {
-        loadWorkshops(readState(1), true);
+        loadWorkshops(readState(1), 'replace');
       }, 300));
     }
 

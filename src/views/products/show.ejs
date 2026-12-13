@@ -177,7 +177,20 @@
               <div class="grid grid-2">
                 <div class="form-group">
                   <label for="order-quantity" class="form-label">Số lượng</label>
-                  <input id="order-quantity" name="quantity" class="form-control" type="number" min="1" step="1" max="<%= product.inventory %>" value="<%= fields.quantity ?? 1 %>" required>
+                  <input
+                    id="order-quantity"
+                    name="quantity"
+                    class="form-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    max="<%= product.inventory %>"
+                    value="<%= fields.quantity ?? 1 %>"
+                    data-unit-price="<%= product.price %>"
+                    data-order-total-preview="quick-order-total-preview"
+                    required
+                  >
+                  <div id="quick-order-total-preview" class="form-help live-preview-note live-preview-note--total" aria-live="polite"></div>
                 </div>
                 <div class="form-group">
                   <label for="order-phone" class="form-label">Số điện thoại</label>

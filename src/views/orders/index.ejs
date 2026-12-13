@@ -95,19 +95,11 @@
       </div>
     <% } %>
 
-    <% if (pagination.hasPrev || pagination.hasNext) { %>
-      <nav class="pagination mt-3" aria-label="Phân trang đơn hàng">
-        <% if (pagination.hasPrev) { %>
-          <a href="/orders?page=<%= Math.min(pagination.page - 1, pagination.totalPages) %>" class="btn btn-outline" rel="prev">&larr; Trang trước</a>
-        <% } %>
-        <% if (pagination.page <= pagination.totalPages) { %>
-          <span>Trang <%= pagination.page %> / <%= pagination.totalPages %></span>
-        <% } %>
-        <% if (pagination.hasNext) { %>
-          <a href="/orders?page=<%= pagination.page + 1 %>" class="btn btn-outline" rel="next">Trang sau &rarr;</a>
-        <% } %>
-      </nav>
-    <% } %>
+    <%- include('../partials/pagination', {
+      pagination,
+      baseUrl: '/orders',
+      ariaLabel: 'Phân trang đơn hàng'
+    }) %>
   </div>
 </main>
 
