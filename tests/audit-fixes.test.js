@@ -236,3 +236,25 @@ test('Product.update / delete / deleteStep / deleteImage ném NotFoundError (404
     (err) => err instanceof NotFoundError && (err.statusCode === 404 || err.status === 404)
   );
 });
+
+test('heritage 3D assets and homepage diorama/lineages render cleanly', async () => {
+  const cssRes = await request(app).get('/css/heritage-3d.css');
+  assert.equal(cssRes.status, 200);
+  assert.match(cssRes.text, /heritage-overture/);
+  assert.match(cssRes.text, /heritage-3d-rig/);
+
+  const jsRes = await request(app).get('/js/heritage-3d.js');
+  assert.equal(jsRes.status, 200);
+  assert.match(jsRes.text, /initHero3DDioramaAndSwitcher/);
+
+  const homeRes = await request(app).get('/');
+  assert.equal(homeRes.status, 200);
+  assert.match(homeRes.text, /\/css\/heritage-3d\.css/);
+  assert.match(homeRes.text, /\/js\/heritage-3d\.js/);
+  assert.match(homeRes.text, /id="hero-artifact-title"/);
+  assert.match(homeRes.text, /class="hero-village-switcher"/);
+  assert.match(homeRes.text, /id="main-content"/);
+  assert.match(homeRes.text, /id="heritage-overture"/);
+  const craftTabMatches = homeRes.text.match(/data-craft-tab="[^"]+"/g) || [];
+  assert.equal(craftTabMatches.length, 7, 'Trang chủ phải có nút Tất cả + 6 nhóm làng nghề');
+});

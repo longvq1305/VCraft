@@ -28,28 +28,35 @@
           <a href="/admin/news" class="btn btn-outline">Quản lý Bản tin</a>
         </div>
       </div>
+      <div class="editorial-page-hero__visual hero-crest-3d" data-hero-3d-fan aria-hidden="true">
+        <div class="hero-crest-3d__plaque">
+          <span class="hero-crest-3d__ring"></span>
+          <span class="hero-crest-3d__script display-script">Điều phối</span>
+          <span class="hero-crest-3d__caption">Di sản &bull; Hệ thống</span>
+        </div>
+      </div>
     </section>
 
     <!-- Stats Counter Grid -->
     <div class="stats-grid">
       <div class="stat-card paper-panel">
         <span class="stat-label">Tổng người dùng</span>
-        <span class="stat-value"><%= stats.totalUsers %></span>
+        <span class="stat-value" data-count-target="<%= stats.totalUsers %>"><%= stats.totalUsers %></span>
         <span class="stat-sub">Bao gồm <%= stats.buyers %> khách hàng</span>
       </div>
       <div class="stat-card stat-card-highlight paper-panel">
         <span class="stat-label">Hồ sơ nghệ nhân chờ duyệt</span>
-        <span class="stat-value stat-value-pending"><%= stats.artisansPending %></span>
+        <span class="stat-value stat-value-pending" data-count-target="<%= stats.artisansPending %>"><%= stats.artisansPending %></span>
         <span class="stat-sub"><%= stats.artisansApproved %> xưởng đang hoạt động</span>
       </div>
       <div class="stat-card paper-panel">
         <span class="stat-label">Tác phẩm trên sàn</span>
-        <span class="stat-value"><%= stats.productsTotal %></span>
+        <span class="stat-value" data-count-target="<%= stats.productsTotal %>"><%= stats.productsTotal %></span>
         <span class="stat-sub"><%= stats.productsPublished %> tác phẩm đã xuất bản</span>
       </div>
       <div class="stat-card paper-panel">
         <span class="stat-label">Yêu cầu đặt chế tác</span>
-        <span class="stat-value"><%= stats.quotesTotal %></span>
+        <span class="stat-value" data-count-target="<%= stats.quotesTotal %>"><%= stats.quotesTotal %></span>
         <span class="stat-sub"><%= stats.quotesBidding %> đang nhận báo giá &bull; <%= stats.quotesAccepted %> đã chốt</span>
       </div>
     </div>

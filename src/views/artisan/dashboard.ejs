@@ -87,23 +87,30 @@
           <% } %>
         </div>
       </div>
+      <div class="editorial-page-hero__visual hero-crest-3d" data-hero-3d-fan aria-hidden="true">
+        <div class="hero-crest-3d__plaque">
+          <span class="hero-crest-3d__ring"></span>
+          <span class="hero-crest-3d__script display-script">Bàn tay</span>
+          <span class="hero-crest-3d__caption">Xưởng nghề &bull; Sáng tác</span>
+        </div>
+      </div>
     </section>
 
     <!-- Stat Metric Cards -->
     <section class="dashboard-stats-grid" aria-label="Thống kê tác phẩm">
       <div class="stat-card paper-panel">
         <div class="stat-label">Tổng tác phẩm</div>
-        <div class="stat-value"><%= totalProducts %></div>
+        <div class="stat-value" data-count-target="<%= totalProducts %>"><%= totalProducts %></div>
         <div class="stat-sub">Trong bộ sưu tập của xưởng</div>
       </div>
       <div class="stat-card paper-panel">
         <div class="stat-label">Đã xuất bản</div>
-        <div class="stat-value text-success"><%= publishedCount %></div>
+        <div class="stat-value text-success" data-count-target="<%= publishedCount %>"><%= publishedCount %></div>
         <div class="stat-sub">Hiển thị công khai trên catalog</div>
       </div>
       <div class="stat-card paper-panel">
         <div class="stat-label">Bản nháp</div>
-        <div class="stat-value text-warning"><%= draftCount %></div>
+        <div class="stat-value text-warning" data-count-target="<%= draftCount %>"><%= draftCount %></div>
         <div class="stat-sub">Đang hoàn thiện nội dung</div>
       </div>
       <div class="stat-card paper-panel">
@@ -119,6 +126,13 @@
           <% } else { %>
             Chưa có trang công khai
           <% } %>
+        </div>
+      </div>
+      <div class="editorial-page-hero__visual hero-crest-3d" data-hero-3d-fan aria-hidden="true">
+        <div class="hero-crest-3d__plaque">
+          <span class="hero-crest-3d__ring"></span>
+          <span class="hero-crest-3d__script display-script">Bàn tay</span>
+          <span class="hero-crest-3d__caption">Xưởng nghề &bull; Sáng tác</span>
         </div>
       </div>
     </section>
